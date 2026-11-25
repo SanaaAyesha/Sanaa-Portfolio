@@ -32,26 +32,51 @@ export const services = {
   ],
 }
 
-export interface Project {
+export interface WorkCategory {
+  id: string
+  label: string
   title: string
-  client: string
-  tags: string
-  year: string
-  /** Optional image URL. */
-  image?: string
-  /** Colours for the generated artwork used when no image is set. */
-  art: [string, string, string]
+  tags: string[]
+  description: string
+  cta?: string
+  note?: string
 }
 
 export const projects = {
-  eyebrow: 'Selected work',
-  title: ['Recent', 'projects'],
+  eyebrow: '02 / Selected work',
+  title: 'Selected Work',
+  description: "A collection of work I've contributed to, ideas I've explored, and experiences I've designed.",
   items: [
-    { title: 'Aurora OS', client: 'Northwind', tags: 'Product · Platform', year: '2026', art: ['#8fb1d1', '#e8e5dd', '#1b2733'] },
-    { title: 'Tidal', client: 'Halcyon Audio', tags: 'Web · 3D', year: '2025', art: ['#2a3a4a', '#8fb1d1', '#1b2733'] },
-    { title: 'Meridian', client: 'Atlas Bank', tags: 'Product Design', year: '2025', art: ['#d2693f', '#8fb1d1', '#1b2733'] },
-    { title: 'Parallel', client: 'Studio Kiln', tags: 'Interactive', year: '2024', art: ['#8fb1d1', '#f7f6f1', '#3f6b96'] },
-  ] satisfies Project[],
+    {
+      id: 'personal',
+      label: 'Personal project',
+      title: 'My Skin',
+      tags: ['Research', 'Design System', 'UI Design'],
+      description: 'A skincare coach that helps users understand, care for, and build a routine that works for them.',
+      cta: 'View Case Study',
+    },
+    {
+      id: 'confidential',
+      label: 'Confidential work',
+      title: 'Enterprise Projects',
+      tags: ['Healthcare', 'Insurance', 'SaaS'],
+      description:
+        'Selected enterprise projects focused on simplifying complex workflows and designing scalable digital experiences.',
+      cta: 'View My Contributions',
+      note: 'Certain project details and visuals have been omitted or modified.',
+    },
+    {
+      id: 'b2c',
+      label: 'B2C projects',
+      title: 'GOYOLO · Ctrl Alt Heal',
+      tags: ['Consumer Apps', 'Service Experiences'],
+      description: 'Consumer products for everyday services and personal wellbeing.',
+    },
+  ] satisfies WorkCategory[],
+  b2c: [
+    { title: 'GOYOLO', text: 'Consumer service marketplace experience.', tone: 'peach' },
+    { title: 'Ctrl Alt Heal', text: 'Wellness and healthcare experience.', tone: 'lavender' },
+  ] as const,
 }
 
 export const contact = {

@@ -24,6 +24,9 @@
   /* Labels and navigation use DM Sans too (the `font-mono` class is kept for them). */
   --font-mono: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
 
+  --font-parkinsans: 'Parkinsans', ui-sans-serif, system-ui, sans-serif;
+  --font-mulish: 'Mulish', ui-sans-serif, system-ui, sans-serif;
+
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -305,5 +308,45 @@
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Selected Work accordion                                                    */
+/* -------------------------------------------------------------------------- */
+.work-item {
+  --head: 4.75rem;
+  flex: 0 1 var(--head);
+  min-height: var(--head);
+  transition:
+    flex-grow 0.75s var(--ease-out-expo),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.5s ease;
+}
+.work-item[data-open='true'] {
+  flex-grow: 1;
+}
+@media (min-width: 640px) {
+  .work-item {
+    --head: 5.5rem;
+  }
+}
+.work-body {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.6s var(--ease-out-expo);
+}
+.work-item[data-open='true'] .work-body {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.18s, 0.18s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-item,
+  .work-body {
+    transition: none;
   }
 }
