@@ -79,14 +79,54 @@ export const projects = {
   ] as const,
 }
 
+/** Career timeline — oldest first. */
+export const timeline = {
+  eyebrow: 'Timeline',
+  title: ['The winding timeline'],
+  /** Shown above the last footprint, after the road fades out. */
+  continued: 'To be continued…',
+  items: [
+    {
+      years: '2018–2022',
+      place: 'Woxsen University',
+      role: 'Bachelor of Design, Product Design.',
+      text: 'The beginning — building a foundation in design.',
+    },
+    {
+      years: 'Feb–Aug 2022',
+      place: 'AbhiBus',
+      role: 'UI/UX Design Intern.',
+      text: 'First professional experience with research, usability testing, booking and cancellation journeys.',
+    },
+    {
+      years: 'Aug 2022–Jul 2025',
+      place: 'AVIZVA',
+      role: 'Associate Product Designer.',
+      text: 'Growing into end-to-end product design, owning Member Enrolment Portal UX and contributing to design systems.',
+    },
+    {
+      years: 'Oct 2023',
+      place: 'Design Registration',
+      role: 'IP India Journal.',
+      text: 'An important milestone along the journey.',
+    },
+    {
+      years: 'Jul 2025–Aug 2026',
+      place: 'AVIZVA',
+      role: 'Product Designer.',
+      text: 'Working across four enterprise portals, expanding ADS and designing AI-powered conversational experiences with TalkX.',
+    },
+  ],
+}
+
 export const contact = {
   eyebrow: 'Contact',
-  lines: ["Let's build", 'something', 'extraordinary.'],
+  title: "Let's Put the Next Piece Together",
+  body: "Thanks for exploring my journey. If you are looking for a designer who enjoys turning complex challenges into thoughtful, user-centred experiences, I'd love to connect and create something meaningful together.",
   email: 'sanaa.ayesha.design@gmail.com',
-  body: 'Tell us about your product, your timeline and what success looks like. We reply within two working days.',
   socials: [
     { label: 'Instagram', href: '#' },
-    { label: 'LinkedIn', href: '#' },
+    { label: 'Linked In', href: '#' },
     { label: 'Behance', href: '#' },
   ],
 }

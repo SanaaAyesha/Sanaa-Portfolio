@@ -8,6 +8,7 @@ import { Contact, ContactBackdrop } from './sections/Contact'
 import { Hero, HeroBackdrop } from './sections/Hero'
 import { Projects, ProjectsBackdrop } from './sections/Projects'
 import { Services, ServicesBackdrop } from './sections/Services'
+import { Timeline, TimelineBackdrop } from './sections/Timeline'
 import type { SectionProps } from './sections/types'
 import { TRANSITIONS } from './data/transitions'
 
@@ -57,10 +58,19 @@ const SECTIONS: SectionDef[] = [
     seamColor: '#8fb1d1',
   },
   {
-    id: 'contact',
-    label: 'Contact',
+    id: 'timeline',
+    label: 'Timeline',
     theme: 'light',
     background: '#f7f6f1',
+    Backdrop: TimelineBackdrop,
+    Component: Timeline,
+    seamColor: '#8fb1d1',
+  },
+  {
+    id: 'contact',
+    label: 'Contact',
+    theme: 'dark',
+    background: '#8fb1d1',
     Backdrop: ContactBackdrop,
     Component: Contact,
     seamColor: '#e8e5dd',
