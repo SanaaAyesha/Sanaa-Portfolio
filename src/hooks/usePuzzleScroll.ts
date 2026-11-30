@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type Lenis from 'lenis'
 import type { TransitionDef } from '../data/transitions'
 import { getJointTravel, resolveJoint } from '../utils/puzzleGeometry'
+import { isScrollLocked } from '../utils/scrollLock'
 import { MOTION_QUERY } from './useSmoothScroll'
 import { readViewportWidth } from './useViewportWidth'
 
@@ -497,7 +498,7 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
         let lastWheel = { t: 0, abs: 0 }
         const stepTo = (dir: 1 | -1) => {
           const lenis = lenisRef.current
-          if (!lenis || stepping || lenis.isScrolling === 'smooth' || n < 2) return
+          if (!lenis || stepping || isScrollLocked() || lenis.isScrolling === 'smooth' || n < 2) return
           const pos = trigger.progress * (n - 1)
           const target = Math.min(n - 1, Math.max(0, dir > 0 ? Math.floor(pos + 0.02) + 1 : Math.ceil(pos - 0.02) - 1))
           if (target === Math.round(pos) && Math.abs(pos - target) < 0.02) return
@@ -514,7 +515,7 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
           })
         }
         const onWheel = (e: WheelEvent) => {
-          if (e.ctrlKey) return // pinch-zoom
+          if (e.ctrlKey || isScrollLocked()) return // pinch-zoom, or an open project card
           e.preventDefault()
           // Lenis treats any wheel event as a native scroll and would cancel the step in flight.
           e.stopPropagation()
@@ -529,7 +530,7 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
           stepTo(e.deltaY > 0 ? 1 : -1)
         }
         const onKey = (e: KeyboardEvent) => {
-          if (e.altKey || e.ctrlKey || e.metaKey) return
+          if (e.altKey || e.ctrlKey || e.metaKey || isScrollLocked()) return
           const t = e.target as HTMLElement | null
           if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
           const down = e.key === 'PageDown' || e.key === 'ArrowDown' || (e.key === ' ' && !e.shiftKey)
@@ -543,7 +544,7 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
         const now = () => performance.now()
         let swipe: { y: number } | null = null
         const onTouchStartStep = (e: TouchEvent) => {
-          swipe = e.touches.length === 1 ? { y: e.touches[0].clientY } : null
+          swipe = e.touches.length === 1 && !isScrollLocked() ? { y: e.touches[0].clientY } : null
         }
         const onTouchMoveStep = (e: TouchEvent) => {
           // Own the vertical gesture (leave multi-finger pinch alone).

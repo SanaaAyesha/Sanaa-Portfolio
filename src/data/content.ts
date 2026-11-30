@@ -1,7 +1,7 @@
 /**
  * All placeholder copy lives here. Replace freely — the layout adapts.
- * For project images, set `image` to a URL (e.g. '/work/aurora.jpg' in /public).
- * Without an image, a generated gradient artwork is shown instead.
+ * For project images, set `cover` to a URL (e.g. '/work/my-skin.jpg' in /public).
+ * Without one, the artwork drawn in components/showcase/ProjectArt.tsx is shown.
  */
 
 export const hero = {
@@ -32,51 +32,117 @@ export const services = {
   ],
 }
 
-export interface WorkCategory {
+export interface Project {
   id: string
-  label: string
   title: string
   tags: string[]
-  description: string
-  cta?: string
+  description?: string
+  /** A second line under the description in the overview. */
+  summary?: string
+  /** Text on the tab at the bottom of the overview. */
+  cta: string
   note?: string
+  /** Case study link (e.g. Figma). Without one, the tab leads to Contact. */
+  figma?: string
+  /** Cover image URL (e.g. '/work/my-skin.jpg' in /public). Drawn artwork is used without one. */
+  cover?: string
+  /** Optional detail blocks in the overview; each is hidden until filled in. */
+  role?: string
+  highlights?: string[]
+  tools?: string[]
+}
+
+/** One card on the board, holding one or more projects. */
+export interface WorkGroup {
+  id: string
+  label: string
+  /** Card heading, for groups that are named as a whole. */
+  title?: string
+  /** Colour of the card. */
+  tint: string
+  /** Shows a lock on the card. */
+  locked?: boolean
+  projects: Project[]
 }
 
 export const projects = {
   eyebrow: '02 / Selected work',
   title: 'Selected Work',
   description: "A collection of work I've contributed to, ideas I've explored, and experiences I've designed.",
-  items: [
+  /** Optional picture shared by the blank sides of the board cards (e.g. '/work/board.jpg'). */
+  boardImage: undefined as string | undefined,
+  /**
+   * In board order: each group has its own shape in utils/workBoard.ts, with a
+   * place for every project it holds.
+   */
+  groups: [
     {
       id: 'personal',
       label: 'Personal project',
-      title: 'My Skin',
-      tags: ['Research', 'Design System', 'UI Design'],
-      description: 'A skincare coach that helps users understand, care for, and build a routine that works for them.',
-      cta: 'View Case Study',
-    },
-    {
-      id: 'confidential',
-      label: 'Confidential work',
-      title: 'Enterprise Projects',
-      tags: ['Healthcare', 'Insurance', 'SaaS'],
-      description:
-        'Selected enterprise projects focused on simplifying complex workflows and designing scalable digital experiences.',
-      cta: 'View My Contributions',
-      note: 'Certain project details and visuals have been omitted or modified.',
+      tint: '#EEF3F8',
+      projects: [
+        {
+          id: 'personal',
+          title: 'My Skin',
+          tags: ['Research', 'Design System', 'UI Design'],
+          description: 'A skincare coach that helps users understand, care for, and build a routine that works for them.',
+          cta: 'Dive into case study',
+        },
+      ],
     },
     {
       id: 'b2c',
-      label: 'B2C projects',
-      title: 'GOYOLO · Ctrl Alt Heal',
-      tags: ['Consumer Apps', 'Service Experiences'],
-      description: 'Consumer products for everyday services and personal wellbeing.',
+      label: 'B2C · Freelance',
+      tint: '#FCE9DC',
+      projects: [
+        {
+          id: 'goyolo',
+          title: 'GOYOLO',
+          tags: ['Consumer Apps', 'Service Experiences'],
+          description: 'Consumer service marketplace experience.',
+          summary: 'Consumer products for everyday services and personal wellbeing.',
+          cta: 'Quick View',
+        },
+        {
+          id: 'ctrl-alt-heal',
+          title: 'Ctrl Alt Heal',
+          tags: ['Consumer Apps', 'Service Experiences'],
+          description: 'Wellness and healthcare experience.',
+          summary: 'Consumer products for everyday services and personal wellbeing.',
+          cover: '/work/ctrl-alt-heal.jpg',
+          cta: 'Quick View',
+        },
+      ],
     },
-  ] satisfies WorkCategory[],
-  b2c: [
-    { title: 'GOYOLO', text: 'Consumer service marketplace experience.', tone: 'peach' },
-    { title: 'Ctrl Alt Heal', text: 'Wellness and healthcare experience.', tone: 'lavender' },
-  ] as const,
+    {
+      id: 'lab',
+      label: 'Concept to Creation',
+      title: 'Exploration Lab',
+      tint: '#E9E5F6',
+      projects: [
+        { id: 'penstar', title: 'Penstar', tags: [], summary: 'Concept to Creation', cta: 'Dive into case study' },
+        { id: 'bajaj-finserv', title: 'Bajaj Finserv', tags: [], summary: 'Concept to Creation', cta: 'Dive into case study' },
+        { id: 'vault', title: 'Vault', tags: [], summary: 'Concept to Creation', cta: 'Dive into case study' },
+      ],
+    },
+    {
+      id: 'enterprise',
+      label: 'Enterprise',
+      tint: '#FFFFFF',
+      locked: true,
+      projects: [
+        {
+          id: 'confidential',
+          title: 'AVIZVA',
+          tags: ['Healthcare', 'Insurance', 'SaaS'],
+          description:
+            'Selected enterprise projects focused on simplifying complex workflows and designing scalable digital experiences.',
+          cta: 'View My Contributions',
+          note: 'Certain project details and visuals have been omitted or modified.',
+        },
+      ],
+    },
+  ] as WorkGroup[],
 }
 
 /** Career timeline — oldest first. */

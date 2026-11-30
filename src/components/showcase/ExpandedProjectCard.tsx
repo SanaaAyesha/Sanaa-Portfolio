@@ -1,0 +1,326 @@
+import { useCallback, useId, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import gsap from 'gsap'
+import type { Project, WorkGroup } from '../../data/content'
+import type { BoardLayout } from '../../utils/workBoard'
+import { buildFade, buildMorph, CLOSE_SECONDS } from './motion'
+import { cellSize, Cover, PieceContent, placed } from './PieceContent'
+
+interface ExpandedProjectCardProps {
+  group: WorkGroup
+  project: Project
+  /** The card's place on the board, 0-based. */
+  index: number
+  /** The project's place on that card, 0-based. */
+  item: number
+  layout: BoardLayout
+  board: HTMLElement
+  reducedMotion: boolean
+  /** The reverse animation has finished. `goContact` when the tab asked to leave. */
+  onClosed: (goContact: boolean) => void
+}
+
+/** Ignore a second click of a double-click that lands on the backdrop. */
+const CLICK_GUARD_MS = 400
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])
+
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section data-xp-item>
+      <h3 className="text-[11px] font-semibold tracking-[0.2em] text-[#192B3B]/60 uppercase">{title}</h3>
+      <div className="mt-2 text-[15px] leading-relaxed text-[#192B3B]/80">{children}</div>
+    </section>
+  )
+}
+
+export function ExpandedProjectCard({
+  group,
+  project,
+  index,
+  item,
+  layout,
+  board,
+  reducedMotion,
+  onClosed,
+}: ExpandedProjectCardProps) {
+  const number = String(index + 1).padStart(2, '0')
+  const titleId = useId()
+  const root = useRef<HTMLDivElement>(null)
+  const card = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const slot = useRef<HTMLDivElement>(null)
+  const picture = useRef<HTMLDivElement>(null)
+  // Read at build time, so a rotated screen re-measures against the new board.
+  const layoutRef = useRef(layout)
+  layoutRef.current = layout
+  const controls = useRef<{ close: (goContact?: boolean) => void }>({ close: () => {} })
+  const openedAt = useRef(0)
+
+  const done = useRef(onClosed)
+  done.current = onClosed
+
+  useLayoutEffect(() => {
+    const el = root.current
+    const cardEl = card.current
+    const scroll = scroller.current
+    const slotEl = slot.current
+    const pictureEl = picture.current
+    if (!el || !cardEl || !scroll) return
+
+    openedAt.current = performance.now()
+    let closing = false
+    let goContact = false
+    let tl: gsap.core.Timeline
+    let ctx: gsap.Context
+    let measured = ''
+    const sourceKey = () => {
+      const r = board.getBoundingClientRect()
+      return `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}`
+    }
+
+    // Content below the fold stays out of sight until the card can scroll.
+    const tuckOverflow = (hide: boolean) => {
+      const bottom = cardEl.getBoundingClientRect().bottom
+      el.querySelectorAll<HTMLElement>('[data-xp-item]').forEach((node) => {
+        node.style.visibility = hide && node.getBoundingClientRect().bottom > bottom + 1 ? 'hidden' : ''
+      })
+    }
+    const settle = () => {
+      el.classList.add('is-settled')
+      tuckOverflow(false)
+    }
+    const finish = () => done.current(goContact)
+
+    const build = () => {
+      measured = sourceKey()
+      ctx = gsap.context(() => {
+        tl = reducedMotion
+          ? buildFade(el)
+          : buildMorph(
+              { root: el, board, card: cardEl, slot: slotEl, picture: pictureEl },
+              layoutRef.current,
+              index,
+              item,
+              group.tint,
+            )
+      }, el)
+      tl.eventCallback('onComplete', settle)
+      tl.eventCallback('onReverseComplete', finish)
+    }
+
+    /** Re-measure after a layout change, keeping the same point in the animation. */
+    const rebuild = () => {
+      const at = tl.progress()
+      el.classList.remove('is-settled')
+      ctx.revert()
+      build()
+      tl.progress(at)
+      if (closing) reverse()
+      else if (at >= 1) settle()
+      else tl.play()
+    }
+
+    const reverse = () => {
+      if (tl.progress() === 0) return finish()
+      tl.timeScale(reducedMotion ? 1 : Math.max(1, tl.duration() / CLOSE_SECONDS)).reverse()
+    }
+
+    build()
+    tuckOverflow(true)
+    tl!.play()
+
+    controls.current.close = (contact = false) => {
+      if (closing) return
+      closing = true
+      goContact = contact
+      el.classList.add('is-closing')
+      const start = () => {
+        el.classList.remove('is-settled')
+        tuckOverflow(true)
+        if (sourceKey() !== measured) rebuild()
+        else reverse()
+      }
+      if (scroll.scrollTop > 0) gsap.to(scroll, { scrollTop: 0, duration: 0.22, ease: 'power2.inOut', onComplete: start })
+      else start()
+    }
+
+    let frame = 0
+    const onResize = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(rebuild)
+    }
+
+    /* The page behind must not move while the card is out. */
+    const canScroll = () => el.classList.contains('is-settled') && scroll.scrollHeight > scroll.clientHeight + 1
+    const holdPage = (e: Event) => {
+      if (!(canScroll() && scroll.contains(e.target as Node))) e.preventDefault()
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        controls.current.close()
+      } else if (SCROLL_KEYS.has(e.key) && !canScroll()) {
+        // Space still activates a focused button or link.
+        if (e.key === ' ' && (e.target as HTMLElement).closest('button, a')) return
+        e.preventDefault()
+      }
+    }
+
+    window.addEventListener('resize', onResize)
+    window.addEventListener('keydown', onKey)
+    el.addEventListener('wheel', holdPage, { passive: false })
+    el.addEventListener('touchmove', holdPage, { passive: false })
+    scroll.focus({ preventScroll: true })
+
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('keydown', onKey)
+      el.removeEventListener('wheel', holdPage)
+      el.removeEventListener('touchmove', holdPage)
+      gsap.killTweensOf(scroll)
+      el.classList.remove('is-settled', 'is-closing')
+      ctx.revert()
+    }
+  }, [board, index, item, group.tint, reducedMotion])
+
+  // Keep keyboard and screen readers inside the card. A layout effect, so the page is
+  // usable again in the same commit that closes the card and focus can return to it.
+  useLayoutEffect(() => {
+    const app = document.getElementById('root')
+    if (!app) return
+    app.inert = true
+    return () => {
+      app.inert = false
+    }
+  }, [])
+
+  const close = useCallback(() => controls.current.close(), [])
+
+  const toContact = (e: MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    controls.current.close(true)
+  }
+
+  const slotShape = layout.slots[index]
+  const external = Boolean(project.figma)
+
+  return createPortal(
+    <div ref={root} className="xp font-[Mulish] text-[#192B3B]" data-lenis-prevent>
+      <div
+        className="xp-backdrop"
+        aria-hidden="true"
+        onClick={() => {
+          if (performance.now() - openedAt.current > CLICK_GUARD_MS) close()
+        }}
+      />
+      <div className="xp-shadow" aria-hidden="true" />
+      <div className="xp-surface" aria-hidden="true" />
+      <div className="xp-ghost" aria-hidden="true">
+        <div
+          className="wb-ghost-slot"
+          style={{ ...cellSize(layout), ...placed(slotShape.box, { x: 0, y: 0, w: layout.width, h: layout.height }) }}
+        >
+          <PieceContent entry={{ kind: 'work', group }} layout={layout} index={index} moving={item} />
+        </div>
+      </div>
+
+      <div ref={card} className="xp-card" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+        <button
+          type="button"
+          className="xp-back"
+          aria-label={`Close ${project.title} and go back to all projects`}
+          onClick={(e) => {
+            e.stopPropagation()
+            close()
+          }}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+        </button>
+
+        <div ref={scroller} className="xp-scroll" tabIndex={-1}>
+          <div className="xp-layout">
+            <header className="xp-head">
+              <p data-xp-item className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.22em] text-[#192B3B]/65 uppercase">
+                <span className="tabular-nums">{number}</span>
+                <span aria-hidden="true" className="h-px w-8 bg-current opacity-40" />
+                <span>{group.title ?? group.label}</span>
+              </p>
+              <div className="mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+                <h2 data-xp-item id={titleId} className="font-[Parkinsans] text-[clamp(1.7rem,min(3.8vw,6.4svh),3.4rem)] leading-[1.08] font-semibold tracking-[-0.02em]">
+                  {project.title}
+                </h2>
+                <ul data-xp-item className="flex flex-wrap gap-2 pb-1 empty:hidden">
+                  {project.tags.map((t) => (
+                    <li key={t} className="rounded-full border border-[#192B3B]/15 px-3 py-1 text-[12px] text-[#192B3B]/75">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </header>
+
+            <div ref={slot} className="xp-hero" role="img" aria-label={`${project.title} cover artwork`}>
+              <div ref={picture} className="xp-picture">
+                <Cover id={project.id} />
+              </div>
+            </div>
+
+            <div className="xp-info">
+              {(project.description || project.summary) && (
+                <Block title="Overview">
+                  {project.description && <p>{project.description}</p>}
+                  {project.summary && <p className={project.description ? 'mt-2' : ''}>{project.summary}</p>}
+                </Block>
+              )}
+              {project.role && (
+                <Block title="My role">
+                  <p>{project.role}</p>
+                </Block>
+              )}
+              {project.highlights && (
+                <Block title="Highlights">
+                  <ul className="list-disc space-y-1 pl-4">
+                    {project.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                </Block>
+              )}
+              {project.tools && (
+                <Block title="Tools">
+                  <p>{project.tools.join(' · ')}</p>
+                </Block>
+              )}
+              {project.note && (
+                <p data-xp-item className="mt-auto flex items-start gap-2 text-[12px] leading-snug text-[#192B3B]/60">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="9" rx="2.5" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+                  </svg>
+                  {project.note}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="xp-tab-mask">
+          <a
+            className="xp-tab"
+            href={project.figma ?? '#contact'}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            onClick={external ? (e) => e.stopPropagation() : toContact}
+          >
+            {project.cta} ↗
+          </a>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
