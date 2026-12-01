@@ -28,24 +28,8 @@ export interface TransitionDef {
 export const TRANSITIONS: TransitionDef[] = [
   {
     from: 'hero',
-    to: 'about',
-    puzzle: { shape: 'large-center-tab', position: 0.5, size: 310, depth: 100, gap: 150 },
-    timing: { pan: 0.18, rise: 0.62, align: 0.86, carry: 0.9 },
-    entry: { x: 24, rotate: 0.4 },
-    snap: { duration: 0.8, overshoot: 9 },
-  },
-  {
-    from: 'about',
-    to: 'services',
-    puzzle: { shape: 'reverse-tab', position: 0.28, size: 250, depth: 80, gap: 120 },
-    timing: { pan: 0.2, rise: 0.6, align: 0.85, carry: 0.9 },
-    entry: { x: -30, rotate: -0.5 },
-    snap: { duration: 0.85, overshoot: 8 },
-  },
-  {
-    from: 'services',
     to: 'projects',
-    puzzle: { shape: 'large-center-tab', position: 0.72, size: 360, depth: 116, gap: 170 },
+    puzzle: { shape: 'large-center-tab', position: 0.28, size: 360, depth: 116, gap: 170 },
     timing: { pan: 0.16, rise: 0.64, align: 0.87, carry: 0.91 },
     entry: { x: 36, rotate: 0.3 },
     snap: { duration: 0.9, overshoot: 10 },

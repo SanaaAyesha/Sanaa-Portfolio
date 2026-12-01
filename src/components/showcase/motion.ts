@@ -1,5 +1,5 @@
 import gsap from 'gsap'
-import { resample, roundedRect, type BoardLayout, type Pt } from '../../utils/workBoard'
+import { PICTURE_RADIUS, resample, roundedRect, type BoardLayout, type Pt } from '../../utils/workBoard'
 
 const CARD_RADIUS = 28
 const CARD_COLOUR = '#FBFAF6'
@@ -117,6 +117,8 @@ export function buildMorph(
       { x: 0, y: 0, scale: 1, ...morph },
       MORPH.start,
     )
+    // It leaves a rounded tile, and arrives with the card's tighter corners.
+    tl.fromTo(picture, { borderRadius: (PICTURE_RADIUS * hero.width) / art.w }, { borderRadius: 16, ...morph }, MORPH.start)
     // A slight turn in depth on the way, level again on arrival.
     tl.to(
       picture,

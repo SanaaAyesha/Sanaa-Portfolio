@@ -126,7 +126,6 @@ interface Tone {
   card: string
 }
 
-const PEACH: Tone = { name: 'peach', from: '#FCE6D6', to: '#F6C9A8', accent: '#EE8A4F', card: '#FFF4EA' }
 const LAVENDER: Tone = { name: 'lavender', from: '#E7E3F5', to: '#C9D6EC', accent: '#9B8FD0', card: '#F3F1FA' }
 
 function AppScreen({ tone: t, x, y, tilt }: { tone: Tone; x: number; y: number; tilt: number }) {
@@ -185,12 +184,12 @@ function NamedArt({ name, from, to, accent }: { name: string; from: string; to: 
 }
 
 const DRAWN: Record<string, () => ReactNode> = {
-  penstar: () => <NamedArt name="Penstar" from="#E7E3F5" to="#C9D6EC" accent="#9B8FD0" />,
+  penster: () => <NamedArt name="Penster" from="#E7E3F5" to="#C9D6EC" accent="#9B8FD0" />,
   'bajaj-finserv': () => <NamedArt name="Bajaj Finserv" from="#E4EEF7" to="#BFD4EA" accent={BLUE} />,
   vault: () => <NamedArt name="Vault" from="#F6F0E6" to="#E8DCC8" accent="#D8BF96" />,
   personal: SkinArt,
   confidential: DashboardArt,
-  goyolo: () => <ConsumerArt tone={PEACH} />,
+  goyolo: () => <NamedArt name="GOYOLO" from="#FCE6D6" to="#F6C9A8" accent="#EE8A4F" />,
   'ctrl-alt-heal': () => <ConsumerArt tone={LAVENDER} />,
 }
 

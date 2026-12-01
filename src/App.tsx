@@ -3,11 +3,9 @@ import { Navbar } from './components/Navbar'
 import { PuzzleSection, type SectionTheme } from './components/PuzzleSection'
 import { usePuzzleScroll } from './hooks/usePuzzleScroll'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
-import { About, AboutBackdrop } from './sections/About'
 import { Contact, ContactBackdrop } from './sections/Contact'
 import { Hero, HeroBackdrop } from './sections/Hero'
 import { Projects, ProjectsBackdrop } from './sections/Projects'
-import { Services, ServicesBackdrop } from './sections/Services'
 import { Timeline, TimelineBackdrop } from './sections/Timeline'
 import type { SectionProps } from './sections/types'
 import { TRANSITIONS } from './data/transitions'
@@ -31,31 +29,13 @@ interface SectionDef {
 const SECTIONS: SectionDef[] = [
   { id: 'hero', label: 'Home', theme: 'light', background: '#f7f6f1', Backdrop: HeroBackdrop, Component: Hero },
   {
-    id: 'about',
-    label: 'About',
-    theme: 'dark',
-    background: '#8fb1d1',
-    Backdrop: AboutBackdrop,
-    Component: About,
-    seamColor: '#f7f6f1',
-  },
-  {
-    id: 'services',
-    label: 'Services',
-    theme: 'light',
-    background: '#f7f6f1',
-    Backdrop: ServicesBackdrop,
-    Component: Services,
-    seamColor: '#8fb1d1',
-  },
-  {
     id: 'projects',
     label: 'Projects',
-    theme: 'dark',
+    theme: 'light',
     background: '#8fb1d1',
     Backdrop: ProjectsBackdrop,
     Component: Projects,
-    seamColor: '#8fb1d1',
+    seamColor: '#f7f6f1',
   },
   {
     id: 'timeline',

@@ -1,4 +1,4 @@
-import { useCallback, useId, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useId, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import type { Project, WorkGroup } from '../../data/content'
@@ -16,6 +16,10 @@ interface ExpandedProjectCardProps {
   layout: BoardLayout
   board: HTMLElement
   reducedMotion: boolean
+  /** The password has been given; a locked project then shows its details. */
+  unlocked: boolean
+  /** Returns whether the password was right. */
+  onUnlock: (password: string) => boolean
   /** The reverse animation has finished. `goContact` when the tab asked to leave. */
   onClosed: (goContact: boolean) => void
 }
@@ -33,6 +37,41 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+/** A locked project's gate: a password field, and where to ask for the password. */
+function LockGate({ onSubmit, onContact }: { onSubmit: (password: string) => boolean; onContact: (e: MouseEvent) => void }) {
+  const id = useId()
+  const [wrong, setWrong] = useState(false)
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setWrong(!onSubmit(String(new FormData(e.currentTarget).get('password') ?? '')))
+  }
+  return (
+    <section data-xp-item className="xp-gate">
+      <span className="xp-gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <rect x="5" y="11" width="14" height="9" rx="2.5" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+      </span>
+      <h3>This project is locked</h3>
+      <p>Enter the password to see the details.</p>
+      <form onSubmit={submit}>
+        <label className="sr-only" htmlFor={id}>
+          Password
+        </label>
+        <input id={id} name="password" type="password" autoComplete="off" placeholder="Password" aria-invalid={wrong} onChange={() => setWrong(false)} />
+        <button type="submit">Unlock</button>
+      </form>
+      <p role="status" className="xp-gate-note">
+        {wrong && <span>That password is not right. </span>}
+        <a href="#contact" onClick={onContact}>
+          Contact Sanaa for the password
+        </a>
+      </p>
+    </section>
+  )
+}
+
 export function ExpandedProjectCard({
   group,
   project,
@@ -41,6 +80,8 @@ export function ExpandedProjectCard({
   layout,
   board,
   reducedMotion,
+  unlocked,
+  onUnlock,
   onClosed,
 }: ExpandedProjectCardProps) {
   const number = String(index + 1).padStart(2, '0')
@@ -161,7 +202,7 @@ export function ExpandedProjectCard({
         controls.current.close()
       } else if (SCROLL_KEYS.has(e.key) && !canScroll()) {
         // Space still activates a focused button or link.
-        if (e.key === ' ' && (e.target as HTMLElement).closest('button, a')) return
+        if (e.key === ' ' && (e.target as HTMLElement).closest('button, a, input')) return
         e.preventDefault()
       }
     }
@@ -205,6 +246,13 @@ export function ExpandedProjectCard({
 
   const slotShape = layout.slots[index]
   const external = Boolean(project.figma)
+  const locked = Boolean(group.locked) && !unlocked
+  const unlockWith = (password: string) => {
+    const ok = onUnlock(password)
+    // The field is about to leave the page: keep focus inside the card.
+    if (ok) scroller.current?.focus({ preventScroll: true })
+    return ok
+  }
 
   return createPortal(
     <div ref={root} className="xp font-[Mulish] text-[#192B3B]" data-lenis-prevent>
@@ -250,7 +298,16 @@ export function ExpandedProjectCard({
                 <span>{group.title ?? group.label}</span>
               </p>
               <div className="mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-                <h2 data-xp-item id={titleId} className="font-[Parkinsans] text-[clamp(1.7rem,min(3.8vw,6.4svh),3.4rem)] leading-[1.08] font-semibold tracking-[-0.02em]">
+                <h2
+                  data-xp-item
+                  id={titleId}
+                  // A long title gets a smaller size so the tags can stay beside it.
+                  className={`font-[Parkinsans] leading-[1.08] font-semibold tracking-[-0.02em] ${
+                    project.title.length > 12
+                      ? 'text-[clamp(1.25rem,min(2.5vw,4.2svh),2.3rem)]'
+                      : 'text-[clamp(1.7rem,min(3.8vw,6.4svh),3.4rem)]'
+                  }`}
+                >
                   {project.title}
                 </h2>
                 <ul data-xp-item className="flex flex-wrap gap-2 pb-1 empty:hidden">
@@ -263,25 +320,26 @@ export function ExpandedProjectCard({
               </div>
             </header>
 
-            <div ref={slot} className="xp-hero" role="img" aria-label={`${project.title} cover artwork`}>
+            <div ref={slot} className="xp-hero" data-locked={locked || undefined} role="img" aria-label={`${project.title} cover artwork`}>
               <div ref={picture} className="xp-picture">
                 <Cover id={project.id} />
               </div>
             </div>
 
             <div className="xp-info">
-              {(project.description || project.summary) && (
+              {locked && <LockGate onSubmit={unlockWith} onContact={toContact} />}
+              {!locked && (project.description || project.summary) && (
                 <Block title="Overview">
                   {project.description && <p>{project.description}</p>}
                   {project.summary && <p className={project.description ? 'mt-2' : ''}>{project.summary}</p>}
                 </Block>
               )}
-              {project.role && (
+              {!locked && project.role && (
                 <Block title="My role">
                   <p>{project.role}</p>
                 </Block>
               )}
-              {project.highlights && (
+              {!locked && project.highlights && (
                 <Block title="Highlights">
                   <ul className="list-disc space-y-1 pl-4">
                     {project.highlights.map((h) => (
@@ -290,12 +348,12 @@ export function ExpandedProjectCard({
                   </ul>
                 </Block>
               )}
-              {project.tools && (
+              {!locked && project.tools && (
                 <Block title="Tools">
                   <p>{project.tools.join(' · ')}</p>
                 </Block>
               )}
-              {project.note && (
+              {!locked && project.note && (
                 <p data-xp-item className="mt-auto flex items-start gap-2 text-[12px] leading-snug text-[#192B3B]/60">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true">
                     <rect x="5" y="11" width="14" height="9" rx="2.5" />
@@ -308,7 +366,7 @@ export function ExpandedProjectCard({
           </div>
         </div>
 
-        <div className="xp-tab-mask">
+        <div className="xp-tab-mask" hidden={locked}>
           <a
             className="xp-tab"
             href={project.figma ?? '#contact'}

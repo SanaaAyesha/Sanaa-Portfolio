@@ -18,7 +18,7 @@ src/
 │   ├── PuzzleEdge.tsx      glowing seam that draws and flashes on lock
 │   ├── ScrollIndicator.tsx
 │   └── SectionContent.tsx  layout wrapper, Eyebrow, RevealLines
-├── sections/               Hero, About, Services, Projects, Contact
+├── sections/               Hero, About, Projects, Timeline, Contact
 ├── hooks/
 │   ├── usePuzzleScroll.ts  the GSAP timeline + ScrollTrigger (MOTION settings)
 │   └── useConnectorMetrics.ts

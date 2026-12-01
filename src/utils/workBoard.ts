@@ -1,15 +1,19 @@
 /**
- * The Selected Work board: five interlocking tiles, placed as in the paper sketch.
+ * The Selected Work board: five interlocking pieces in diagonal steps, one cell
+ * per picture, so the locked piece is no larger than a single project.
  *
- *   landscape          portrait
- *   1  2  3  4         1  2  3        1  one tile, top left
- *   2  2  3  4         2  2  3        2  an L under and beside it
- *   3  3  3  5         3  3  3        3  a larger L round the bottom and up
- *                      4  4  5        4  tall (landscape) or wide (portrait)
- *                                     5  one small tile
+ *   landscape       portrait
+ *   ·  2  3         1  2        1  one project
+ *   2  3  1         2  3        2  two projects, joined corner to corner
+ *   3  4  5         3  3        3  three projects
+ *                   4  5        4  the locked project
+ *                               5  contact
+ *                               ·  spare cell, for the section's heading
+ *                                  (portrait puts it above the board)
  *
- * Outward corners have radius R and inward corners R + GAP, so the channel
- * between two pieces keeps one width all the way round its bends.
+ * Where channels bend, both sides are quarter circles about one centre, so a
+ * channel keeps one width all the way round. Cells that meet only at a corner
+ * are joined by the neck left between two such bends.
  */
 export type Pt = readonly [number, number]
 
@@ -24,12 +28,10 @@ export interface Rect {
 export interface BoardItem {
   /** The part of the card that opens this project. */
   zone: Rect
-  /** Number, label and title. */
-  head: Rect
-  /** 16:9 picture. */
+  /** 16:9 picture, filling its cell. */
   art?: Rect
-  /** Description. */
-  body?: Rect
+  /** Text, on the contact card. */
+  head?: Rect
 }
 
 export interface BoardSlot {
@@ -40,9 +42,6 @@ export interface BoardSlot {
   /** Bounding box of the outline. */
   box: Rect
   items: BoardItem[]
-  /** Heading for the card as a whole. */
-  header?: Rect
-  lock?: Rect
 }
 
 export interface BoardLayout {
@@ -51,13 +50,24 @@ export interface BoardLayout {
   /** Width of one grid cell: text on the board is sized from it. */
   cell: number
   slots: BoardSlot[]
+  /** A cell with no card, where the section's heading goes. */
+  spare?: Rect
 }
 
-const GAP = 22
+const GAP = 10
 /** Frame around the pieces. */
-const MARGIN = 26
-export const PIECE_RADIUS = 74
-export const BOARD_RADIUS = 96
+const MARGIN = 14
+/** Corners on the board's edge. */
+const PIECE_RADIUS = 74
+/** How wide a bend is, as a share of a cell's shorter side. */
+const BEND = 0.46
+/** Rounding where four separate cards meet: a full bend would leave a hole. */
+const JUNCTION_RADIUS = 46
+export const BOARD_RADIUS = PIECE_RADIUS + MARGIN
+/** Corner rounding a picture starts with as it leaves the board. */
+export const PICTURE_RADIUS = 90
+/** Blur behind the glass of a locked card, as a share of one grid cell. */
+export const LOCK_BLUR = 0.018
 /** Cubic control distance that draws a quarter circle. */
 const ARC = 0.5523
 
@@ -69,33 +79,37 @@ type Side = Line[1]
 
 const at = (x: number, sx: Side, y: number, sy: Side, inward?: boolean): Corner => [[x, sx], [y, sy], inward]
 
-/** Pieces 1 and 2 are the same in both orientations. */
-const FIRST: Corner[] = [at(0, 0, 0, 0), at(1, -1, 0, 0), at(1, -1, 1, -1), at(0, 0, 1, -1)]
-const SECOND: Corner[] = [
-  at(1, 1, 0, 0), at(2, -1, 0, 0), at(2, -1, 2, -1), at(0, 0, 2, -1), at(0, 0, 1, 1), at(1, 1, 1, 1, true),
-]
 /** A plain tile between two vertical and two horizontal lines. */
 const tile = (l: Line, t: Line, r: Line, b: Line): Corner[] => [[l, t], [r, t], [r, b], [l, b]]
 
-/* Landscape: 4 columns × 3 rows; the right column splits two thirds down. */
-const SPLIT = 2
+/* Outlines run clockwise. */
+
+/* Landscape: 3 columns × 3 rows. */
 const WIDE_SHAPES: Corner[][] = [
-  FIRST,
-  SECOND,
-  [at(2, 1, 0, 0), at(3, -1, 0, 0), at(3, -1, 3, 0), at(0, 0, 3, 0), at(0, 0, 2, 1), at(2, 1, 2, 1, true)],
-  tile([3, 1], [0, 0], [4, 0], [SPLIT, -1]),
-  tile([3, 1], [SPLIT, 1], [4, 0], [3, 0]),
+  tile([2, 1], [1, 1], [3, 0], [2, -1]),
+  [
+    at(1, 1, 0, 0), at(2, -1, 0, 0), at(2, -1, 1, -1), at(1, -1, 1, -1, true),
+    at(1, -1, 2, -1), at(0, 0, 2, -1), at(0, 0, 1, 1), at(1, 1, 1, 1, true),
+  ],
+  [
+    at(2, 1, 0, 0), at(3, 0, 0, 0), at(3, 0, 1, -1), at(2, -1, 1, -1, true),
+    at(2, -1, 2, -1), at(1, -1, 2, -1, true), at(1, -1, 3, 0), at(0, 0, 3, 0),
+    at(0, 0, 2, 1), at(1, 1, 2, 1, true), at(1, 1, 1, 1), at(2, 1, 1, 1, true),
+  ],
+  tile([1, 1], [2, 1], [2, -1], [3, 0]),
+  tile([2, 1], [2, 1], [3, 0], [3, 0]),
 ]
 
-/* Portrait: 3 columns × 3 rows, with a band underneath that splits across. */
-const BAND_END = 4.4
-const BAND_X = 1.8
+/* Portrait: 2 columns × 4 rows. */
 const TALL_SHAPES: Corner[][] = [
-  FIRST,
-  SECOND,
-  [at(2, 1, 0, 0), at(3, 0, 0, 0), at(3, 0, 3, -1), at(0, 0, 3, -1), at(0, 0, 2, 1), at(2, 1, 2, 1, true)],
-  tile([0, 0], [3, 1], [BAND_X, -1], [BAND_END, 0]),
-  tile([BAND_X, 1], [3, 1], [3, 0], [BAND_END, 0]),
+  tile([0, 0], [0, 0], [1, -1], [1, -1]),
+  [
+    at(1, 1, 0, 0), at(2, 0, 0, 0), at(2, 0, 1, -1), at(1, -1, 1, -1, true),
+    at(1, -1, 2, -1), at(0, 0, 2, -1), at(0, 0, 1, 1), at(1, 1, 1, 1, true),
+  ],
+  [at(1, 1, 1, 1), at(2, 0, 1, 1), at(2, 0, 3, -1), at(0, 0, 3, -1), at(0, 0, 2, 1), at(1, 1, 2, 1, true)],
+  tile([0, 0], [3, 1], [1, -1], [4, 0]),
+  tile([1, 1], [3, 1], [2, 0], [4, 0]),
 ]
 
 type Segment = [Pt, Pt, Pt, Pt]
@@ -162,69 +176,55 @@ export function roundedRect(x: number, y: number, w: number, h: number, radius: 
   return flatten(arcs(corners, () => radius))
 }
 
-type Content = Pick<BoardSlot, 'items' | 'header' | 'lock'>
+/** Cells are 16:9, so pictures fill them without cropping. */
+const CELL_W = 480
+const CELL_H = 270
 
-function board(cellW: number, cellH: number, landscape: boolean): BoardLayout {
-  const x = ([i, side]: Line) => MARGIN + i * cellW + (side * GAP) / 2
-  const y = ([i, side]: Line) => MARGIN + i * cellH + (side * GAP) / 2
+type Cell = readonly [col: number, row: number]
+
+interface Plan {
+  cols: number
+  rows: number
+  shapes: Corner[][]
+  /** The cells holding pictures, card by card, project by project. */
+  pictures: Cell[][]
+  /** The cell of the contact card. */
+  contact: Cell
+  spare?: Cell
+  /** Grid points where four separate pieces meet. */
+  junctions?: Cell[]
+}
+
+function board({ cols, rows, shapes, pictures, contact, spare, junctions = [] }: Plan): BoardLayout {
+  const x = ([i, side]: Line) => MARGIN + i * CELL_W + (side * GAP) / 2
+  const y = ([i, side]: Line) => MARGIN + i * CELL_H + (side * GAP) / 2
+  const bend = BEND * Math.min(CELL_W, CELL_H)
+  /** Inside the board a corner is part of a bend; the outer side of one is tighter. */
+  const radius = ([[col, sx], [row, sy], inward]: Corner) => {
+    if (!sx || !sy) return PIECE_RADIUS
+    if (junctions.some(([c, r]) => c === col && r === row)) return JUNCTION_RADIUS
+    return inward ? bend : bend - GAP
+  }
   /** A rect at (col, row), measured in cells. */
   const r = (col: number, row: number, w: number, h: number): Rect => ({
-    x: MARGIN + col * cellW,
-    y: MARGIN + row * cellH,
-    w: w * cellW,
-    h: h * cellH,
+    x: MARGIN + col * CELL_W,
+    y: MARGIN + row * CELL_H,
+    w: w * CELL_W,
+    h: h * CELL_H,
   })
-  const picture = (col: number, row: number, w: number): Rect => ({ ...r(col, row, w, 0), h: (w * cellW * 9) / 16 })
-
-  // Cards 1 to 3 occupy the same cells either way round; only their insets differ.
-  const small = landscape ? { x: 0.23, y: 0.47, w: 0.54 } : { x: 0.17, y: 0.52, w: 0.66 }
-  const first: Content = { items: [{ zone: r(0, 0, 1, 1), head: r(0.09, 0.09, 0.84, 0.4), art: picture(small.x, small.y, small.w) }] }
-  const second: Content = {
-    items: [
-      { zone: r(1, 0, 1, 1), head: r(1.09, 0.09, 0.84, 0.4), art: picture(1 + small.x, small.y, small.w) },
-      { zone: r(0, 1, 2, 1), head: r(0.1, 1.2, 0.84, 0.6), art: picture(1.12, 1.2, 0.74) },
-    ],
-  }
-  const lab = landscape ? { x: 0.38, y: 0.36, w: 0.55 } : { x: 0.11, y: 0.42, w: 0.76 }
-  const third: Content = {
-    header: r(2.1, 0.1, 0.82, 0.8),
-    items: [
-      { zone: r(2, 0, 1, 2), head: r(2.1, 1.07, 0.82, 0.28), art: picture(2 + lab.x, 1 + lab.y, lab.w) },
-      { zone: r(2, 2, 1, 1), head: r(2.1, 2.09, 0.82, 0.28), art: picture(2 + lab.x, 2 + lab.y, lab.w) },
-      { zone: r(0, 2, 2, 1), head: r(0.1, 2.2, 0.84, 0.6), art: picture(1.12, 2.2, 0.74) },
-    ],
-  }
-  const content: Content[] = landscape
-    ? [
-        first,
-        second,
-        third,
-        {
-          items: [{ zone: r(3, 0, 1, SPLIT), head: r(3.1, 0.1, 0.84, 0.44), art: picture(3.13, 0.54, 0.74), body: r(3.1, 1.2, 0.83, 0.58) }],
-          lock: r(3.1, 1.8, 0.82, 0.13),
-        },
-        { items: [{ zone: r(3, SPLIT, 1, 3 - SPLIT), head: r(3.11, SPLIT + 0.11, 0.8, 0.8) }] },
-      ]
-    : [
-        first,
-        second,
-        third,
-        {
-          items: [{ zone: r(0, 3, BAND_X, BAND_END - 3), head: r(0.1, 3.1, 0.82, 0.53), art: picture(0.96, 3.12, 0.74), body: r(0.1, 3.65, 1.62, 0.46) }],
-          lock: r(0.1, 4.13, 1.6, 0.18),
-        },
-        { items: [{ zone: r(BAND_X, 3, 3 - BAND_X, BAND_END - 3), head: r(BAND_X + 0.12, 3.15, 0.96, BAND_END - 3.3) }] },
-      ]
-  const shapes = landscape ? WIDE_SHAPES : TALL_SHAPES
-  const [cols, rows] = landscape ? [4, 3] : [3, BAND_END]
+  const items: BoardItem[][] = [
+    ...pictures.map((cells) => cells.map(([col, row]) => ({ zone: r(col, row, 1, 1), art: r(col, row, 1, 1) }))),
+    [{ zone: r(...contact, 1, 1), head: r(contact[0] + 0.13, contact[1] + 0.15, 0.8, 0.8) }],
+  ]
 
   return {
-    width: cellW * cols + MARGIN * 2,
-    height: cellH * rows + MARGIN * 2,
-    cell: cellW,
+    width: CELL_W * cols + MARGIN * 2,
+    height: CELL_H * rows + MARGIN * 2,
+    cell: CELL_W,
+    spare: spare && r(...spare, 1, 1),
     slots: shapes.map((shape, i) => {
       const points = shape.map(([cx, cy]): Pt => [x(cx), y(cy)])
-      const segments = arcs(points, (k) => PIECE_RADIUS + (shape[k][2] ? GAP : 0))
+      const segments = arcs(points, (k) => radius(shape[k]))
       const xs = points.map((p) => p[0])
       const ys = points.map((p) => p[1])
       const left = Math.min(...xs)
@@ -233,13 +233,27 @@ function board(cellW: number, cellH: number, landscape: boolean): BoardLayout {
         d: toPath(segments),
         outline: flatten(segments),
         box: { x: left, y: top, w: Math.max(...xs) - left, h: Math.max(...ys) - top },
-        ...content[i],
+        items: items[i],
       }
     }),
   }
 }
 
-/** Landscape screens: about 2 : 1. */
-export const WIDE_BOARD = board(450, 300, true)
-/** Portrait screens (phones, upright tablets). */
-export const TALL_BOARD = board(300, 260, false)
+/** Landscape screens. */
+export const WIDE_BOARD = board({
+  cols: 3,
+  rows: 3,
+  shapes: WIDE_SHAPES,
+  pictures: [[[2, 1]], [[1, 0], [0, 1]], [[2, 0], [0, 2], [1, 1]], [[1, 2]]],
+  contact: [2, 2],
+  spare: [0, 0],
+  junctions: [[2, 2]],
+})
+/** Portrait screens (phones, upright tablets): two columns, for larger pictures. */
+export const TALL_BOARD = board({
+  cols: 2,
+  rows: 4,
+  shapes: TALL_SHAPES,
+  pictures: [[[0, 0]], [[1, 0], [0, 1]], [[1, 1], [0, 2], [1, 2]], [[0, 3]]],
+  contact: [1, 3],
+})

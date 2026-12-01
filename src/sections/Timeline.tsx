@@ -346,7 +346,7 @@ export function Timeline() {
 
   return (
     <SectionContent className="text-navy">
-      <Eyebrow index="05" className="text-royal">
+      <Eyebrow index="03" className="text-royal">
         {timeline.eyebrow}
       </Eyebrow>
       {/* Sized by width and height so it always stays on one line. */}

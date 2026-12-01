@@ -21,17 +21,6 @@ export const about = {
   ],
 }
 
-export const services = {
-  eyebrow: 'What we do',
-  title: ['Four disciplines,', 'one team.'],
-  items: [
-    { n: '01', name: 'Product Design', text: 'Research, UX architecture and interface systems built to scale.' },
-    { n: '02', name: 'Web Development', text: 'Fast, accessible front-ends and headless platforms.' },
-    { n: '03', name: '3D Experiences', text: 'Real-time WebGL scenes, product configurators and worlds.' },
-    { n: '04', name: 'Interactive Experiences', text: 'Installations, campaigns and motion-led storytelling.' },
-  ],
-}
-
 export interface Project {
   id: string
   title: string
@@ -66,11 +55,18 @@ export interface WorkGroup {
 }
 
 export const projects = {
-  eyebrow: '02 / Selected work',
+  /** The section's number and name, above everything else. */
+  number: '02',
+  heading: 'Projects',
   title: 'Selected Work',
   description: "A collection of work I've contributed to, ideas I've explored, and experiences I've designed.",
   /** Optional picture shared by the blank sides of the board cards (e.g. '/work/board.jpg'). */
   boardImage: undefined as string | undefined,
+  /**
+   * Opens the locked Enterprise card. This is only a courtesy gate: the text is in the
+   * page's code, so do not reuse a real password here. CHANGE THIS before sharing.
+   */
+  password: 'sanaa',
   /**
    * In board order: each group has its own shape in utils/workBoard.ts, with a
    * place for every project it holds.
@@ -83,32 +79,35 @@ export const projects = {
       projects: [
         {
           id: 'personal',
-          title: 'My Skin',
-          tags: ['Research', 'Design System', 'UI Design'],
-          description: 'A skincare coach that helps users understand, care for, and build a routine that works for them.',
+          title: 'Your Skin Coach',
+          tags: ['UX Research', 'UX Design', 'Design Process'],
+          summary:
+            'A more thoughtful approach to everyday skincare. Designing a personalised skincare experience through user research, intuitive journeys, and a calming visual language that helps users understand their skin and build routines with confidence.',
+          cover: '/work/my-skin.jpg',
           cta: 'Dive into case study',
         },
       ],
     },
     {
       id: 'b2c',
-      label: 'B2C · Freelance',
+      label: 'B2C (Freelance)',
       tint: '#FCE9DC',
       projects: [
         {
           id: 'goyolo',
-          title: 'GOYOLO',
-          tags: ['Consumer Apps', 'Service Experiences'],
-          description: 'Consumer service marketplace experience.',
-          summary: 'Consumer products for everyday services and personal wellbeing.',
+          title: 'Simplifying the Partner Journey',
+          tags: ['User Journey Design', 'Brand Marketing', 'Developer Collaboration'],
+          summary:
+            'Designed key partner app experiences for GOYOLO, including streamlined onboarding, opportunity discovery, homepage, and earnings workflows. Collaborated with founders and developers to shape missing user journeys, address edge cases, and support implementation. Also contributed to brand marketing through promotional banners, event backdrops, and on-ground event creatives.',
+          cover: '/work/goyolo.jpg',
           cta: 'Quick View',
         },
         {
           id: 'ctrl-alt-heal',
-          title: 'Ctrl Alt Heal',
-          tags: ['Consumer Apps', 'Service Experiences'],
-          description: 'Wellness and healthcare experience.',
-          summary: 'Consumer products for everyday services and personal wellbeing.',
+          title: 'HomePage Reimagined',
+          tags: ['UI Redesign', 'Wellness', 'Mobile Experience'],
+          summary:
+            'Ctrl Alt Heal is a wellness app focused on making everyday wellbeing more accessible. This project reimagines its existing home screen through improved content hierarchy, intuitive navigation, and thoughtfully structured wellness content. Combining calming visuals, accessible interactions, and clear calls to action, the redesign aims to create a more seamless, engaging, and personalised wellness experience.',
           cover: '/work/ctrl-alt-heal.jpg',
           cta: 'Quick View',
         },
@@ -120,9 +119,33 @@ export const projects = {
       title: 'Exploration Lab',
       tint: '#E9E5F6',
       projects: [
-        { id: 'penstar', title: 'Penstar', tags: [], summary: 'Concept to Creation', cta: 'Dive into case study' },
-        { id: 'bajaj-finserv', title: 'Bajaj Finserv', tags: [], summary: 'Concept to Creation', cta: 'Dive into case study' },
-        { id: 'vault', title: 'Vault', tags: [], summary: 'Concept to Creation', cta: 'Dive into case study' },
+        {
+          id: 'penster',
+          title: 'From Expertise to Reels, Effortlessly',
+          tags: ['Healthcare Technology', 'UI/UX Design', 'Components'],
+          summary:
+            'Helping doctors turn their expertise into professional video content without the complexity of traditional creation workflows. Designing a guided end-to-end experience that brings script preparation, video recording, and editing together into three simple steps, supported by intuitive interactions and a cohesive design system.',
+          cover: '/work/penster.jpg',
+          cta: 'Dive into case study',
+        },
+        {
+          id: 'bajaj-finserv',
+          title: 'Bill Payments – From One Payment to a Habit',
+          tags: ['Product Design', 'Fintech', 'Mobile Experience'],
+          summary:
+            'Creating a more intuitive bill payment journey that turns one-time transactions into a repeat habit. The experience focuses on making saved bills easier to access, payment progress simpler to track, and timely actions more discoverable, helping users stay on top of recurring payments with less effort.',
+          cover: '/work/bajaj-finserv.jpg',
+          cta: 'Dive into case study',
+        },
+        {
+          id: 'vault',
+          title: 'Your Property Records, Always in Check',
+          tags: ['Property Management', 'UX & UI Design', 'Mobile Experience'],
+          summary:
+            'Reimagining property ownership through a smarter, more reassuring digital experience. Designing a proactive property companion that brings document management, government record monitoring, and real-time status updates together, helping owners track their properties, identify missing documents, and stay informed with confidence.',
+          cover: '/work/vault.jpg',
+          cta: 'Dive into case study',
+        },
       ],
     },
     {
@@ -133,10 +156,11 @@ export const projects = {
       projects: [
         {
           id: 'confidential',
-          title: 'AVIZVA',
-          tags: ['Healthcare', 'Insurance', 'SaaS'],
-          description:
-            'Selected enterprise projects focused on simplifying complex workflows and designing scalable digital experiences.',
+          title: 'Connected Care – Simplifying Provider Workflows',
+          tags: ['Product UI/UX', 'Web & Mobile Experience', 'Healthcare SaaS'],
+          summary:
+            'Designing connected healthcare experiences across two core modules: a provider dashboard that brings essential workflows and insights together, and a notification center that makes updates easier to discover, understand, and manage. Supported by scalable, reusable components that create consistency across web and mobile experiences.',
+          cover: '/work/avizva.jpg',
           cta: 'View My Contributions',
           note: 'Certain project details and visuals have been omitted or modified.',
         },

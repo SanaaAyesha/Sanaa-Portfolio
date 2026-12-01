@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { contact, type WorkGroup } from '../../data/content'
-import type { BoardLayout, Rect } from '../../utils/workBoard'
+import { LOCK_BLUR, type BoardLayout, type Rect } from '../../utils/workBoard'
 import { coverId } from './ProjectArt'
 
 /** What a board position holds: a card of projects, or the closing contact card. */
@@ -9,7 +9,7 @@ export type BoardEntry = { kind: 'work'; group: WorkGroup } | { kind: 'connect' 
 /** CSS variable holding one grid cell's width, relative to the board container. */
 export const cellSize = (layout: BoardLayout) => ({ '--cell': `${(layout.cell / layout.width) * 100}cqw` }) as CSSProperties
 
-export const tintOf = (entry: BoardEntry) => (entry.kind === 'work' ? entry.group.tint : '#192B3B')
+export const tintOf = (entry: BoardEntry) => (entry.kind === 'work' ? entry.group.tint : '#F7F6F1')
 
 /** Place a board-unit rect inside the element covering `within`, in percentages. */
 export function placed(r: Rect, within: Rect): CSSProperties {
@@ -46,86 +46,67 @@ interface PieceContentProps {
   onSelect?: (item: number) => void
   /** The project whose picture the expanded card is moving, so it is left out here. */
   moving?: number
+  /** The locked card's password has been given. */
+  unlocked?: boolean
+  /** Overlay for the corner of a project's picture where a neighbouring picture's colour carries on into it. */
+  blend?: (item: number) => CSSProperties | undefined
 }
 
 /** The printed side of a piece. Sized in container units, so it scales with the board. */
-export function PieceContent({ entry, layout, index, onSelect, moving }: PieceContentProps) {
-  const { box, items, header, lock } = layout.slots[index]
-  const number = String(index + 1).padStart(2, '0')
-  const label = (text: string) => (
-    <span className="wb-label">
-      <b>{number}</b>
-      <span>{text}</span>
-    </span>
-  )
+export function PieceContent({ entry, layout, index, onSelect, moving, unlocked, blend }: PieceContentProps) {
+  const { box, items } = layout.slots[index]
+  const locked = entry.kind === 'work' && Boolean(entry.group.locked) && !unlocked
 
   return (
     <>
-      {items.map((place, i) => {
+      {items.map(({ zone, art, head }, i) => {
         const project = entry.kind === 'work' ? entry.group.projects[i] : undefined
         if (entry.kind === 'work' && !project) return null
-        const { zone, head, art, body } = place
-        let heading: ReactNode
-        let name: string
-        if (entry.kind === 'connect') {
-          name = 'Get in touch'
-          heading = (
-            <>
-              {label(contact.eyebrow)}
-              <span className="wb-title" data-small="true">
-                {contact.title}
-              </span>
-              <span className="wb-more">Get in touch ↗</span>
-            </>
-          )
-        } else {
-          const { group } = entry
-          name = `Open project: ${project!.title}`
-          heading = (
-            <>
-              {i === 0 && !header && label(group.label)}
-              <span className="wb-title" data-small={Boolean(header)}>
-                {project!.title}
-              </span>
-            </>
-          )
-        }
+        const name = project ? `Open project: ${project.title}${locked ? ' (locked)' : ''}` : 'Get in touch'
 
         const content = (
           <>
-            {i === 0 && header && entry.kind === 'work' && (
-              <span className="wb-head" style={placed(header, zone)}>
-                {label(entry.group.label)}
-                <span className="wb-title">{entry.group.title}</span>
-              </span>
-            )}
-            <span className="wb-head" style={placed(head, zone)}>
-              {heading}
-            </span>
-            {body && project?.description && (
-              <span className="wb-body" style={placed(body, zone)}>
-                <span className="wb-desc">{project.description}</span>
+            {entry.kind === 'connect' && head && (
+              <span className="wb-head" style={placed(head, zone)}>
+                <span className="wb-title">{contact.title}</span>
+                <span className="wb-more">Get in touch ↗</span>
               </span>
             )}
             {art && project && moving !== i && (
               <span className="wb-art" style={placed(art, zone)}>
                 <Cover id={project.id} />
+                {blend?.(i) && <span className="wb-art-blend" style={blend(i)} />}
               </span>
             )}
-            {i === 0 && lock && entry.kind === 'work' && entry.group.locked && (
-              <span className="wb-lock" style={placed(lock, zone)}>
-                <LockIcon /> Locked
+            {locked && (
+              // A pane of frosted glass over the whole card.
+              <span className="wb-lock" style={placed(box, zone)}>
+                <span className="wb-lock-badge">
+                  <LockIcon />
+                </span>
+                Locked
+              </span>
+            )}
+            {/* Last, so it sits on top of the glass of a locked card. */}
+            {i === 0 && art && entry.kind === 'work' && (
+              <span className="wb-tag" style={placed(art, zone)}>
+                <span>{entry.group.title ?? entry.group.label}</span>
               </span>
             )}
           </>
         )
 
+        const shared = {
+          className: 'wb-zone',
+          'data-locked': locked || undefined,
+          style: { ...placed(zone, box), '--blur': `calc(var(--cell) * ${LOCK_BLUR})` } as CSSProperties,
+        }
+
         return onSelect ? (
           <button
             key={i}
             type="button"
-            className="wb-zone"
-            style={placed(zone, box)}
+            {...shared}
             aria-label={name}
             aria-haspopup={entry.kind === 'work' ? 'dialog' : undefined}
             onClick={() => onSelect(i)}
@@ -133,7 +114,7 @@ export function PieceContent({ entry, layout, index, onSelect, moving }: PieceCo
             {content}
           </button>
         ) : (
-          <span key={i} className="wb-zone" style={placed(zone, box)}>
+          <span key={i} {...shared}>
             {content}
           </span>
         )
