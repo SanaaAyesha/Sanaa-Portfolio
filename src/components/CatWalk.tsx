@@ -4,73 +4,75 @@ import catWalk from '../utils/cat_walk.mp4'
 /**
  * A kitten that walks in from the left edge of the screen along the line above the footer, turns,
  * sits, and takes up a board: the whole clip, played once each time the footer comes into view.
- * It is shot on a green screen, so each frame is keyed to transparent on a canvas here. While it
- * walks, the picture is carried along the line in step with the clip; after that it stays put.
+ *
+ * The clip is shot on a green screen. Each frame goes to the graphics card as a texture and a small
+ * shader keys the green out, so playback stays as smooth as the video itself. While the kitten walks,
+ * the picture is carried along the line in step with the clip's time; after that it stays put.
  */
 
 /** The area of the 1920×1080 frame that holds the cat and the board (the cat's feet sit at the bottom). */
 const CROP = { x: 0, y: 40, w: 1920, h: 970 }
-/** Pixels drawn per source pixel; the canvas is shown smaller than this. */
-const SCALE = 0.4
+/** Pixels drawn per source pixel (the picture is only shown at about half this size). */
+const SCALE = 0.5
 /** Seconds of the clip during which the kitten walks across (after that it turns and sits). */
 const WALK = 1.45
 /** From here the board is on its way in, and gets a lighter colour. */
 const BOARD_FROM = 3.3
 /** The cat spans this much of the frame's width while walking. */
 const CAT_SPAN = 0.75
+/** A small copy of each frame, to find where the board's left edge is. */
+const PROBE = { w: 192, h: 97 }
 
 const W = Math.round(CROP.w * SCALE)
 const H = Math.round(CROP.h * SCALE)
 
-/** Draws the video's current frame onto a canvas with the green keyed out. */
-function paint(video: HTMLVideoElement, ctx: CanvasRenderingContext2D) {
-  if (video.readyState < 2) return
-  ctx.drawImage(video, CROP.x, CROP.y, CROP.w, CROP.h, 0, 0, W, H)
-  const frame = ctx.getImageData(0, 0, W, H)
-  const d = frame.data
-  // Where the board's left edge is, from a row near the bottom (nothing is lifted before the board appears).
-  const boardLike = (i: number) => {
-    const m = Math.max(d[i], d[i + 2])
-    return d[i + 1] - m < 8 && m - Math.min(d[i], d[i + 1], d[i + 2]) < 30 && m < 215 && m > 120
-  }
-  let boardLeft = Infinity
-  if (video.currentTime >= BOARD_FROM) {
-    const row = Math.floor(H * 0.88) * W
-    let run = 0
-    for (let x = W - 1; x >= 0; x--) {
-      if (boardLike((row + x) * 4)) run++
-      else if (run >= 20) break
-      else run = 0
-      if (run >= 20) boardLeft = x
-    }
-  }
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i]
-    const g = d[i + 1]
-    const b = d[i + 2]
-    const m = r > b ? r : b
-    const green = g - m
-    // The board is a dull grey in the clip; lift it towards cream (the cat's white fur is brighter, so it's left alone).
-    if ((i / 4) % W >= boardLeft && boardLike(i)) {
-      d[i] = r + (243 - r) * 0.6
-      d[i + 1] = g + (240 - g) * 0.6
-      d[i + 2] = b + (232 - b) * 0.6
-    }
-    if (green <= 8) continue
-    // Fully green is clear; in between is an edge, so lose the green tint and fade it out.
-    d[i + 1] = m
-    d[i + 3] = green >= 46 ? 0 : (d[i + 3] * (46 - green)) / 38
-  }
-  // The edge of the cut-out keeps a faint green halo from video compression: thin it by a pixel.
-  const a = new Uint8Array(W * H)
-  for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]
-  for (let y = 1; y < H - 1; y++) {
-    for (let x = 1; x < W - 1; x++) {
-      const i = y * W + x
-      if (a[i] && (a[i - 1] < 40 || a[i + 1] < 40 || a[i - W] < 40 || a[i + W] < 40)) d[i * 4 + 3] = a[i] * 0.25
-    }
-  }
-  ctx.putImageData(frame, 0, 0)
+const VERTEX = `
+attribute vec2 p;
+varying vec2 v;
+void main() { v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`
+
+const FRAGMENT = `
+precision mediump float;
+uniform sampler2D tex;
+uniform vec4 crop;       // x, y, w, h of the picture in the video, as shares of the frame
+uniform vec2 step;       // one picture pixel, in video coordinates
+uniform float boardLeft; // the board's left edge across the picture (above 1.0 means no board yet)
+varying vec2 v;
+
+vec2 at(vec2 q) { return vec2(crop.x + q.x * crop.z, crop.y + q.y * crop.w); }
+
+// How much of a pixel is cat or board rather than green screen.
+float opacity(vec3 c) {
+  float green = c.g - max(c.r, c.b);
+  return clamp((46.0 / 255.0 - green) / (38.0 / 255.0), 0.0, 1.0);
+}
+
+void main() {
+  vec2 q = at(v);
+  vec3 c = texture2D(tex, q).rgb;
+  float m = max(c.r, c.b);
+  float green = c.g - m;
+  float a = opacity(c);
+
+  // The board is a dull grey in the clip; lift it towards cream (the cat's white fur is brighter, so it is left alone).
+  bool board = v.x >= boardLeft && green < 8.0 / 255.0 && m - min(c.r, min(c.g, c.b)) < 30.0 / 255.0 && m < 215.0 / 255.0 && m > 120.0 / 255.0;
+  if (board) c = mix(c, vec3(243.0, 240.0, 232.0) / 255.0, 0.6);
+  // Lose the green tint on edge pixels.
+  if (green > 8.0 / 255.0) c.g = m;
+
+  // The edge of the cut-out keeps a faint halo from video compression: thin it by a pixel.
+  float n = min(min(opacity(texture2D(tex, q + vec2(step.x, 0.0)).rgb), opacity(texture2D(tex, q - vec2(step.x, 0.0)).rgb)),
+                min(opacity(texture2D(tex, q + vec2(0.0, step.y)).rgb), opacity(texture2D(tex, q - vec2(0.0, step.y)).rgb)));
+  if (a > 0.0 && n < 0.16) a *= 0.25;
+
+  gl_FragColor = vec4(c * a, a);
+}`
+
+function compile(gl: WebGLRenderingContext, type: number, source: string) {
+  const shader = gl.createShader(type)!
+  gl.shaderSource(shader, source)
+  gl.compileShader(shader)
+  return shader
 }
 
 export function CatWalk() {
@@ -80,8 +82,38 @@ export function CatWalk() {
   useEffect(() => {
     const el = root.current
     const cv = canvas.current
-    const ctx = cv?.getContext('2d', { willReadFrequently: true })
-    if (!el || !cv || !ctx) return
+    const gl = cv?.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false })
+    const probe = document.createElement('canvas')
+    probe.width = PROBE.w
+    probe.height = PROBE.h
+    const probeCtx = probe.getContext('2d', { willReadFrequently: true })
+    if (!el || !cv || !gl || !probeCtx) return
+
+    const program = gl.createProgram()!
+    gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX))
+    gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT))
+    gl.linkProgram(program)
+    gl.useProgram(program)
+
+    const buffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+    const attr = gl.getAttribLocation(program, 'p')
+    gl.enableVertexAttribArray(attr)
+    gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0)
+
+    const texture = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    const boardLeftAt = gl.getUniformLocation(program, 'boardLeft')
+    const cropAt = gl.getUniformLocation(program, 'crop')
+    const stepAt = gl.getUniformLocation(program, 'step')
+    gl.uniform1i(gl.getUniformLocation(program, 'tex'), 0)
+    gl.viewport(0, 0, W, H)
 
     const video = document.createElement('video')
     video.src = catWalk
@@ -91,6 +123,44 @@ export function CatWalk() {
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
+    let frameCallback = 0
+    let fresh = false
+    let ready = false
+    let wanted = false
+
+    /** Sends the video's current frame through the shader onto the canvas. */
+    const draw = () => {
+      const vw = video.videoWidth
+      const vh = video.videoHeight
+      if (!vw || video.readyState < 2) return
+      // The texture is flipped, so the picture's position is measured up from the bottom of the frame.
+      gl.uniform4f(cropAt, CROP.x / vw, (vh - CROP.y - CROP.h) / vh, CROP.w / vw, CROP.h / vh)
+      gl.uniform2f(stepAt, 1 / (W * (vw / CROP.w)), 1 / (H * (vh / CROP.h)))
+
+      // Where the board's left edge is, from a row near the bottom (nothing is lifted before the board appears).
+      let boardLeft = 2
+      if (video.currentTime >= BOARD_FROM) {
+        probeCtx.drawImage(video, CROP.x, CROP.y, CROP.w, CROP.h, 0, 0, PROBE.w, PROBE.h)
+        const row = probeCtx.getImageData(0, Math.floor(PROBE.h * 0.88), PROBE.w, 1).data
+        let run = 0
+        for (let x = PROBE.w - 1; x >= 0; x--) {
+          const [r, g, b] = [row[x * 4], row[x * 4 + 1], row[x * 4 + 2]]
+          const m = Math.max(r, b)
+          const board = g - m < 8 && m - Math.min(r, g, b) < 30 && m < 215 && m > 120
+          if (board) run++
+          else if (run >= 5) break
+          else run = 0
+          if (run >= 5) boardLeft = x / PROBE.w
+        }
+      }
+      gl.uniform1f(boardLeftAt, boardLeft)
+
+      gl.bindTexture(gl.TEXTURE_2D, texture)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    }
 
     /** Where the picture sits as the walk begins: far enough left that the cat is off the screen. */
     const origin = () => {
@@ -99,58 +169,80 @@ export function CatWalk() {
       return -left - el.offsetWidth * CAT_SPAN
     }
 
+    const onFrame = () => {
+      fresh = true
+      frameCallback = video.requestVideoFrameCallback(onFrame)
+    }
+
     const tick = () => {
       raf = requestAnimationFrame(tick)
       // While it walks, the picture follows the clip's own time, so its feet keep pace with the ground.
       const t = Math.min(1, video.currentTime / WALK)
-      el.style.transform = `translate3d(${origin() * (1 - t)}px,0,0)`
-      paint(video, ctx)
-      el.style.opacity = '1'
+      el.style.transform = t >= 1 ? 'none' : `translate3d(${origin() * (1 - t)}px,0,0)`
+      if (fresh) {
+        fresh = false
+        draw()
+        el.style.opacity = '1'
+      }
     }
 
-    const start = () => {
+    const begin = () => {
       cancelAnimationFrame(raf)
+      video.cancelVideoFrameCallback(frameCallback)
       delete el.dataset.done
       el.style.opacity = '0'
       if (reduce) {
         video.currentTime = Math.max(0, video.duration - 0.1)
         video.addEventListener('seeked', () => {
           el.style.transform = 'none'
-          paint(video, ctx)
+          draw()
           el.style.opacity = '1'
           el.dataset.done = ''
         }, { once: true })
         return
       }
-      video.currentTime = 0
+      if (video.currentTime !== 0) video.currentTime = 0
       el.style.transform = `translate3d(${origin()}px,0,0)`
       void video.play().catch(() => {})
+      frameCallback = video.requestVideoFrameCallback(onFrame)
       raf = requestAnimationFrame(tick)
     }
-    const stop = () => {
+
+    // Starts once enough of the clip has arrived to play through without pausing.
+    const tryStart = () => {
+      if (wanted && ready) begin()
+    }
+    video.addEventListener('canplaythrough', () => {
+      ready = true
+      tryStart()
+    }, { once: true })
+
+    const halt = () => {
       cancelAnimationFrame(raf)
+      video.cancelVideoFrameCallback(frameCallback)
       raf = 0
       video.pause()
     }
 
     // When the clip ends its last frame stays on show, and the words appear on the board.
     video.addEventListener('ended', () => {
-      stop()
+      halt()
       el.style.transform = 'none'
-      paint(video, ctx)
+      draw()
       el.dataset.done = ''
     })
 
     const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) start()
-      else stop()
+      wanted = entry.isIntersecting
+      if (wanted) tryStart()
+      else halt()
     })
     io.observe(el)
     video.load()
 
     return () => {
       io.disconnect()
-      stop()
+      halt()
       video.removeAttribute('src')
       video.load()
     }
