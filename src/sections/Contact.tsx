@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { PuzzlePiece, PuzzleSlot } from '../components/PuzzlePiece'
+import { CatWalk } from '../components/CatWalk'
 import { RevealLines, SectionContent } from '../components/SectionContent'
 import { contact } from '../data/content'
 import { useContactAssembly } from '../hooks/useContactAssembly'
@@ -141,7 +142,7 @@ export function Contact(_: SectionProps) {
 
       <footer
         data-reveal="fade"
-        className="mt-[clamp(0.9rem,6vh,5rem)] flex flex-col gap-2 border-t border-ice pt-[clamp(0.75rem,3vh,2.5rem)] text-[clamp(0.85rem,1.4vw,1.2rem)] md:gap-4 text-ice sm:flex-row sm:items-center sm:justify-between"
+        className="relative mt-[clamp(0.9rem,6vh,5rem)] flex flex-col gap-2 border-t border-ice pt-[clamp(0.75rem,3vh,2.5rem)] text-[clamp(0.85rem,1.4vw,1.2rem)] md:gap-4 text-ice sm:flex-row sm:items-center sm:justify-between"
       >
         <ul className="flex flex-wrap gap-x-[clamp(1.5rem,4.5vw,3.6rem)] gap-y-2 uppercase">
           {contact.socials.map((s) => (
@@ -153,6 +154,7 @@ export function Contact(_: SectionProps) {
           ))}
         </ul>
         <span>© {new Date().getFullYear()} Sanaa Ayesha</span>
+        <CatWalk />
       </footer>
     </SectionContent>
   )
