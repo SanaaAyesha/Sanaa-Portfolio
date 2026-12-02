@@ -127,6 +127,8 @@ export function CatWalk() {
     let fresh = false
     let ready = false
     let wanted = false
+    /** idle: not started (or scrolled well away); playing: under way, maybe paused; done: finished and showing the last frame. */
+    let state: 'idle' | 'playing' | 'done' = 'idle'
 
     /** Sends the video's current frame through the shader onto the canvas. */
     const draw = () => {
@@ -187,6 +189,7 @@ export function CatWalk() {
     }
 
     const begin = () => {
+      state = 'playing'
       cancelAnimationFrame(raf)
       video.cancelVideoFrameCallback(frameCallback)
       delete el.dataset.done
@@ -198,6 +201,7 @@ export function CatWalk() {
           draw()
           el.style.opacity = '1'
           el.dataset.done = ''
+          state = 'done'
         }, { once: true })
         return
       }
@@ -208,13 +212,19 @@ export function CatWalk() {
       raf = requestAnimationFrame(tick)
     }
 
-    // Starts once enough of the clip has arrived to play through without pausing.
-    const tryStart = () => {
-      if (wanted && ready) begin()
+    /** Starts from the beginning, or picks up where it paused; does nothing once it has finished. */
+    const go = () => {
+      if (!wanted || !ready) return
+      if (state === 'idle') begin()
+      else if (state === 'playing' && !raf) {
+        void video.play().catch(() => {})
+        frameCallback = video.requestVideoFrameCallback(onFrame)
+        raf = requestAnimationFrame(tick)
+      }
     }
     video.addEventListener('canplaythrough', () => {
       ready = true
-      tryStart()
+      go()
     }, { once: true })
 
     const halt = () => {
@@ -227,17 +237,33 @@ export function CatWalk() {
     // When the clip ends its last frame stays on show, and the words appear on the board.
     video.addEventListener('ended', () => {
       halt()
+      state = 'done'
       el.style.transform = 'none'
       draw()
       el.dataset.done = ''
     })
 
-    const io = new IntersectionObserver(([entry]) => {
-      wanted = entry.isIntersecting
-      if (wanted) tryStart()
-      else halt()
-    })
-    io.observe(el)
+    // Watches the footer, which stays put (the picture itself starts off the screen).
+    // Scrolling a little away only pauses; scrolling right away resets it to play again from the start.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio === 0) {
+          wanted = false
+          halt()
+          state = 'idle'
+          delete el.dataset.done
+          el.style.opacity = '0'
+        } else if (entry.intersectionRatio >= 0.5) {
+          wanted = true
+          go()
+        } else if (state === 'playing') {
+          wanted = false
+          halt()
+        }
+      },
+      { threshold: [0, 0.5] },
+    )
+    io.observe((el.offsetParent as HTMLElement | null) ?? el)
     video.load()
 
     return () => {
@@ -257,7 +283,7 @@ export function CatWalk() {
     >
       <canvas ref={canvas} width={W} height={H} className="h-full w-full" />
       {/* Written on the board once the clip has finished. */}
-      <p className="absolute top-[58%] left-[69%] w-[44%] -translate-x-1/2 -translate-y-1/2 text-center font-display text-[clamp(0.65rem,1.8vh,1.2rem)] leading-snug text-balance text-ink opacity-0 transition-opacity duration-700 group-data-[done]:opacity-100">
+      <p className="absolute top-[58%] left-[69%] w-[44%] -translate-x-1/2 -translate-y-1/2 text-center font-display text-[clamp(0.65rem,1.8vh,1.2rem)] leading-snug text-balance text-ink opacity-0 group-data-[done]:opacity-100 group-data-[done]:transition-opacity group-data-[done]:duration-700">
         Make Kitty Happy by Dropping a Review 💛
       </p>
     </div>
