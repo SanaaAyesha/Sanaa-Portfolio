@@ -33,6 +33,8 @@ export interface Project {
   note?: string
   /** Case study link (e.g. Figma). Without one, the tab leads to Contact. */
   figma?: string
+  /** A case study page on this site (e.g. '/work/vault'); takes precedence over `figma`. */
+  caseStudy?: string
   /** Cover image URL (e.g. '/work/my-skin.jpg' in /public). Drawn artwork is used without one. */
   cover?: string
   /** Optional detail blocks in the overview; each is hidden until filled in. */
@@ -84,7 +86,8 @@ export const projects = {
           summary:
             'A more thoughtful approach to everyday skincare. Designing a personalised skincare experience through user research, intuitive journeys, and a calming visual language that helps users understand their skin and build routines with confidence.',
           cover: '/work/my-skin.jpg',
-          cta: 'Dive into case study',
+          cta: 'View Case Study',
+          caseStudy: '/work/my-skin',
         },
       ],
     },
@@ -126,7 +129,8 @@ export const projects = {
           summary:
             'Helping doctors turn their expertise into professional video content without the complexity of traditional creation workflows. Designing a guided end-to-end experience that brings script preparation, video recording, and editing together into three simple steps, supported by intuitive interactions and a cohesive design system.',
           cover: '/work/penster.jpg',
-          cta: 'Dive into case study',
+          cta: 'View Case Study',
+          caseStudy: '/work/penster',
         },
         {
           id: 'bajaj-finserv',
@@ -144,7 +148,8 @@ export const projects = {
           summary:
             'Reimagining property ownership through a smarter, more reassuring digital experience. Designing a proactive property companion that brings document management, government record monitoring, and real-time status updates together, helping owners track their properties, identify missing documents, and stay informed with confidence.',
           cover: '/work/vault.jpg',
-          cta: 'Dive into case study',
+          cta: 'View Case Study',
+          caseStudy: '/work/vault',
         },
       ],
     },

@@ -5,6 +5,8 @@ import type { Project, WorkGroup } from '../../data/content'
 import type { BoardLayout } from '../../utils/workBoard'
 import { buildFade, buildMorph, CLOSE_SECONDS } from './motion'
 import { cellSize, Cover, PieceContent, placed } from './PieceContent'
+import { navigate, setMorphOrigin } from '../../utils/route'
+import { preloadCaseStudy } from '../../case-study/CaseStudyRoute'
 
 interface ExpandedProjectCardProps {
   group: WorkGroup
@@ -86,6 +88,9 @@ export function ExpandedProjectCard({
 }: ExpandedProjectCardProps) {
   const number = String(index + 1).padStart(2, '0')
   const titleId = useId()
+  useLayoutEffect(() => {
+    if (project.caseStudy) preloadCaseStudy(project.caseStudy)
+  }, [project.caseStudy])
   const root = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -369,12 +374,38 @@ export function ExpandedProjectCard({
         <div className="xp-tab-mask" hidden={locked}>
           <a
             className="xp-tab"
-            href={project.figma ?? '#contact'}
-            target={external ? '_blank' : undefined}
-            rel={external ? 'noopener noreferrer' : undefined}
-            onClick={external ? (e) => e.stopPropagation() : toContact}
+            href={project.caseStudy ?? project.figma ?? '#contact'}
+            target={external && !project.caseStudy ? '_blank' : undefined}
+            rel={external && !project.caseStudy ? 'noopener noreferrer' : undefined}
+            onClick={
+              project.caseStudy
+                ? (e) => {
+                    // A page on this site: open it over the portfolio, which keeps its place.
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return
+                    e.preventDefault()
+                    e.stopPropagation()
+                    // The page grows out of this card and its cover picture.
+                    if (card.current && picture.current)
+                      setMorphOrigin({ card: card.current.getBoundingClientRect(), image: picture.current.getBoundingClientRect() })
+                    navigate(project.caseStudy!)
+                    // Close the card underneath once the page fully covers the screen (no closing
+                    // animation, nothing shows), so going back shows the board, not the card.
+                    let shut = false
+                    const close = () => {
+                      if (shut) return
+                      shut = true
+                      window.removeEventListener('case-study-covered', close)
+                      done.current(false)
+                    }
+                    window.addEventListener('case-study-covered', close)
+                    window.setTimeout(close, 4000)
+                  }
+                : external
+                  ? (e) => e.stopPropagation()
+                  : toContact
+            }
           >
-            {project.cta} ↗
+            {project.cta} {project.caseStudy ? '→' : '↗'}
           </a>
         </div>
       </div>

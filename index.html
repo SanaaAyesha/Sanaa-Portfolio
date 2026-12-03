@@ -13,6 +13,10 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..600&family=DM+Sans:opsz,wght@9..40,400..600&family=Parkinsans:wght@400..700&family=Mulish:wght@400..700&display=swap"
       rel="stylesheet"
     />
+      <script>
+      // A case study loaded straight in: paint its background from the first frame.
+      if (location.pathname.startsWith('/work/')) document.documentElement.style.background = location.pathname.startsWith('/work/penster') ? '#f5f5f0' : location.pathname.startsWith('/work/my-skin') ? '#f6f5fd' : '#f8f7fb'
+    </script>
   </head>
   <body>
     <div id="root"></div>

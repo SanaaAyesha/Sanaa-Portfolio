@@ -21,8 +21,17 @@ const IN_VIEW = 0.8
 export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
   useLayoutEffect(() => {
     const root = form.current
-    if (!root || assembled) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!root) return
+
+    /** Tells the rest of the page (the kitten waits for this) that the form is in place. */
+    const mark = () => {
+      root.dataset.assembled = ''
+      window.dispatchEvent(new Event('contact-assembled'))
+    }
+    if (assembled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mark()
+      return
+    }
 
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-assemble="${name}"]`)!
     const name = part('name')
@@ -55,7 +64,13 @@ export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
     const build = () => {
       /** Narrow screens get shorter travel and gentler turns. */
       const k = window.innerWidth < 768 ? 0.6 : 1
-      const tl = gsap.timeline({ delay: 0.1, onComplete: clear })
+      const tl = gsap.timeline({
+        delay: 0.1,
+        onComplete: () => {
+          clear()
+          mark()
+        },
+      })
 
       /** Draws the outlines of empty spaces, then lets them sink in. */
       const open = (from: number, to: number, at: number) => {
@@ -170,6 +185,7 @@ export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
       observer.disconnect()
       timeline?.kill()
       clear()
+      mark()
     }
     root.addEventListener('focusin', finish)
 

@@ -1,0 +1,1515 @@
+/* My Skin case study: the Vault page's layout and motion (caseStudy.css), in My Skin's colours. */
+
+.cs-ms {
+  --cs-bg: #fffaf6; /* the frames' warm cream */
+  --cs-lav: #f1eefc;
+  --cs-lav-2: #e2dcfb;
+  --cs-ink: #1d1a2e;
+  --cs-ink-2: #4b475c;
+  --cs-mute: #827d93;
+  --cs-line: #ece4dc;
+  --cs-accent: #3a23a8; /* My Skin's indigo */
+  --cs-accent-soft: #6d5cf0;
+  --ms-peach: #fbe7da;
+  --ms-pain: #f0645a;
+  --ms-gain: #2fbf4f;
+}
+
+.ms-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ms-script {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  color: var(--cs-accent);
+}
+.ms-sub {
+  margin: clamp(3.5rem, 9vh, 6rem) 0 clamp(1.5rem, 4vh, 2.5rem);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+}
+
+/* ── Hero: the cover's lavender, with the skin close-up bleeding off the right edge ── */
+.ms-hero {
+  background: linear-gradient(180deg, #f6f5fd, #e4deff);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ms-hero-art {
+  position: relative;
+  align-self: stretch;
+  margin: calc(-1 * clamp(2rem, 6vh, 4rem)) calc(-1 * var(--cs-pad)) calc(-1 * clamp(3rem, 8vh, 5rem)) 0;
+  min-height: 70vh;
+}
+.ms-hero-art .cs-hero-mockup {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  filter: none;
+  /* Soften the picture's own lavender into the section's. */
+  mask-image: linear-gradient(to right, transparent, #000 14%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%);
+}
+.cs-ms .cs-meta {
+  grid-template-columns: repeat(2, auto);
+  border-top-color: rgb(58 35 168 / 0.15);
+}
+@media (max-width: 900px) {
+  .ms-hero {
+    grid-template-columns: 1fr;
+  }
+  .ms-hero-art {
+    margin: 0 calc(-1 * var(--cs-pad)) calc(-1 * clamp(3rem, 8vh, 5rem));
+    min-height: 0;
+    height: 105vw;
+    max-height: 640px;
+  }
+  .ms-hero-art .cs-hero-mockup {
+    right: 50%;
+    translate: 50% 0;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+/* ── Overview ── */
+.ms-overview-body {
+  max-width: 50rem;
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  line-height: 1.6;
+  color: var(--cs-ink-2);
+}
+.ms-pill {
+  display: inline-block;
+  padding: 0.05em 0.7em;
+  border: 1px solid var(--cs-accent-soft);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cs-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ms-product {
+  margin: clamp(2.5rem, 6vh, 4rem) calc(-1 * var(--cs-pad)) 0;
+  overflow: hidden;
+}
+@media (min-width: 1101px) {
+  .ms-product {
+    margin-left: calc(-1 * var(--cs-pad) + 4rem);
+  }
+}
+.ms-questions-head {
+  margin-top: clamp(3rem, 8vh, 5rem);
+  text-align: center;
+}
+.ms-questions-head .cs-body {
+  margin-inline: auto;
+}
+.ms-questions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin-top: clamp(2rem, 5vh, 3rem);
+}
+.ms-questions li {
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 50px -40px rgb(58 35 168 / 0.35);
+  transition-delay: var(--d, 0ms);
+}
+.ms-questions-n {
+  color: var(--cs-accent);
+  font-weight: 600;
+}
+.ms-questions h3 {
+  margin: 1rem 0 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 1.9vw, 1.65rem);
+  line-height: 1.25;
+}
+.ms-questions p {
+  color: var(--cs-ink-2);
+  line-height: 1.6;
+}
+@media (max-width: 860px) {
+  .ms-questions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Process ── */
+.ms-timeline {
+  margin-inline: auto;
+  max-width: 1150px;
+}
+.ms-phases {
+  display: none;
+}
+@media (max-width: 760px) {
+  .ms-timeline {
+    display: none;
+  }
+  .ms-phases {
+    display: grid;
+    gap: 0.75rem;
+  }
+}
+.ms-phases li {
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--cs-accent-soft);
+  border-radius: 4px 14px 14px 4px;
+  background: #fff;
+  line-height: 1.5;
+}
+.ms-phases-when {
+  font-weight: 700;
+  color: var(--cs-accent);
+}
+.ms-phases-phase {
+  color: #e2465b;
+  font-size: 0.85rem;
+}
+.ms-phases-out {
+  margin-top: 0.25rem;
+  color: #2f8a5b;
+  font-size: 0.85rem;
+}
+.ms-phases-out b {
+  color: var(--cs-ink);
+  font-weight: 500;
+}
+
+/* ── Problem ── */
+.ms-problem {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  border-radius: 28px;
+  background: var(--ms-peach);
+  overflow: hidden;
+}
+.ms-problem-copy {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
+  line-height: 1.7;
+  color: var(--cs-ink-2);
+}
+.ms-problem-copy strong {
+  color: var(--cs-ink);
+  font-weight: 700;
+}
+.ms-problem-phone {
+  align-self: end;
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+@media (max-width: 860px) {
+  .ms-problem {
+    grid-template-columns: 1fr;
+  }
+  .ms-problem-phone {
+    padding-left: clamp(1.75rem, 8vw, 4rem);
+  }
+}
+
+/* ── Survey ── */
+.ms-why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0;
+  margin-bottom: clamp(2rem, 5vh, 3rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  color: var(--cs-accent);
+}
+.ms-why li {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  translate: 0 0.5em;
+  rotate: -3deg;
+  transition:
+    opacity 0.6s var(--cs-ease) calc(var(--i) * 220ms),
+    translate 0.7s var(--cs-ease) calc(var(--i) * 220ms),
+    rotate 0.7s var(--cs-ease) calc(var(--i) * 220ms);
+}
+.ms-why li + li::before {
+  content: '→';
+  margin: 0 0.5em;
+  font-size: 0.7em;
+  color: var(--cs-mute);
+}
+.ms-why[data-seen] li {
+  opacity: 1;
+  translate: 0 0;
+  rotate: 0deg;
+}
+.ms-asked {
+  columns: 3 16rem;
+  column-gap: 1.25rem;
+}
+.ms-asked li {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+  padding: 2.4rem 1.1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--cs-lav);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--cs-ink-2);
+  position: relative;
+  transition-delay: var(--d, 0ms);
+}
+.ms-asked li::before {
+  content: '“';
+  position: absolute;
+  top: 0.35rem;
+  left: 1rem;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--cs-accent-soft);
+}
+
+/* ── Survey insights ── */
+.ms-pinned {
+  columns: 3 17rem;
+  column-gap: 1.5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 24px;
+  background-color: #fdf3ec;
+  background-image:
+    linear-gradient(rgb(0 0 0 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 0 0 / 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.ms-pinned li {
+  position: relative;
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 2.3rem 1.1rem 1.2rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    4px 4px 0 var(--cs-lav-2),
+    0 14px 26px -20px rgb(29 26 46 / 0.35);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  rotate: var(--r);
+  transition-delay: var(--d, 0ms);
+}
+.ms-pinned li:hover {
+  rotate: 0deg;
+  scale: 1.02;
+}
+.ms-pin {
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  width: 24px;
+  height: 28px;
+  background: url('/work/my-skin/pin.svg') center / contain no-repeat;
+  filter: drop-shadow(1px 3px 2px rgb(0 0 0 / 0.22));
+}
+.ms-responses {
+  margin: clamp(3rem, 8vh, 5rem) 0 clamp(1.5rem, 4vh, 2.5rem);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3.6rem);
+  color: var(--cs-accent);
+}
+.ms-dot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+.ms-dots {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+.ms-dots-field {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 7px;
+  width: min(100%, 230px);
+}
+.ms-dots-field span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d7d5dd;
+  scale: 0.85;
+  transition:
+    background-color 0.3s ease,
+    scale 0.4s var(--cs-ease);
+}
+.ms-dots[data-seen] .ms-dots-field span[data-on] {
+  background: var(--cs-accent-soft);
+  scale: 1;
+  transition-delay: calc(var(--i) * 12ms);
+}
+/* Female / male: the lit dots are female (pink), the rest male (blue). */
+.ms-dots[data-split][data-seen] .ms-dots-field span {
+  background: #9cc4f7;
+  scale: 1;
+}
+.ms-dots[data-split][data-seen] .ms-dots-field span[data-on] {
+  background: #f6a8cf;
+}
+.ms-dots-n {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--cs-accent);
+  font-variant-numeric: tabular-nums;
+}
+.ms-dots[data-split] .ms-dots-n {
+  display: none;
+}
+.ms-dots-label {
+  max-width: 16rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #fbe6f2, var(--cs-lav));
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--cs-ink-2);
+}
+.ms-dots-label .is-a::before,
+.ms-dots-label .is-b::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: #f6a8cf;
+}
+.ms-dots-label .is-b::before {
+  margin-left: 0.6em;
+  background: #9cc4f7;
+}
+
+/* ── Patterns: speech bubbles ── */
+.ms-bubbles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  align-items: center;
+}
+.ms-bubbles li {
+  position: relative;
+  padding: 1.5rem 1.4rem;
+  border: 2px solid #cfd8d8;
+  border-radius: 22px;
+  background: #fff;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cs-ink-2);
+  rotate: var(--r);
+  transition-delay: var(--d, 0ms);
+}
+.ms-bubbles li::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  left: 30%;
+  width: 22px;
+  height: 22px;
+  border-right: 2px solid #cfd8d8;
+  border-bottom: 2px solid #cfd8d8;
+  background: #fff;
+  rotate: 45deg;
+  skew: 12deg 12deg;
+}
+.ms-bubbles li:nth-child(even)::after {
+  left: auto;
+  right: 28%;
+}
+.ms-bubbles .is-core,
+.ms-bubbles .is-question {
+  border-color: var(--cs-accent-soft);
+  color: var(--cs-ink);
+  font-weight: 600;
+}
+.ms-bubbles .is-core::after,
+.ms-bubbles .is-question::after {
+  border-color: var(--cs-accent-soft);
+}
+.ms-bubbles .is-question {
+  grid-column: span 2;
+  background: var(--cs-lav);
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+}
+.ms-bubbles .is-question::after {
+  background: var(--cs-lav);
+}
+@media (max-width: 860px) {
+  .ms-bubbles {
+    grid-template-columns: 1fr;
+  }
+  .ms-bubbles .is-question {
+    grid-column: auto;
+  }
+}
+
+/* ── Affinity: coloured folders ── */
+.ms-folders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.75rem);
+  align-items: start;
+}
+.ms-folder {
+  --f: #fde3cc;
+  --f-tab: #ffc58f;
+  transition-delay: var(--d, 0ms);
+}
+.ms-folder.is-lemon {
+  --f: #fdfbc8;
+  --f-tab: #fbf35d;
+}
+.ms-folder.is-lilac {
+  --f: #ebe4fd;
+  --f-tab: #c9b6fb;
+}
+.ms-folder.is-mint {
+  --f: #dcf6e2;
+  --f-tab: #a6e2b3;
+}
+.ms-folder.is-rose {
+  --f: #ffdfe2;
+  --f-tab: #ff9a9a;
+}
+.ms-folder.is-sky {
+  --f: #e2effd;
+  --f-tab: #a9d4fb;
+}
+.ms-folder-tab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 88%;
+  padding: 0.9rem 0 0.9rem 1.25rem;
+  border-radius: 18px 18px 0 0;
+  background: var(--f);
+  overflow: hidden;
+}
+.ms-folder-tab h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ms-folder-count {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin: -0.9rem 0;
+  padding: 0 1rem;
+  border-radius: 0 18px 0 18px;
+  background: var(--f-tab);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ms-folder-notes {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 0 18px 18px 18px;
+  background: var(--f);
+}
+.ms-folder-notes li {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--cs-ink-2);
+  transition: translate 0.25s var(--cs-ease), box-shadow 0.25s;
+}
+.ms-folder-notes li:hover {
+  translate: 0 -2px;
+  box-shadow: 0 8px 16px -10px rgb(29 26 46 / 0.3);
+}
+@media (max-width: 1000px) {
+  .ms-folders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ms-folders {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Opportunities: pain → gain, the pair at the middle of the screen lit ── */
+.ms-pairs-head,
+.ms-pairs > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr);
+  align-items: center;
+}
+.ms-pairs-head {
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+}
+.ms-pairs-head .is-pain {
+  color: var(--ms-pain);
+}
+.ms-pairs-head .is-gain {
+  grid-column: 3;
+  color: var(--ms-gain);
+}
+.ms-pairs {
+  display: grid;
+  gap: 1rem;
+}
+.ms-pair-card {
+  padding: 1rem 1.25rem;
+  border: 1px solid;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  opacity: 0.45;
+  transition:
+    opacity 0.45s var(--cs-ease),
+    translate 0.45s var(--cs-ease),
+    box-shadow 0.45s var(--cs-ease);
+}
+.ms-pair-card.is-pain {
+  border-color: rgb(240 100 90 / 0.45);
+}
+.ms-pair-card.is-gain {
+  border-color: rgb(47 191 79 / 0.45);
+}
+.ms-pair-card h3 {
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+  color: var(--cs-ink);
+}
+.ms-pair-card.is-pain h3 span {
+  color: var(--ms-pain);
+}
+.ms-pair-card.is-gain h3 span {
+  color: var(--ms-gain);
+}
+.ms-pair-card ul {
+  padding-left: 1.1rem;
+  list-style: disc;
+  color: var(--cs-ink-2);
+}
+.ms-pair-arrow {
+  position: relative;
+  height: 2px;
+  margin: 0 0.6rem;
+  background: linear-gradient(90deg, var(--ms-pain), var(--ms-gain));
+  transform: scaleX(0.2);
+  transform-origin: left;
+  opacity: 0.4;
+  transition:
+    transform 0.6s var(--cs-ease),
+    opacity 0.4s;
+}
+.ms-pair-arrow::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--ms-gain);
+  border-right: 2px solid var(--ms-gain);
+  rotate: 45deg;
+}
+.ms-pairs > li[aria-current] .ms-pair-card {
+  opacity: 1;
+}
+.ms-pairs > li[aria-current] .ms-pair-card.is-pain {
+  translate: -4px 0;
+  box-shadow: 0 18px 36px -26px rgb(240 100 90 / 0.7);
+}
+.ms-pairs > li[aria-current] .ms-pair-card.is-gain {
+  translate: 4px 0;
+  box-shadow: 0 18px 36px -26px rgb(47 191 79 / 0.7);
+}
+.ms-pairs > li[aria-current] .ms-pair-arrow {
+  transform: scaleX(1);
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .ms-pairs-head {
+    display: none;
+  }
+  .ms-pairs > li {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .ms-pair-arrow {
+    justify-self: center;
+    width: 2px;
+    height: 1.75rem;
+    margin: 0;
+    transform: scaleY(0.3);
+    transform-origin: top;
+    background: linear-gradient(var(--ms-pain), var(--ms-gain));
+  }
+  .ms-pair-arrow::after {
+    top: auto;
+    bottom: 0;
+    right: -4px;
+    rotate: 135deg;
+  }
+  .ms-pairs > li[aria-current] .ms-pair-arrow {
+    transform: scaleY(1);
+  }
+  .ms-pairs > li[aria-current] .ms-pair-card {
+    translate: none;
+  }
+}
+
+/* ── Personas ── */
+.ms-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ms-groups li {
+  padding: 1.25rem 1.4rem;
+  border-radius: 16px;
+  background: var(--cs-lav);
+  color: var(--cs-ink-2);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  transition-delay: var(--d, 0ms);
+}
+.ms-groups li.is-focus {
+  background: var(--cs-accent);
+  color: #e9e5ff;
+}
+.ms-groups-ages {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.ms-groups h3 {
+  margin: 0.25rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.3rem;
+  color: var(--cs-ink);
+}
+.ms-groups .is-focus h3 {
+  color: #fff;
+}
+.ms-groups-note {
+  margin: 2rem 0 1.25rem;
+  color: var(--cs-mute);
+}
+.ms-groups-note b {
+  color: var(--cs-accent);
+}
+.ms-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+.ms-person {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  border-radius: 22px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 30px 60px -44px rgb(58 35 168 / 0.5);
+}
+.ms-person-side {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.25rem 0;
+  background: var(--cs-accent);
+  color: #fff;
+}
+.ms-person-side .cs-img {
+  order: 3;
+  margin-top: auto;
+  border-radius: 12px 12px 0 0;
+}
+.ms-person-name {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.ms-person-name span {
+  font-weight: 500;
+  opacity: 0.8;
+}
+.ms-person-role {
+  margin: 0.2rem 0 1rem;
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+.ms-person-body {
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--cs-ink-2);
+}
+.ms-person-bio {
+  margin-bottom: 1rem;
+}
+.ms-person-body h4 {
+  margin: 1rem 0 0.4rem;
+  font-weight: 700;
+  color: var(--cs-ink);
+}
+.ms-person-body ul {
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+@media (max-width: 1100px) {
+  .ms-people {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .ms-groups {
+    grid-template-columns: 1fr;
+  }
+  .ms-person {
+    grid-template-columns: 1fr;
+  }
+  .ms-person-side .cs-img {
+    max-width: 220px;
+  }
+}
+
+/* ── Journey map ── */
+.ms-journey-who {
+  margin-bottom: 1.25rem;
+  padding: 1.1rem 1.4rem;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #dcf7ee, #f2fbf8);
+  text-align: center;
+  color: var(--cs-ink-2);
+}
+.ms-journey-who h3 {
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+  color: var(--cs-ink);
+}
+.ms-journey-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+.ms-journey {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: separate;
+  border-spacing: 10px;
+  margin: -10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.ms-journey thead th {
+  padding: 0.9rem 0.75rem;
+  border-radius: 8px;
+  background: #9fe8d4;
+  font-weight: 600;
+  color: var(--cs-ink);
+  vertical-align: middle;
+}
+.ms-journey thead th:first-child,
+.ms-journey tbody th {
+  width: 9.5rem;
+  padding: 0.9rem 0.75rem;
+  border-radius: 8px;
+  background: #f0eff2;
+  font-weight: 400;
+  text-align: center;
+  vertical-align: middle;
+}
+.ms-journey tbody th b {
+  display: block;
+  font-weight: 600;
+}
+.ms-journey tbody th span {
+  font-style: italic;
+  color: var(--cs-mute);
+}
+.ms-journey td {
+  padding: 0.75rem 0.75rem 0.75rem 0.6rem;
+  border: 1px solid #a7e3d2;
+  border-radius: 6px;
+  background: #fff;
+  vertical-align: top;
+  color: var(--cs-ink-2);
+}
+.ms-journey .is-feeling td {
+  border-color: #f4a3a3;
+}
+.ms-journey td ul {
+  padding-left: 1rem;
+  list-style: disc;
+}
+.ms-journey .is-mood td {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ms-mood {
+  position: relative;
+  height: 110px;
+}
+.ms-mood svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ms-mood path {
+  fill: none;
+  stroke: var(--cs-ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.8s var(--cs-ease);
+}
+.ms-mood[data-seen] path {
+  stroke-dashoffset: 0;
+}
+.ms-mood-face {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: #d9c8fb;
+  font-size: 1.25rem;
+  scale: 0;
+  transition: scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(300ms + var(--i) * 280ms);
+}
+.ms-mood[data-seen] .ms-mood-face {
+  scale: 1;
+}
+
+/* ── Storyboard & SWOT ── */
+.ms-story {
+  position: relative;
+  padding: 3.25rem 0;
+}
+.ms-story-img {
+  border-radius: 18px;
+}
+.ms-story-label {
+  position: absolute;
+  translate: -50% 0;
+  padding: 0.35em 0.7em;
+  border: 1px dashed var(--cs-accent-soft);
+  background: var(--cs-bg);
+  font-size: clamp(0.7rem, 1.1vw, 0.95rem);
+  white-space: nowrap;
+  color: var(--cs-ink-2);
+}
+.ms-story-label.is-top {
+  top: 0;
+}
+.ms-story-label.is-bottom {
+  bottom: 0;
+}
+.ms-story-label::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  height: 1.1rem;
+  border-left: 1px dashed var(--cs-accent-soft);
+}
+.ms-story-label.is-top::after {
+  top: 100%;
+}
+.ms-story-label.is-bottom::after {
+  bottom: 100%;
+}
+@media (max-width: 700px) {
+  .ms-story-label {
+    display: none;
+  }
+  .ms-story {
+    padding: 0;
+  }
+}
+.ms-swot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.ms-swot > li {
+  display: flex;
+  flex-direction: column;
+  transition-delay: var(--d, 0ms);
+}
+.ms-swot-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 7rem;
+  padding: 0 0.25rem 0.75rem 1rem;
+  border-left: 1px solid var(--cs-lav-2);
+}
+.ms-swot-head p {
+  display: grid;
+  font-size: 1.1rem;
+  color: var(--cs-accent);
+}
+.ms-swot-head p span {
+  font-size: 0.95rem;
+}
+.ms-swot-letter {
+  font-size: clamp(4rem, 7vw, 6.5rem);
+  font-weight: 900;
+  line-height: 0.8;
+  color: var(--cs-accent);
+}
+.ms-swot ul {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1.25rem 1.25rem 1.25rem 2.25rem;
+  border-radius: 16px;
+  background: var(--cs-lav);
+  list-style: disc;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--cs-ink-2);
+}
+@media (max-width: 1100px) {
+  .ms-swot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .ms-swot {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Competitive analysis ── */
+.ms-compare-scroll {
+  overflow-x: auto;
+}
+.ms-compare {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: separate;
+  border-spacing: 12px 10px;
+  margin: -10px -12px;
+  font-size: 0.88rem;
+  text-align: center;
+}
+.ms-compare thead th {
+  padding: 1.4rem 0.5rem;
+  border-radius: 6px;
+  background: var(--cs-accent);
+  color: #fff;
+  font-weight: 500;
+}
+.ms-compare thead th:first-child,
+.ms-compare tbody th {
+  background: #f0eff2;
+  color: var(--cs-ink);
+  font-weight: 500;
+}
+.ms-compare tbody th {
+  padding: 0.75rem 0.5rem;
+  border-radius: 6px;
+}
+.ms-compare thead th.is-ours {
+  background: linear-gradient(135deg, var(--cs-accent), var(--cs-accent-soft));
+  box-shadow: 0 14px 30px -16px rgb(58 35 168 / 0.8);
+}
+.ms-compare td {
+  border: 1px solid var(--cs-accent);
+  border-radius: 4px;
+  background: #fff;
+}
+.ms-compare td.is-ours {
+  background: var(--cs-lav);
+}
+.ms-yes,
+.ms-no {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 4px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  scale: 0;
+  transition: scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 22ms);
+}
+.ms-yes {
+  background: #12c43a;
+}
+.ms-yes::before {
+  content: '✓';
+}
+.ms-no {
+  background: #ee3434;
+}
+.ms-no::before {
+  content: '✕';
+  font-size: 0.85em;
+}
+.ms-compare[data-seen] .ms-yes,
+.ms-compare[data-seen] .ms-no {
+  scale: 1;
+}
+
+/* ── Design brief & end ── */
+.ms-brief {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  position: relative;
+  z-index: 1;
+}
+.ms-brief li {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 26px 50px -38px rgb(58 35 168 / 0.6);
+  transition-delay: var(--d, 0ms);
+}
+.ms-brief img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 610 / 420;
+  object-fit: cover;
+  transition: scale 0.8s var(--cs-ease);
+}
+.ms-brief li:hover img {
+  scale: 1.05;
+}
+.ms-brief p {
+  flex: 1;
+  margin: -1.5rem 0.75rem 0.75rem;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  background: #eeedfb;
+  position: relative;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--cs-ink-2);
+}
+.ms-brief strong {
+  color: var(--cs-ink);
+}
+.ms-goal {
+  margin-top: -4rem;
+  padding: 6rem clamp(1.5rem, 4vw, 3rem) 3.5rem;
+  border-radius: 0 0 40% 40% / 0 0 22% 22%;
+  background: var(--cs-accent);
+  color: #f1eeff;
+  text-align: center;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.6;
+}
+.ms-end {
+  max-width: 44rem;
+  margin: clamp(3.5rem, 9vh, 6rem) auto 0;
+  text-align: center;
+}
+.ms-end .cs-end-summary {
+  margin: 1rem auto 0;
+}
+.ms-team {
+  margin-top: 1.25rem;
+  color: var(--cs-mute);
+}
+.ms-team b {
+  color: var(--cs-accent);
+}
+.ms-end .cs-end-actions {
+  justify-content: center;
+}
+@media (max-width: 1000px) {
+  .ms-brief {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .ms-brief {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Wider page: My Skin's cards and tables need more room than Vault's editorial column ── */
+/* Persona cards: a fixed photo column so names don't wrap and the text gets the rest. */
+.cs-ms .ms-person {
+  grid-template-columns: 230px minmax(0, 1fr);
+}
+.cs-ms .ms-person-body {
+  font-size: 0.95rem;
+}
+@media (max-width: 1250px) {
+  .cs-ms .ms-people {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .cs-ms .ms-person {
+    grid-template-columns: 1fr;
+  }
+}
+/* Roomier cards and cells now that there is width for them. */
+.cs-ms .ms-questions li,
+.cs-ms .ms-folder-notes,
+.cs-ms .ms-swot ul {
+  padding-inline: 1.5rem;
+}
+.cs-ms .ms-swot ul {
+  padding-left: 2.5rem;
+  font-size: 0.92rem;
+}
+.cs-ms .ms-folder-notes li {
+  font-size: 0.9rem;
+}
+@media (min-width: 761px) {
+  .cs-ms .ms-pairs-head,
+  .cs-ms .ms-pairs > li {
+    grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1fr);
+  }
+}
+.cs-ms .ms-pair-card {
+  padding: 1.2rem 1.5rem;
+  font-size: 0.95rem;
+}
+.cs-ms .ms-journey {
+  font-size: 0.85rem;
+}
+.cs-ms .ms-compare {
+  font-size: 0.95rem;
+}
+.cs-ms .ms-compare tbody th {
+  padding: 0.9rem 0.75rem;
+}
+.cs-ms .ms-brief {
+  gap: 1.5rem;
+}
+.cs-ms .ms-pinned {
+  columns: 3 19rem;
+  column-gap: 1.75rem;
+}
+/* Dot charts: four to a row with room between them. */
+.cs-ms .ms-dot-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3rem 2.5rem;
+}
+.cs-ms .ms-dots-field {
+  width: min(100%, 220px);
+  gap: 6px;
+}
+@media (max-width: 1000px) {
+  .cs-ms .ms-dot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .cs-ms .ms-dot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Centre the shorter last row of charts. */
+.cs-ms .ms-dot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cs-ms .ms-dots {
+  flex: 0 0 calc((100% - 3 * 2.5rem) / 4);
+}
+@media (max-width: 1000px) {
+  .cs-ms .ms-dots {
+    flex-basis: calc((100% - 2.5rem) / 2);
+  }
+}
+@media (max-width: 480px) {
+  .cs-ms .ms-dots {
+    flex-basis: 100%;
+  }
+}
+
+/* Journey map and comparison: no sideways scrolling; the tables fit the page. */
+.cs-ms .ms-journey-scroll,
+.cs-ms .ms-compare-scroll {
+  overflow: visible;
+  padding-bottom: 0;
+}
+.cs-ms .ms-journey,
+.cs-ms .ms-compare {
+  min-width: 0;
+  table-layout: fixed;
+  width: calc(100% + 20px);
+}
+.cs-ms .ms-compare {
+  width: calc(100% + 24px);
+}
+.cs-ms .ms-journey td,
+.cs-ms .ms-journey th,
+.cs-ms .ms-compare th {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+@media (max-width: 900px) {
+  .cs-ms .ms-journey {
+    border-spacing: 4px;
+    margin: -4px;
+    width: calc(100% + 8px);
+    font-size: 0.68rem;
+  }
+  .cs-ms .ms-journey thead th:first-child,
+  .cs-ms .ms-journey tbody th {
+    width: 4.5rem;
+    padding: 0.5rem 0.3rem;
+  }
+  .cs-ms .ms-journey tbody th span {
+    display: none;
+  }
+  .cs-ms .ms-journey td,
+  .cs-ms .ms-journey thead th {
+    padding: 0.4rem 0.3rem;
+  }
+  .cs-ms .ms-journey td ul {
+    padding-left: 0.6rem;
+  }
+  .cs-ms .ms-compare {
+    border-spacing: 4px;
+    margin: -4px;
+    width: calc(100% + 8px);
+    font-size: 0.7rem;
+  }
+  .cs-ms .ms-compare thead th {
+    padding: 0.8rem 0.2rem;
+  }
+  .cs-ms .ms-compare thead th:first-child,
+  .cs-ms .ms-compare tbody th {
+    width: 30%;
+  }
+  .cs-ms .ms-yes,
+  .cs-ms .ms-no {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* On phones the journey reads as one card per step instead of a squeezed table. */
+.ms-journey-cards {
+  display: none;
+}
+@media (max-width: 760px) {
+  .cs-ms .ms-journey-scroll {
+    display: none;
+  }
+  .ms-journey-cards {
+    display: grid;
+    gap: 1rem;
+  }
+  .ms-journey-cards > li {
+    padding: 1.1rem 1.2rem;
+    border: 1px solid #a7e3d2;
+    border-radius: 16px;
+    background: #fff;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--cs-ink-2);
+  }
+  .ms-journey-cards h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: -1.1rem -1.2rem 0.75rem;
+    padding: 0.8rem 1.2rem;
+    border-radius: 15px 15px 0 0;
+    background: #9fe8d4;
+    font-weight: 600;
+    color: var(--cs-ink);
+  }
+  .ms-journey-cards h4 {
+    margin-top: 0.7rem;
+    font-weight: 700;
+    color: var(--cs-ink);
+  }
+  .ms-journey-cards h4.is-feeling {
+    color: #d9534f;
+  }
+  .ms-journey-cards ul {
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+}
+
+/* Patterns: the Figma's sketched speech-bubble cluster; its quotes stay readable to screen readers. */
+.ms-patterns {
+  position: relative;
+  margin: 0 auto;
+  max-width: 1040px;
+  aspect-ratio: 2238 / 1933;
+}
+/* white-backed slices multiply onto the cream, so only the drawing shows */
+.ms-piece {
+  position: absolute;
+  height: auto;
+  mix-blend-mode: multiply;
+  transform-origin: 45% 90%;
+}
+/* The scribble stays put; every thought pops up once, then keeps a gentle nervous shake. */
+.cs .ms-piece.is-s { opacity: 1; transform: none; animation: none; }
+.cs .ms-piece:not(.is-s):not([data-in]) { opacity: 0; transform: scale(0.2); }
+.cs .ms-piece:not(.is-s)[data-in] {
+  animation:
+    ms-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms) both,
+    ms-shake 2.4s ease-in-out calc(var(--d, 0ms) + 0.7s) infinite;
+}
+@keyframes ms-pop {
+  0% { opacity: 0; transform: scale(0.2) translateY(12%); }
+  60% { opacity: 1; transform: scale(1.08); }
+  80% { transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes ms-shake {
+  0%, 100% { rotate: 0deg; }
+  10% { rotate: calc(var(--tilt, 1) * -2.5deg); }
+  20% { rotate: calc(var(--tilt, 1) * 2deg); }
+  30% { rotate: calc(var(--tilt, 1) * -1.2deg); }
+  40% { rotate: calc(var(--tilt, 1) * 0.6deg); }
+  50% { rotate: 0deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs .ms-piece[data-reveal='pop'] { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+.ms-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* "Listening Closely, We Began to See the Patterns" sits on one line on wide screens. */
+@media (min-width: 1000px) {
+  .cs-ms #patterns .cs-chapter-title { max-width: none; white-space: nowrap; font-size: clamp(1.9rem, 3.1vw, 3rem); }
+}
+
+/* Section 05 sits under the Figma's faint line-pattern band (one 649px tile, repeated across). */
+.ms-patterns-section { position: relative; }
+.ms-patterns-section > .cs-chapter { position: relative; }
+.ms-pattern-band {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  height: 5.5rem;
+  background: url('/work/my-skin/pattern.svg') center top / auto 100% repeat-x;
+  -webkit-mask: linear-gradient(#000 70%, transparent);
+  mask: linear-gradient(#000 70%, transparent);
+  pointer-events: none;
+}
+
+/* 01 Process sits on a white band that opens and closes with the Figma's hand-drawn wave. */
+.ms-wave-section {
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(4rem, 8vw, 7rem);
+  padding-top: calc(var(--wave) + 3rem);
+  padding-bottom: calc(var(--wave) + 3rem);
+  --wave: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+.ms-wave-section::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  background:
+    url('/work/my-skin/wave-top.svg') top / 100% var(--wave) no-repeat,
+    url('/work/my-skin/wave-bottom.svg') bottom / 100% var(--wave) no-repeat,
+    linear-gradient(#fff, #fff) center / 100% calc(100% - 2 * var(--wave) + 2px) no-repeat;
+  pointer-events: none;
+}
+
+/* Persona cards, as in the Figma: a purple portrait card with a glassy name plate, and beside it
+   a separate lavender card with the centred intro and the two lists. */
+.cs-ms .ms-person {
+  grid-template-columns: minmax(0, 0.46fr) minmax(0, 1fr);
+  gap: 0.6rem;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  box-shadow: none;
+}
+.cs-ms .ms-person-side {
+  padding: 0;
+  border-radius: 12px;
+  background: #321d95;
+  overflow: hidden;
+  box-shadow: 0 10px 22px -12px rgb(50 29 149 / 0.55);
+}
+.cs-ms .ms-person-id {
+  margin: 0.8rem 0.7rem 0;
+  padding: 0.8rem 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.14);
+  text-align: center;
+}
+.cs-ms .ms-person-name { font-size: 0.95rem; }
+.cs-ms .ms-person-name span { font-weight: 700; opacity: 1; }
+.cs-ms .ms-person-role { margin: 0.15rem 0 0; font-size: 0.78rem; opacity: 0.85; }
+.cs-ms .ms-person-side .cs-img {
+  order: 3;
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+  border-radius: 0;
+}
+.cs-ms .ms-person-body {
+  padding: 1rem 1.2rem 1.2rem;
+  border-radius: 14px;
+  background: #eeecfa;
+  box-shadow: 0 10px 22px -14px rgb(58 35 168 / 0.35);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.cs-ms .ms-person-bio { margin-bottom: 0.9rem; text-align: center; }
+.cs-ms .ms-person-body h4 { margin: 0.9rem 0 0.3rem; font-size: 1.05rem; font-weight: 500; }
+.cs-ms .ms-person-body ul { padding-left: 1.2rem; }
+@media (max-width: 760px) {
+  .cs-ms .ms-person { grid-template-columns: 1fr; }
+  .cs-ms .ms-person-side .cs-img { max-width: none; }
+}

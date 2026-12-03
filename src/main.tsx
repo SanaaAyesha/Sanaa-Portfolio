@@ -1,6 +1,7 @@
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { CaseStudyRoute } from './case-study/CaseStudyRoute'
 import './index.css'
 
 // Dev-only shape preview: http://localhost:5173/?gallery
@@ -16,7 +17,10 @@ createRoot(document.getElementById('root')!).render(
         <ShapeGallery />
       </Suspense>
     ) : (
-      <App />
+      <>
+        <App />
+        <CaseStudyRoute />
+      </>
     )}
   </StrictMode>,
 )
