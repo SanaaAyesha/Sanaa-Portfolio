@@ -139,7 +139,8 @@ export const projects = {
           summary:
             'Creating a more intuitive bill payment journey that turns one-time transactions into a repeat habit. The experience focuses on making saved bills easier to access, payment progress simpler to track, and timely actions more discoverable, helping users stay on top of recurring payments with less effort.',
           cover: '/work/bajaj-finserv.jpg',
-          cta: 'Dive into case study',
+          cta: 'View Case Study',
+          caseStudy: '/work/bajaj-finserv',
         },
         {
           id: 'vault',
@@ -167,6 +168,7 @@ export const projects = {
             'Designing connected healthcare experiences across two core modules: a provider dashboard that brings essential workflows and insights together, and a notification center that makes updates easier to discover, understand, and manage. Supported by scalable, reusable components that create consistency across web and mobile experiences.',
           cover: '/work/avizva.jpg',
           cta: 'View My Contributions',
+          caseStudy: '/work/connected-care',
           note: 'Certain project details and visuals have been omitted or modified.',
         },
       ],

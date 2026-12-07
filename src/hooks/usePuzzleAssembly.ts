@@ -573,6 +573,8 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
     /* ----------------------------- input ------------------------------ */
 
     const inRegion = (x: number, y: number) => {
+      // A page (About, a case study) is open over the home page, so the puzzle ignores the pointer.
+      if (window.location.pathname.replace(/\/+$/, '') !== '') return false
       const el = findTarget()
       if (!el) return false
       const r = el.getBoundingClientRect()

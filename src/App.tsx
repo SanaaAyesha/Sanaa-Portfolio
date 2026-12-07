@@ -119,6 +119,7 @@ export default function App() {
         total={SECTIONS.length}
         theme={SECTIONS[topIndex]?.theme ?? 'dark'}
         onNavigate={scrollToIndex}
+        pageLink={{ label: 'About', path: '/about', after: 'projects' }}
       />
 
       <main id="main" ref={stageRef} className="stage">

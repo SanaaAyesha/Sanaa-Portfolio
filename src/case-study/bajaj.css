@@ -1,0 +1,610 @@
+/* Bajaj Finance case study: Vault's page shell (caseStudy.css) in Bajaj's blue. */
+
+.cs.cs-bajaj {
+  --cs-bg: #f7f9fc;
+  --cs-lav: #e7eff9; /* Pale blue wash */
+  --cs-lav-2: #cddff4;
+  --cs-ink: #14202e;
+  --cs-ink-2: #435063;
+  --cs-mute: #7a8799;
+  --cs-line: #dce5f0;
+  --cs-accent: #0f4c9c; /* Bajaj blue */
+  --cs-accent-soft: #3d7fd6;
+  --bj-card: #ffffff;
+  --bj-shadow: 0 1px 2px rgba(20, 32, 46, 0.05), 0 16px 34px -18px rgba(15, 76, 156, 0.28);
+}
+.cs-bajaj ::selection {
+  background: #cddff4;
+}
+/* Problem title stays on one line on desktop */
+@media (min-width: 901px) {
+  .cs-bajaj #problem .cs-chapter-title,
+  .cs-bajaj #research .cs-chapter-title {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+/* ── Hero ── */
+.bj-logo {
+  display: block;
+  width: clamp(5.5rem, 9vw, 8rem);
+  height: auto;
+}
+.cs-bajaj .cs-hero-wash {
+  background: radial-gradient(closest-side, #7fb0ea, #bcd6f3 55%, transparent);
+  opacity: 0.8;
+}
+/* The two cover phones as one piece: the back one lower left, the front one up and to the right. */
+.bj-mockup {
+  position: relative;
+  height: min(72svh, 640px);
+  aspect-ratio: 84 / 100;
+  max-width: 100%;
+  margin-inline: auto;
+  transform-origin: 50% 80%;
+}
+.bj-phone {
+  position: absolute;
+  display: block;
+  height: auto;
+  filter: drop-shadow(0 28px 34px rgba(15, 76, 156, 0.22));
+}
+.bj-phone.is-back {
+  left: 0;
+  bottom: 0;
+  width: 50.5%;
+}
+.bj-phone.is-front {
+  right: 0;
+  top: 0;
+  width: 58.7%;
+}
+.cs-hero-phones:has(.bj-mockup) {
+  height: auto;
+  max-height: none;
+  perspective: 1400px;
+}
+@media (max-width: 900px) {
+  .bj-mockup {
+    height: auto;
+    width: min(100%, 440px);
+  }
+}
+
+.bj-overview-figure {
+  max-width: 300px;
+  margin-inline: auto;
+}
+.bj-overview-figure .cs-img {
+  filter: drop-shadow(0 30px 34px rgba(15, 76, 156, 0.2));
+}
+.cs-bajaj .cs-overview-figure .cs-phone {
+  transform: none;
+}
+
+/* ── Problem, how might we, insight ── */
+.bj-rows {
+  display: grid;
+  gap: clamp(2.5rem, 7vh, 4.5rem);
+}
+.bj-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+}
+.bj-row.is-flip {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.5fr);
+}
+.bj-row.is-flip .bj-row-text {
+  order: 2;
+}
+.bj-row-text h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  color: var(--cs-accent);
+  line-height: 1.1;
+}
+.bj-row-text .cs-body {
+  max-width: 40rem;
+}
+.bj-row-text strong {
+  color: var(--cs-ink);
+  font-weight: 700;
+}
+.bj-row-art {
+  max-width: 300px;
+  justify-self: center;
+}
+@media (max-width: 800px) {
+  .bj-row,
+  .bj-row.is-flip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bj-row.is-flip .bj-row-text {
+    order: 0;
+  }
+  .bj-row-art {
+    justify-self: start;
+    max-width: 220px;
+  }
+}
+
+/* Directed solutions: four steps joined by arrows. */
+.bj-solutions {
+  margin-top: clamp(3rem, 9vh, 5.5rem);
+}
+.bj-habit {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin-top: 1.25rem;
+}
+.bj-habit li {
+  position: relative;
+  flex: 1 1 0;
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+  min-height: 5.75rem;
+  padding: 1rem 1.4rem;
+  border-radius: 14px;
+  background: var(--bj-card);
+  box-shadow: var(--bj-shadow);
+}
+.bj-habit li + li {
+  margin-left: clamp(2.5rem, 6vw, 5rem);
+}
+.bj-habit b {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cs-accent);
+}
+.bj-habit span {
+  font-size: 0.9rem;
+  color: var(--cs-ink-2);
+}
+.bj-habit li + li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  width: calc(clamp(2.5rem, 6vw, 5rem) - 16px);
+  height: 1.5px;
+  background: var(--cs-accent);
+  opacity: 0.55;
+}
+.bj-habit li + li::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 3.5px);
+  right: calc(100% + 8px);
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid var(--cs-accent);
+  border-right: 1.5px solid var(--cs-accent);
+  rotate: 45deg;
+  opacity: 0.7;
+}
+@media (max-width: 800px) {
+  .bj-habit {
+    flex-direction: column;
+  }
+  .bj-habit li + li {
+    margin: 2.25rem 0 0;
+  }
+  .bj-habit li + li::before {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    width: 1.5px;
+    height: calc(2.25rem - 12px);
+  }
+  .bj-habit li + li::after {
+    top: auto;
+    right: auto;
+    left: calc(50% - 3.5px);
+    bottom: calc(100% + 6px);
+    rotate: 135deg;
+  }
+}
+
+/* ── Research ── */
+.bj-review {
+  margin-top: clamp(0.25rem, 1vh, 0.75rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: start;
+}
+.bj-review > .cs-body {
+  margin-top: 0;
+}
+#research > .cs-chapter {
+  margin-bottom: 0;
+}
+#research .cs-chapter-title + .cs-lead {
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+}
+.bj-shots {
+  display: flex;
+  gap: 1rem;
+  justify-self: end;
+  margin-right: calc(var(--cs-pad) * -0.8);
+  margin-top: clamp(-4rem, -6vh, -2rem);
+}
+.bj-shots figure {
+  width: clamp(120px, 14vw, 164px);
+}
+.bj-shots .cs-img {
+  border-radius: 14px;
+  box-shadow: var(--bj-shadow);
+}
+@media (max-width: 800px) {
+  .bj-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bj-competitors {
+  margin-top: clamp(-5rem, -7vh, -2.5rem);
+}
+.bj-question {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+  line-height: 1.2;
+}
+.bj-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: clamp(1.75rem, 4vh, 2.5rem);
+  margin-right: calc(var(--cs-pad) * -0.8); /* same right edge as the app screenshots above */
+}
+.bj-card {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--cs-line);
+  background: var(--bj-card);
+  box-shadow: var(--bj-shadow);
+}
+.bj-card-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bj-card dl > div {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 1.05rem 1.1rem;
+}
+.bj-card dl > div + div {
+  border-top: 1px solid var(--cs-line);
+}
+.bj-card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 10px;
+  background: #fbefe7;
+}
+.bj-card-icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: #9a6a52;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Each card's icons take that brand's colours. */
+.bj-card[data-tone='gpay'] { --bj-ico-bg: #e8f0fe; --bj-ico: #1a73e8; }
+.bj-card[data-tone='phonepe'] { --bj-ico-bg: #efe6f8; --bj-ico: #5f259f; }
+.bj-card[data-tone='amazon'] { --bj-ico-bg: #fff1dc; --bj-ico: #c77700; }
+.bj-card-icon {
+  background: var(--bj-ico-bg, #fbefe7);
+}
+.bj-card-icon svg {
+  stroke: var(--bj-ico, #9a6a52);
+}
+.bj-card dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--cs-ink);
+}
+.bj-card dd {
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--cs-ink-2);
+}
+@media (max-width: 1000px) {
+  .bj-cards {
+    margin-right: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Information architecture ── */
+.bj-ia {
+  --ia-line: #aebfd6;
+  --ia-out: 4rem; /* from My Bills to the bar */
+  --ia-join: 4.75rem; /* from the bar to each state */
+  --ia-step: 4.5rem; /* between the trail boxes */
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 22px;
+  border: 1px solid var(--cs-line);
+  background: #fff;
+  /* One column as wide as the lifecycle row: the divider stops at Review & Pay,
+     and the state cards end on the same edge. */
+  display: grid;
+  grid-template-columns: max-content;
+}
+.bj-ia-map {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* Home lines up with the lifecycle's left edge */
+  overflow-x: auto;
+}
+.bj-ia-trail {
+  display: flex;
+  align-items: center;
+}
+.bj-ia-trail li {
+  position: relative;
+  padding: 1.1rem 1.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* The box itself: drawn behind the label so it can start as a circle and open out. */
+.bj-ia-shell {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--ia-line);
+  background: #fff;
+}
+.bj-ia-txt {
+  position: relative;
+}
+/* The icon each step starts as; it sits in the circle and hands over to the label. */
+.bj-ia-ico {
+  position: absolute;
+  inset: 0 auto 0 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  color: var(--cs-accent);
+}
+.bj-ia-ico svg {
+  width: 46%;
+  height: 46%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bj-ia-trail li + li {
+  margin-left: var(--ia-step);
+}
+/* The line into each box from the one before it. */
+.bj-ia-trail li + li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: var(--ia-step);
+  height: 1.5px;
+  background: var(--ia-line);
+  transform: scaleX(var(--ln, 1));
+  transform-origin: left center;
+}
+.bj-ia-trail li.is-current .bj-ia-shell {
+  border-color: var(--cs-accent-soft);
+  background: #eaf2fd;
+}
+.bj-ia-trail li.is-current {
+  color: var(--cs-accent);
+  text-transform: uppercase;
+}
+/* ...and out of My Bills, to the bar the three states hang from. */
+.bj-ia-trail li.is-current::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--ia-out);
+  height: 1.5px;
+  background: var(--ia-line);
+  transform: scaleX(var(--out, 1));
+  transform-origin: left center;
+}
+.bj-ia-states {
+  flex: 1;
+  display: grid;
+  gap: 0.75rem;
+  margin-left: calc(var(--ia-out) + var(--ia-join));
+}
+.bj-ia-states > li {
+  position: relative;
+  min-width: 11rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid var(--ia-line);
+  background: #fff;
+}
+/* A short line into each state... */
+.bj-ia-states > li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: var(--ia-join);
+  height: 1.5px;
+  background: var(--ia-line);
+  transform: scaleX(var(--ln, 1));
+  transform-origin: left center;
+}
+/* ...and the bar they hang from, drawn in pieces so it runs exactly from the first to the last. */
+.bj-ia-states > li::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: calc(-0.75rem - 1px);
+  right: calc(100% + var(--ia-join));
+  width: 1.5px;
+  margin-right: -0.75px;
+  background: var(--ia-line);
+  transform: scaleY(var(--bar, 1));
+  transform-origin: center top;
+}
+.bj-ia-states > li:first-child::after {
+  top: 50%;
+}
+.bj-ia-states > li:last-child::after {
+  bottom: 50%;
+}
+.bj-ia-states h3 {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.bj-ia-states ul {
+  margin-top: 0.35rem;
+  display: grid;
+  gap: 0.1rem;
+}
+.bj-ia-states ul li {
+  font-size: 0.82rem;
+  color: var(--cs-ink-2);
+}
+.bj-ia-states ul li::before {
+  content: '•';
+  margin-right: 0.5rem;
+  color: var(--cs-mute);
+}
+.bj-ia-life {
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--cs-line);
+}
+.bj-ia-life-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cs-mute);
+}
+.bj-ia-life ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0;
+  margin-top: 0.9rem;
+}
+.bj-ia-life li {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.bj-ia-life li + li::before {
+  content: '→';
+  margin: 0 clamp(0.6rem, 1.6vw, 1.4rem);
+  font-weight: 400;
+  color: var(--cs-mute);
+}
+/* Narrow screens: everything runs down one line, and the states hang from My Bills. */
+@media (max-width: 760px) {
+  .bj-ia {
+    display: block;
+  }
+  .bj-ia-map {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .bj-ia-trail {
+    flex-direction: column;
+  }
+  .bj-ia-trail li + li {
+    margin: 1.5rem 0 0;
+  }
+  .bj-ia-trail li + li::before {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: 100%;
+    width: 1.5px;
+    height: 1.5rem;
+    transform: scaleY(var(--ln, 1));
+    transform-origin: center top;
+  }
+  .bj-ia-trail li.is-current::after {
+    top: 100%;
+    left: 50%;
+    width: 1.5px;
+    height: 1.5rem;
+    transform: scaleY(var(--out, 1));
+    transform-origin: center top;
+  }
+  .bj-ia-states {
+    margin: 1.5rem 0 0;
+    width: 100%;
+    max-width: 22rem;
+    gap: 1rem;
+  }
+  .bj-ia-states > li::before,
+  .bj-ia-states > li::after {
+    display: none;
+  }
+}
+
+/* ── Final screens ── */
+.cs-bajaj .cs-flow-screens {
+  /* Room for the red lines that run between the screens. */
+  gap: clamp(3.5rem, 7vw, 6rem);
+}
+/* The edge cases sit side by side, without connecting lines. */
+.bj-edge {
+  justify-content: center;
+  align-items: flex-start;
+}
+@media (max-width: 900px) {
+  .bj-edge {
+    justify-content: flex-start;
+  }
+}
+
+/* ── Closing ── */
+.cs-bajaj .cs-end-figure .bj-mockup {
+  height: auto;
+  width: min(100%, 460px);
+}
+
+/* Low fidelity: no card behind the wireframes; their white backdrop blends into the page. */
+.cs-bajaj .cs-lofi-scroll {
+  background: var(--cs-bg); /* the page colour, for the wireframes' white to multiply into */
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.cs-bajaj .cs-lofi-scroll .cs-img {
+  mix-blend-mode: multiply;
+  filter: brightness(1.05) contrast(1.05); /* lifts the picture's off-white backdrop to pure white */
+}

@@ -1,6 +1,7 @@
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { AboutRoute } from './about/AboutRoute'
 import { CaseStudyRoute } from './case-study/CaseStudyRoute'
 import './index.css'
 
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')!).render(
       <>
         <App />
         <CaseStudyRoute />
+        <AboutRoute />
       </>
     )}
   </StrictMode>,

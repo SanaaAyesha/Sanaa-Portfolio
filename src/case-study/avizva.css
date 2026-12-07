@@ -1,0 +1,944 @@
+/* Connected Care (Avizva) case study: Vault's page shell (caseStudy.css) in the deck's red and cream. */
+
+.cs.cs-avizva {
+  --cs-bg: #f9f7f4;
+  --cs-lav: #f4e3e0; /* Blush wash */
+  --cs-lav-2: #ecc9c6;
+  --cs-ink: #1d1a19;
+  --cs-ink-2: #4d4644;
+  --cs-mute: #8b807d;
+  --cs-line: #e8dedb;
+  --cs-accent: #c4504f;
+  --cs-accent-soft: #d77b79;
+  --av-card: #ffffff;
+  --av-shadow: 0 1px 2px rgba(40, 20, 20, 0.05), 0 18px 36px -20px rgba(150, 50, 50, 0.3);
+}
+.cs-avizva ::selection {
+  background: #f1c9c6;
+}
+
+/* ── Hero: the three covers fanned out ── */
+.cs-avizva .cs-hero-wash {
+  background: radial-gradient(closest-side, #e99b97, #f2c8c5 55%, transparent);
+  opacity: 0.75;
+}
+.cs-hero-phones:has(.av-cards) {
+  height: auto;
+  max-height: none;
+}
+.av-cards {
+  position: relative;
+  height: min(72svh, 640px);
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  margin-inline: auto;
+  transform-origin: 50% 80%;
+}
+.av-card {
+  position: absolute;
+  width: 52%;
+  height: auto;
+  border-radius: 7% / 5.8%;
+  box-shadow: var(--av-shadow);
+}
+.av-card.is-1 {
+  left: 0;
+  top: 22%;
+  z-index: 2;
+  transform: rotate(-5deg);
+}
+.av-card.is-2 {
+  left: 24%;
+  top: 0;
+  z-index: 1;
+  transform: rotate(3deg);
+}
+.av-card.is-3 {
+  right: 0;
+  top: 30%;
+  z-index: 3;
+  transform: rotate(7deg);
+}
+.av-meta {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+/* ── Overview ── */
+.av-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.av-modules {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.av-modules li {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  column-gap: 1rem;
+  padding: 1.25rem 1.4rem;
+  background: var(--av-card);
+  border-radius: 1.1rem;
+  box-shadow: var(--av-shadow);
+}
+.av-module-n {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--cs-accent);
+}
+.av-modules h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.25rem;
+}
+.av-modules p {
+  margin-top: 0.3rem;
+  color: var(--cs-ink-2);
+  line-height: 1.55;
+}
+.av-notice {
+  padding: clamp(1.4rem, 2.4vw, 2.2rem);
+  background: var(--cs-lav);
+  border-radius: 1.4rem;
+  border: 1px solid var(--cs-lav-2);
+  line-height: 1.65;
+  color: var(--cs-ink-2);
+}
+.av-notice p + p {
+  margin-top: 0.9rem;
+}
+.av-notice-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cs-accent);
+}
+.av-notice-strong {
+  font-weight: 600;
+  color: var(--cs-ink);
+}
+
+/* ── Sub-headings, focus cards, needs ── */
+.av-sub {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  line-height: 1.15;
+}
+.av-sub-wide {
+  margin-top: clamp(4rem, 9vw, 8rem);
+}
+.av-sub-body {
+  margin-top: 0.8rem;
+  max-width: 40rem;
+}
+.av-focus {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.av-focus li {
+  padding: 1.3rem 1.3rem 1.5rem;
+  background: var(--av-card);
+  border-radius: 1.1rem;
+  border-top: 3px solid var(--cs-accent);
+  box-shadow: var(--av-shadow);
+}
+.av-focus h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.15rem;
+}
+.av-focus p {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--cs-ink-2);
+}
+.av-needs {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  margin-top: clamp(4rem, 8vw, 7rem);
+}
+.av-needs-fig .cs-img,
+.av-eco-fig .cs-img,
+.av-sys-card .cs-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.av-needs-fig .cs-img {
+  border-radius: 1.4rem;
+  box-shadow: var(--av-shadow);
+}
+
+/* ── Annotated stages: the sticky picture, with the deck's dashed markings lit for the active note ── */
+.av-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+.av-stage-pic {
+  position: sticky;
+  top: 16vh;
+  align-self: start;
+  display: grid;
+  align-items: center;
+  height: 68vh;
+}
+.av-stage-frame {
+  position: relative;
+  width: 100%;
+  max-height: 68vh;
+  border-radius: 1.1rem;
+  background: var(--av-card);
+  box-shadow: var(--av-shadow);
+}
+.av-stage-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+}
+.av-spot {
+  position: absolute;
+  border: 2px solid var(--cs-accent);
+  border-radius: 6px;
+  background: rgb(196 80 79 / 0.1);
+  box-shadow: 0 0 0 4px rgb(196 80 79 / 0.12);
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+  transition: opacity 0.5s var(--cs-ease), transform 0.7s var(--cs-ease);
+}
+.av-spot[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.av-notes {
+  display: grid;
+  align-content: center;
+}
+.av-note {
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2vh 0;
+  opacity: 0.3;
+  transition: opacity 0.5s var(--cs-ease);
+}
+.av-stage[data-count='1'] .av-note {
+  min-height: 56vh;
+}
+.av-note[aria-current] {
+  opacity: 1;
+}
+.av-note h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  line-height: 1.15;
+}
+.av-note > p {
+  margin-top: 0.8rem;
+  max-width: 28rem;
+  line-height: 1.65;
+  color: var(--cs-ink-2);
+}
+.av-note ul {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  color: var(--cs-ink-2);
+}
+.av-note li::before,
+.av-eco-steps li li::before {
+  content: '';
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.6rem;
+  border-radius: 50%;
+  background: var(--cs-accent);
+  vertical-align: middle;
+}
+
+/* ── Contribution cards and the goal ── */
+.av-contrib {
+  margin-top: clamp(4rem, 9vw, 8rem);
+  padding: clamp(1.8rem, 4vw, 3.5rem);
+  background: var(--cs-lav);
+  border-radius: 2rem;
+}
+.av-contrib-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.8rem;
+}
+.av-contrib-grid li {
+  padding: 1.3rem 1.3rem 1.5rem;
+  background: var(--av-card);
+  border-radius: 1.1rem;
+}
+.av-contrib-n {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cs-accent);
+}
+.av-contrib h4 {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.av-contrib-grid p {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--cs-ink-2);
+}
+.av-goal {
+  margin-top: 1.8rem;
+  padding: 1.2rem 1.6rem;
+  border-radius: 999px;
+  background: #fbc9c6;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ── Notifications ── */
+.av-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+.av-pillars li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 1.3rem 0.7rem 0.8rem;
+  border-radius: 999px;
+  background: var(--av-card);
+  box-shadow: var(--av-shadow);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+.av-pillars li span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--cs-lav-2);
+  color: var(--cs-accent);
+  font-family: var(--font-body, inherit);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.av-eco {
+  margin-top: clamp(4rem, 8vw, 7rem);
+}
+.av-eco-fig {
+  margin-top: 2rem;
+  padding: clamp(0.8rem, 2vw, 1.5rem);
+  background: var(--av-card);
+  border-radius: 1.4rem;
+  box-shadow: var(--av-shadow);
+}
+.av-eco-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.av-eco-steps > li {
+  padding: 1.5rem;
+  background: var(--av-card);
+  border-radius: 1.2rem;
+  box-shadow: var(--av-shadow);
+}
+.av-eco-n {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: #fbc9c6;
+  color: var(--cs-accent);
+  font-weight: 700;
+}
+.av-eco-steps h4 {
+  margin-top: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.3rem;
+}
+.av-eco-steps p {
+  margin-top: 0.5rem;
+  line-height: 1.55;
+  color: var(--cs-ink-2);
+}
+.av-eco-steps ul {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+  color: var(--cs-ink-2);
+}
+
+/* ── Component system ── */
+.av-system {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  align-items: start;
+}
+.av-sys-card {
+  padding: clamp(0.8rem, 1.6vw, 1.4rem);
+  background: var(--av-card);
+  border-radius: 1.4rem;
+  box-shadow: var(--av-shadow);
+}
+.av-sys-card figcaption {
+  margin-top: 0.8rem;
+  font-size: 0.78rem;
+  color: var(--cs-mute);
+  text-align: center;
+}
+.av-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.av-nav .av-sys-card {
+  max-width: 30rem;
+}
+
+@media (max-width: 900px) {
+  .av-cards {
+    width: min(100%, 30rem);
+    height: auto;
+  }
+  .av-overview,
+  .av-needs,
+  .av-nav,
+  .av-system {
+    grid-template-columns: 1fr;
+  }
+  .av-focus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .av-contrib-grid,
+  .av-eco-steps {
+    grid-template-columns: 1fr;
+  }
+  .av-stage {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .av-stage-pic {
+    top: 56px;
+    height: auto;
+    padding: 0.8rem 0;
+    z-index: 2;
+    background: linear-gradient(var(--cs-bg) 85%, transparent);
+  }
+  .av-stage-frame {
+    max-height: 40vh;
+  }
+  .av-note,
+  .av-stage[data-count='1'] .av-note {
+    min-height: 40vh;
+  }
+  .av-goal {
+    border-radius: 1.4rem;
+  }
+}
+
+/* ═════════════ Motion & interaction ═════════════ */
+
+/* Hero covers drift with the pointer and lift on hover. */
+.av-card {
+  translate: calc(var(--px, 0) * var(--depth, 10px)) calc(var(--py, 0) * var(--depth, 10px));
+  transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), scale 0.5s var(--cs-ease), box-shadow 0.5s var(--cs-ease);
+}
+.av-card.is-1 { --depth: 18px; }
+.av-card.is-2 { --depth: 8px; }
+.av-card.is-3 { --depth: 26px; }
+.av-cards:hover .av-card { scale: 0.97; }
+.av-cards .av-card:hover {
+  scale: 1.05;
+  z-index: 5;
+  box-shadow: 0 2px 4px rgba(40, 20, 20, 0.06), 0 40px 60px -24px rgba(150, 50, 50, 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .av-cards { animation: av-float 7s ease-in-out infinite; }
+}
+@keyframes av-float {
+  50% { translate: 0 -10px; }
+}
+
+
+/* Leans in on the markings of the note being read. */
+.av-zoom {
+  position: absolute;
+  inset: 0;
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.25, 1), transform-origin 1.1s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.av-stage-frame { position: relative; }
+.av-stage-frame img { position: absolute; inset: 0; }
+.av-spot[data-on] {
+  animation: av-pulse 2.4s ease-in-out 0.6s infinite;
+}
+@keyframes av-pulse {
+  50% { box-shadow: 0 0 0 9px rgb(196 80 79 / 0.06); }
+}
+.av-note h3 {
+  transition: transform 0.6s var(--cs-ease);
+}
+.av-note:not([aria-current]) h3 { transform: translateX(-10px); }
+
+/* Pictures lean toward the pointer. */
+[data-tilt] .cs-img {
+  transform: perspective(1000px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Cards lift on hover. */
+.av-modules li,
+.av-focus li,
+.av-contrib-grid li,
+.av-eco-steps > li,
+.av-pillars li {
+  transition: translate 0.4s var(--cs-ease), box-shadow 0.4s var(--cs-ease), opacity 0.9s var(--cs-ease) var(--d, 0ms), transform 1s var(--cs-ease) var(--d, 0ms);
+}
+.av-modules li:hover,
+.av-focus li:hover,
+.av-contrib-grid li:hover,
+.av-eco-steps > li:hover,
+.av-pillars li:hover {
+  translate: 0 -6px;
+  box-shadow: 0 2px 4px rgba(40, 20, 20, 0.05), 0 28px 44px -22px rgba(150, 50, 50, 0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-zoom, .av-card { transition: none; }
+  .av-spot[data-on] { animation: none; }
+}
+
+/* ═════════════ Icons & connected flows ═════════════ */
+.av-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+}
+.av-focus-icon {
+  display: block;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-bottom: 0.8rem;
+  color: var(--cs-accent);
+}
+.av-contrib-grid li {
+  position: relative;
+}
+.av-contrib-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.9rem;
+  border-radius: 0.9rem;
+  background: #fbe3e1;
+  color: var(--cs-accent);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s;
+}
+.av-contrib-grid li:hover .av-contrib-icon {
+  transform: rotate(-8deg) scale(1.12);
+  background: #f8cfcc;
+}
+.av-contrib-n {
+  position: absolute;
+  top: 1.3rem;
+  right: 1.3rem;
+}
+.av-goal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: left;
+}
+.av-goal-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--cs-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .av-goal[data-in] .av-goal-icon { animation: av-spin-in 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+}
+@keyframes av-spin-in {
+  from { transform: scale(0.3) rotate(-120deg); opacity: 0; }
+}
+
+/* Pillars: Notice → Understand → Act → Control, joined by arrows. */
+.av-pillars {
+  gap: 0;
+  align-items: center;
+}
+.av-pillars li + li::before {
+  content: '';
+  width: clamp(1.5rem, 4vw, 3.5rem);
+  height: 2px;
+  margin-left: calc(-1 * clamp(1.5rem, 4vw, 3.5rem) - 0.8rem);
+  margin-right: 0;
+  position: relative;
+  background: repeating-linear-gradient(90deg, var(--cs-accent) 0 5px, transparent 5px 9px);
+  background-size: 18px 2px;
+  animation: av-march 0.9s linear infinite;
+}
+.av-pillars li + li {
+  margin-left: clamp(1.5rem, 4vw, 3.5rem);
+}
+.av-pillars li span {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+.av-pillars li span .av-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+@keyframes av-march {
+  to { background-position: 18px 0; }
+}
+
+/* Flow rail: connected nodes that fill as the flow is read; sticky under the top bar. */
+.av-flowgroup {
+  position: relative;
+}
+.av-rail {
+  position: sticky;
+  top: 64px;
+  z-index: 4;
+  margin: 2rem auto 0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--av-shadow);
+}
+.av-rail ol {
+  position: relative;
+  display: flex;
+  gap: clamp(1rem, 4vw, 3.5rem);
+}
+.av-rail-line {
+  position: absolute;
+  left: 2.6rem;
+  right: 2.6rem;
+  top: 1.75rem;
+  height: 2px;
+  background: var(--cs-line);
+}
+.av-rail-line span {
+  position: absolute;
+  inset: 0;
+  background: var(--cs-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.av-rail button {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  min-width: 4rem;
+  cursor: pointer;
+}
+.av-rail-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--cs-line);
+  color: var(--cs-mute);
+  transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.av-rail-dot .av-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.av-rail button[data-state='done'] .av-rail-dot {
+  border-color: var(--cs-accent);
+  color: var(--cs-accent);
+}
+.av-rail button[data-state='on'] .av-rail-dot {
+  background: var(--cs-accent);
+  border-color: var(--cs-accent);
+  color: #fff;
+  transform: scale(1.15);
+  box-shadow: 0 0 0 6px rgb(196 80 79 / 0.15);
+}
+.av-rail button:hover .av-rail-dot {
+  transform: scale(1.12);
+}
+.av-rail-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--cs-mute);
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.av-rail button[data-state='on'] .av-rail-label {
+  color: var(--cs-ink);
+}
+
+/* Ecosystem: hovering a step lights its screens and the link to the next. */
+.av-eco-pic {
+  position: relative;
+}
+.av-eco-zone {
+  position: absolute;
+  top: -4%;
+  width: 33%;
+  height: 108%;
+  border-radius: 0.8rem;
+  border: 2px solid var(--cs-accent);
+  background: rgb(196 80 79 / 0.06);
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.4s, transform 0.5s var(--cs-ease);
+  pointer-events: none;
+}
+.av-eco-zone[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.av-eco-steps {
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+.av-eco-steps > li {
+  position: relative;
+  transition: translate 0.4s var(--cs-ease), box-shadow 0.4s var(--cs-ease), outline-color 0.3s, opacity 0.9s var(--cs-ease) var(--d, 0ms), transform 1s var(--cs-ease) var(--d, 0ms);
+  outline: 2px solid transparent;
+}
+.av-eco-steps > li[data-on] {
+  outline-color: var(--cs-accent);
+  translate: 0 -6px;
+}
+.av-eco-steps > li[data-on] .av-eco-n {
+  background: var(--cs-accent);
+  color: #fff;
+}
+.av-eco-n {
+  transition: background 0.3s, color 0.3s;
+}
+.av-eco-link {
+  position: absolute;
+  top: 2.8rem;
+  left: 100%;
+  width: clamp(1.5rem, 3vw, 2.5rem);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--cs-accent) 0 4px, transparent 4px 8px);
+  background-size: 16px 2px;
+  animation: av-march 0.8s linear infinite;
+}
+.av-eco-link::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: -4px;
+  border: 5px solid transparent;
+  border-left: 7px solid var(--cs-accent);
+  border-right: 0;
+}
+.av-eco-go {
+  margin-top: 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cs-accent);
+  cursor: pointer;
+}
+.av-eco-go span {
+  display: inline-block;
+  transition: transform 0.3s var(--cs-ease);
+}
+.av-eco-go:hover span {
+  transform: translateX(5px);
+}
+@media (max-width: 900px) {
+  .av-eco-link {
+    top: 100%;
+    left: 2.8rem;
+    width: 2px;
+    height: clamp(1.5rem, 3vw, 2.5rem);
+    background: repeating-linear-gradient(180deg, var(--cs-accent) 0 4px, transparent 4px 8px);
+    animation: none;
+  }
+  .av-eco-link::after { display: none; }
+  .av-pillars li + li::before { display: none; }
+  .av-pillars { gap: 0.6rem; }
+  .av-pillars li + li { margin-left: 0; }
+  .av-rail { top: 58px; padding: 0.5rem 0.8rem; }
+  .av-rail-label { font-size: 0.62rem; }
+  .av-rail button { min-width: 3.2rem; }
+  .av-stage-pic { top: 140px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-eco-link, .av-pillars li + li::before { animation: none; }
+}
+@media (max-width: 600px) {
+  .av-rail { width: 100%; }
+  .av-rail ol { gap: 0; justify-content: space-between; }
+  .av-rail button { min-width: 0; }
+}
+
+.av-stage { overflow-x: clip; overflow-clip-margin: 1.5rem; }
+
+/* ═════════════ Layout "C — Two pillars" (Figma 2700:13562) ═════════════
+   Each section is a white rounded panel on cream, opened by a blush chapter block with the big
+   number on the left; cards inside the panels are cream and flat; the hero's details sit in a
+   white card of label / value rows. */
+.cs-avizva {
+  --av-panel-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+}
+.cs-avizva .cs-section {
+  max-width: min(1360px, calc(100% - 2 * var(--cs-pad)));
+  margin: clamp(1rem, 2.5vw, 1.5rem) auto 0;
+  padding: clamp(1.75rem, 4.5vw, 3.5rem);
+  background: #fff;
+  border-radius: clamp(1.5rem, 3vw, 2.5rem);
+  box-shadow: var(--av-panel-shadow);
+}
+@media (min-width: 1101px) {
+  /* Clear of the fixed chapter list on the left. */
+  .cs-avizva .cs-section {
+    padding-left: clamp(1.75rem, 4.5vw, 3.5rem);
+    margin-left: max(8.5rem, calc((100% - 1360px) / 2));
+    margin-right: max(var(--cs-pad), calc((100% - 1360px) / 2));
+    max-width: none;
+  }
+}
+.cs-avizva .cs-overview {
+  margin-top: 0;
+}
+.cs-avizva .cs-bridge {
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+
+/* Chapter block: number left, title and the rest right. */
+.cs-avizva .cs-chapter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.5rem, 3.5vw, 2.75rem);
+  background: var(--cs-lav);
+  border-radius: 1.5rem;
+}
+.cs-avizva .cs-chapter > * {
+  grid-column: 2;
+}
+.cs-avizva .cs-chapter-n {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  font-weight: 300;
+  color: var(--cs-accent);
+}
+.cs-avizva .cs-chapter-title {
+  margin-top: 0;
+  max-width: 30ch;
+}
+.cs-avizva .cs-chapter .cs-meta {
+  border-top-color: var(--cs-lav-2);
+}
+
+/* Cards inside the panels: cream and flat. */
+.cs-avizva .av-modules li,
+.cs-avizva .av-focus li,
+.cs-avizva .av-eco-steps > li,
+.cs-avizva .av-pillars li,
+.cs-avizva .av-sys-card,
+.cs-avizva .av-eco-fig {
+  background: var(--cs-bg);
+  box-shadow: none;
+}
+.cs-avizva .av-stage-frame {
+  box-shadow: 0 0 0 1px var(--cs-line);
+}
+.cs-avizva .av-contrib {
+  background: var(--cs-bg);
+}
+.cs-avizva .av-contrib-grid li {
+  background: #fff;
+}
+.cs-avizva .av-notice {
+  background: var(--cs-lav);
+}
+
+/* Hero: project details as a white card of label / value rows. */
+.cs-avizva .cs-hero .av-meta {
+  grid-template-columns: 1fr;
+  gap: 0;
+  max-width: 30rem;
+  padding: 0.5rem 1.6rem;
+  background: #fff;
+  border: 0;
+  border-radius: 1.25rem;
+  box-shadow: var(--av-panel-shadow);
+}
+.cs-avizva .cs-hero .av-meta > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.8rem 0;
+}
+.cs-avizva .cs-hero .av-meta > div + div {
+  border-top: 1px solid var(--cs-line);
+}
+.cs-avizva .cs-hero .av-meta dt {
+  color: var(--cs-accent);
+}
+.cs-avizva .cs-hero .av-meta dd {
+  margin-top: 0;
+  font-weight: 300;
+}
+
+@media (max-width: 700px) {
+  .cs-avizva .cs-chapter {
+    grid-template-columns: 1fr;
+  }
+  .cs-avizva .cs-chapter > *,
+  .cs-avizva .cs-chapter-n {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cs-avizva .cs-hero .av-meta > div {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+}
