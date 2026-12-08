@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar'
 import { PuzzleSection, type SectionTheme } from './components/PuzzleSection'
 import { usePuzzleScroll } from './hooks/usePuzzleScroll'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
+import { About, AboutBackdrop } from './sections/About'
 import { Contact, ContactBackdrop } from './sections/Contact'
 import { Hero, HeroBackdrop } from './sections/Hero'
 import { Projects, ProjectsBackdrop } from './sections/Projects'
@@ -45,6 +46,15 @@ const SECTIONS: SectionDef[] = [
     Backdrop: TimelineBackdrop,
     Component: Timeline,
     seamColor: '#8fb1d1',
+  },
+  {
+    id: 'about',
+    label: 'About',
+    theme: 'light',
+    background: '#e8e5dd',
+    Backdrop: AboutBackdrop,
+    Component: About,
+    seamColor: '#f7f6f1',
   },
   {
     id: 'contact',
@@ -119,7 +129,6 @@ export default function App() {
         total={SECTIONS.length}
         theme={SECTIONS[topIndex]?.theme ?? 'dark'}
         onNavigate={scrollToIndex}
-        pageLink={{ label: 'About', path: '/about', after: 'projects' }}
       />
 
       <main id="main" ref={stageRef} className="stage">

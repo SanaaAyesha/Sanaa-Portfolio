@@ -1,12 +1,16 @@
 /* About: nine tiles, with a clipped window onto the active tile's picture. */
 
-.ab {
+/* Shared by the /about page and the home page section. */
+.ab,
+.ab-section {
   --ab-bg: #f7f6f1;
   --ab-ink: #14202e;
   --ab-mute: #6d7885;
   --ab-line: #dfddd3;
   --ab-t1: 0.25s; /* the picture fades in */
   --ab-t2: 0.3s; /* the window glides to the next tile */
+}
+.ab {
   position: fixed;
   inset: 0;
   z-index: 400;
@@ -53,6 +57,14 @@
   /* Even space all round, so the board sits in the middle of the page. */
   padding: clamp(14px, 2.5vw, 36px);
   box-sizing: border-box;
+}
+/* A touch darker on the section's deeper cream. */
+.ab-section {
+  --ab-line: #cfccc0;
+}
+/* Smaller tiles than on the full page, so less padding keeps the titles readable. */
+.ab-section .ab-tile {
+  padding: 0.75rem;
 }
 .ab-grid {
   position: relative;
@@ -123,7 +135,7 @@
   white-space: pre;
   font-family: var(--font-display, inherit);
   font-weight: 500;
-  font-size: min(clamp(0.85rem, 1.25vw, 1.25rem), calc(100cqw / (var(--n, 20) * 0.6)));
+  font-size: min(clamp(0.85rem, 1.25vw, 1.25rem), calc(100cqw / (var(--n, 20) * 0.52)));
   line-height: 1.12;
   letter-spacing: -0.012em;
   text-wrap: balance;

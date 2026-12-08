@@ -1,5 +1,4 @@
 import { useEffect, useId, useState, type MouseEvent } from 'react'
-import { navigate } from '../utils/route'
 import type { SectionTheme } from './PuzzleSection'
 
 export interface NavItem {
@@ -13,8 +12,6 @@ interface NavbarProps {
   theme: SectionTheme
   total: number
   onNavigate: (index: number) => void
-  /** A link to a page of its own, shown right after the section with id `after`. */
-  pageLink?: { label: string; path: string; after: string }
 }
 
 /** A single jigsaw piece: knob on top and right, matching notch on the left. */
@@ -33,17 +30,10 @@ export function Logo({ className = '' }: { className?: string }) {
  * Fixed top navigation. `items[0]` is the hero and is reached through the logo.
  * Colours follow the active section's theme so the nav stays legible on light pieces.
  */
-export function Navbar({ items, active, theme, total, onNavigate, pageLink }: NavbarProps) {
+export function Navbar({ items, active, theme, total, onNavigate }: NavbarProps) {
   const [open, setOpen] = useState(false)
   const menuId = useId()
   const links = items.slice(1)
-  // Sections in order, with the page link slotted in after its section.
-  type Entry = { id: string; label: string; index?: number; path?: string }
-  const entries: Entry[] = []
-  links.forEach((item, i) => {
-    entries.push({ ...item, index: i + 1 })
-    if (pageLink && item.id === pageLink.after) entries.push({ id: 'page-' + pageLink.path, label: pageLink.label, path: pageLink.path })
-  })
 
   useEffect(() => {
     if (!open) return
@@ -56,11 +46,6 @@ export function Navbar({ items, active, theme, total, onNavigate, pageLink }: Na
     e.preventDefault()
     setOpen(false)
     onNavigate(index)
-  }
-  const goPage = (path: string) => (e: MouseEvent) => {
-    e.preventDefault()
-    setOpen(false)
-    navigate(path)
   }
 
   const light = theme === 'light' && !open
@@ -91,13 +76,14 @@ export function Navbar({ items, active, theme, total, onNavigate, pageLink }: Na
         </a>
 
         <ul className={`hidden items-center gap-0.5 p-1 lg:flex ${pill}`}>
-          {entries.map((item) => {
-            const isActive = item.index === active
+          {links.map((item, i) => {
+            const index = i + 1
+            const isActive = index === active
             return (
               <li key={item.id}>
                 <a
-                  href={item.path ?? `#${item.id}`}
-                  onClick={item.path ? goPage(item.path) : go(item.index!)}
+                  href={`#${item.id}`}
+                  onClick={go(index)}
                   aria-current={isActive ? 'true' : undefined}
                   className="group relative flex items-center gap-2 rounded-full px-3 py-2 font-mono xl:px-4 text-[11px] tracking-[0.2em] uppercase"
                 >
@@ -151,12 +137,12 @@ export function Navbar({ items, active, theme, total, onNavigate, pageLink }: Na
         className="fixed inset-0 -z-0 bg-electric/95 px-5 pt-28 backdrop-blur-xl lg:hidden"
       >
         <ul className="flex flex-col gap-2">
-          {entries.map((item, i) => (
+          {links.map((item, i) => (
             <li key={item.id}>
               <a
-                href={item.path ?? `#${item.id}`}
-                onClick={item.path ? goPage(item.path) : go(item.index!)}
-                aria-current={item.index === active ? 'true' : undefined}
+                href={`#${item.id}`}
+                onClick={go(i + 1)}
+                aria-current={i + 1 === active ? 'true' : undefined}
                 className="flex items-baseline gap-4 border-b border-ink/10 py-4 font-sans text-4xl font-medium tracking-tight"
               >
                 <span className="font-mono text-xs tracking-[0.2em] text-ink">0{i + 2}</span>
