@@ -1,4 +1,4 @@
-import { AboutBoard } from '../about/AboutBoard'
+import { AboutBento } from '../about/AboutBento'
 import { Eyebrow, RevealLines, SectionContent } from '../components/SectionContent'
 
 export function AboutBackdrop() {
@@ -7,16 +7,16 @@ export function AboutBackdrop() {
 
 export function About() {
   return (
-    <SectionContent className="ab-section text-navy">
+    <SectionContent className="ab-section !pt-[5.5rem] text-navy">
       <Eyebrow index="04" className="text-royal">
         About
       </Eyebrow>
       <RevealLines
         lines={['A little about me']}
-        className="mt-2 font-display text-[clamp(1.5rem,min(8.2vw,5.5vh),3.8rem)] leading-[1.1] font-semibold tracking-[-0.02em]"
+        className="mt-2 font-display text-[clamp(1.4rem,min(8vw,4.8vh),3.2rem)] leading-[1.1] font-semibold tracking-[-0.02em]"
       />
-      <div data-reveal="fade" className="mt-[clamp(0.75rem,2.5vh,1.75rem)] h-[64svh] w-full">
-        <AboutBoard />
+      <div data-reveal="fade" className="mt-[clamp(0.5rem,1.6vh,1.25rem)] min-h-0 w-full flex-1">
+        <AboutBento />
       </div>
     </SectionContent>
   )

@@ -55,16 +55,8 @@
   min-height: 0;
   border-top: 1px solid var(--ab-line);
   /* Even space all round, so the board sits in the middle of the page. */
-  padding: clamp(14px, 2.5vw, 36px);
+  padding: clamp(8px, 1.1vw, 16px);
   box-sizing: border-box;
-}
-/* A touch darker on the section's deeper cream. */
-.ab-section {
-  --ab-line: #cfccc0;
-}
-/* Smaller tiles than on the full page, so less padding keeps the titles readable. */
-.ab-section .ab-tile {
-  padding: 0.75rem;
 }
 .ab-grid {
   position: relative;
@@ -74,105 +66,217 @@
   cursor: default;
 }
 
-/* The lines between the tiles. */
-.ab-lines {
+/*
+ * Each picture sits at its own proportions, so nothing is cropped. A tile is three layers: the tile
+ * itself (placed in the board, and carried about while the pieces float), the hop (drifting, then
+ * jumping) and the face (the picture, cut to a piece's outline).
+ */
+.ab-frame {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: visible;
+  box-sizing: border-box;
   pointer-events: none;
+  /* The frame the assembled pictures sit in: the theme's powder blue, edged in royal blue. */
+  background: #8fb1d1;
+  border: 2px solid #3f6b96;
+  border-radius: 14px;
+  opacity: 0;
+  transition: opacity 0.5s ease 0.35s;
 }
-.ab-lines path {
-  fill: none;
-  stroke: var(--ab-line);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
+.ab-grid:not([data-phase='float']) .ab-frame {
+  opacity: 1;
 }
 
-/* Behind the text; nothing can be clicked through it. */
-.ab-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  transition: opacity var(--ab-t1) ease-out;
+.ab-grid[data-phase='float'] {
+  cursor: pointer;
 }
-.ab-layer[data-warm] {
-  transition: opacity var(--ab-t1) ease-out, clip-path var(--ab-t2) ease-out;
-}
-.ab-pic {
-  position: absolute;
-  inset: 0;
-}
-.ab-pic span {
-  position: absolute;
-  background-repeat: no-repeat;
-}
-/* The picture, exactly as it is. */
-.ab-img {
-  background-size: 100% 100%;
-}
-
 .ab-tile {
   position: absolute;
-  container-type: inline-size;
-  z-index: 2;
-  box-sizing: border-box;
+  margin: 0;
+  outline: none;
+  will-change: transform;
+}
+.ab-hop {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.ab-face {
+  position: absolute;
+  /* A little larger than the tile, to leave room for tabs that stick out. */
+  inset: calc(-1 * var(--pad, 0px));
+  overflow: hidden;
+  background-color: #d9d6cc;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease-out, filter 0.35s ease-out;
+}
+/* On hover the picture darkens, so the words over it read clearly. */
+.ab-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 18, 26, 0.42);
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+  pointer-events: none;
+}
+.ab-tile[data-on] .ab-face::before,
+.ab-tile:focus-visible .ab-face::before {
+  opacity: 1;
+}
+/* Floating pieces cast a shadow, which a clip would cut off, so it is drawn by a filter on the hop. */
+.ab-grid[data-phase='float'] .ab-hop,
+.ab-grid[data-phase='assembling'] .ab-hop {
+  filter: drop-shadow(0 10px 14px rgba(20, 32, 46, 0.28));
+}
+.ab-grid[data-phase='done'] .ab-hop {
+  filter: drop-shadow(0 1px 2px rgba(20, 32, 46, 0.18));
+}
+.ab-grid[data-active] .ab-tile:not([data-on]) .ab-face {
+  opacity: 0.55;
+}
+.ab-tile[data-on] {
+  z-index: 3;
+}
+.ab-tile[data-on] .ab-face,
+.ab-tile:focus-visible .ab-face {
+  transform: scale(1.025);
+}
+.ab-tile[data-on] .ab-hop {
+  filter: drop-shadow(0 14px 22px rgba(20, 32, 46, 0.32));
+}
+.ab-tile:focus-visible .ab-hop {
+  filter: drop-shadow(0 0 0 var(--ab-ink)) drop-shadow(0 0 2px var(--ab-ink));
+}
+
+/* While the pieces float, one now and then bounces, goes dark and says "click me". */
+.ab-nudge {
+  position: absolute;
+  inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: var(--pad, 0px);
   text-align: center;
-  gap: 0.5rem;
-  padding: clamp(0.9rem, 1.8vw, 1.8rem);
-  color: inherit;
-  text-decoration: none;
-  outline: none;
-  transition: color var(--ab-t1) ease-out, opacity var(--ab-t1) ease-out;
+  font-family: var(--font-sans, inherit);
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(12, 18, 26, 0.74);
+  opacity: 0;
+  pointer-events: none;
+}
+.ab-tile[data-nudge] {
+  z-index: 7;
+}
+.ab-tile[data-nudge] .ab-face {
+  animation: ab-bounce 2.2s ease-out both;
+}
+.ab-tile[data-nudge] .ab-nudge {
+  animation: ab-dark 2.2s ease-in-out both;
+}
+@keyframes ab-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  8% {
+    transform: translateY(0) scale(1.05, 0.93);
+  }
+  22% {
+    transform: translateY(-34px) scale(0.97, 1.05);
+  }
+  38% {
+    transform: translateY(0) scale(1.05, 0.94);
+  }
+  52% {
+    transform: translateY(-20px) scale(0.98, 1.03);
+  }
+  66% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+  78% {
+    transform: translateY(-8px) scale(1, 1);
+  }
+  88% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+@keyframes ab-dark {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+
+
+/* The title sits over the foot of the picture; the line under it opens on hover. */
+.ab-cap {
+  position: absolute;
+  inset: auto var(--pad, 0px) var(--pad, 0px) var(--pad, 0px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 2.6rem clamp(0.6rem, 1vw, 0.95rem) clamp(0.6rem, 1vw, 0.9rem);
+  color: #fff;
+  background: linear-gradient(to top, rgba(12, 18, 26, 0.78), rgba(12, 18, 26, 0.45) 55%, rgba(12, 18, 26, 0));
+  transition: opacity 0.5s ease-out 0.7s;
+}
+/* No words on the floating pieces; they come back as the pieces land. */
+.ab-grid[data-phase='float'] .ab-cap {
+  opacity: 0;
+  transition: none;
 }
 .ab-text {
-  /* Titles keep their own line breaks: one line on the top row, two lines below. */
-  white-space: pre;
   font-family: var(--font-display, inherit);
   font-weight: 500;
-  font-size: min(clamp(0.85rem, 1.25vw, 1.25rem), calc(100cqw / (var(--n, 20) * 0.52)));
-  line-height: 1.12;
-  letter-spacing: -0.012em;
+  font-size: clamp(0.8rem, 1.05vw, 1.05rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .ab-meta {
-  font-size: clamp(0.7rem, 0.9vw, 0.85rem);
-  color: var(--ab-mute);
-  transition: color var(--ab-t1) ease-out;
+  display: block;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  font-size: clamp(0.68rem, 0.82vw, 0.8rem);
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.85);
+  transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease-out;
 }
-
-/* The active tile's text clears away so its picture shows clean; the others step back. */
-.ab-text,
-.ab-meta {
-  transition: color var(--ab-t1) ease-out, opacity var(--ab-t1) ease-out, transform var(--ab-t2) ease-out;
+/* The words get a deeper shade behind them while the picture is open. */
+.ab-tile[data-on] .ab-cap,
+.ab-tile:focus-visible .ab-cap {
+  background: linear-gradient(to top, rgba(8, 12, 18, 0.92), rgba(8, 12, 18, 0.7) 60%, rgba(8, 12, 18, 0));
 }
 .ab-tile[data-on] .ab-text,
 .ab-tile[data-on] .ab-meta {
-  opacity: 0;
-  transform: translateY(0.4rem);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
 }
-.ab-grid[data-active] .ab-tile:not([data-on]) {
-  opacity: 0.4;
-}
-.ab-tile:focus-visible {
-  outline: none;
-}
-.ab-tile:focus-visible .ab-text {
-  color: var(--ab-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+.ab-tile[data-on] .ab-meta,
+.ab-tile:focus-visible .ab-meta {
+  color: #fff;
+  max-height: 8rem;
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab-layer,
-  .ab-layer[data-warm],
-  .ab-tile {
+  .ab-face,
+  .ab-meta {
     transition: none;
+  }
+  .ab-tile[data-nudge] .ab-face {
+    animation: none;
   }
 }
 @media (max-width: 600px) {
@@ -180,6 +284,9 @@
     display: none;
   }
   .ab-text {
-    font-size: 0.75rem;
+    font-size: 0.68rem;
+  }
+  .ab-cap {
+    padding-top: 1.6rem;
   }
 }

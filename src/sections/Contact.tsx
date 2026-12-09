@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { PuzzlePiece, PuzzleSlot } from '../components/PuzzlePiece'
-import { CatWalk } from '../components/CatWalk'
 import { RevealLines, SectionContent } from '../components/SectionContent'
 import { contact } from '../data/content'
 import { useContactAssembly } from '../hooks/useContactAssembly'
@@ -154,7 +153,6 @@ export function Contact(_: SectionProps) {
           ))}
         </ul>
         <span>© {new Date().getFullYear()} Sanaa Ayesha</span>
-        <CatWalk />
       </footer>
     </SectionContent>
   )

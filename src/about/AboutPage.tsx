@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { leaveCaseStudy } from '../utils/route'
 import { lockScroll } from '../utils/scrollLock'
-import { AboutBoard } from './AboutBoard'
+import { AboutBento } from './AboutBento'
 
 export default function AboutPage() {
   const page = useRef<HTMLDivElement>(null)
@@ -34,7 +34,7 @@ export default function AboutPage() {
       </header>
 
       <div className="ab-body">
-        <AboutBoard />
+        <AboutBento />
       </div>
     </div>
   )

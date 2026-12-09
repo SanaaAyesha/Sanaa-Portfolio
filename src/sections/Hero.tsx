@@ -29,6 +29,13 @@ export function Hero({ goTo }: SectionProps) {
         <AssemblyHint />
       </div>
 
+      <p
+        data-reveal="fade"
+        className="mb-[clamp(0.5rem,1.6vh,1rem)] font-display text-[clamp(1.15rem,min(2.7vw,5.4vh),2.6rem)] leading-tight font-medium tracking-[-0.01em] text-royal italic"
+      >
+        {hero.greeting}
+      </p>
+
       <RevealLines
         as="h1"
         lines={hero.lines.map((line, i) =>
