@@ -11,6 +11,20 @@ export const hero = {
   cta: 'Explore Work',
 }
 
+/** The words beside the About gallery. */
+export const aboutMe = {
+  paragraphs: [
+    'I am not made of just one piece. I am a little bit of everything, still coming together.',
+    'I might seem quiet at first, but once I am comfortable, expect endless conversations, random thoughts and silly jokes! I love meeting people, hearing their stories and making everyone feel included.',
+    'I find joy in the little things: pretty flowers, spontaneous plans, new places, collecting seashells, badminton, good food and, of course, ice cream. Honestly, little things make my day!',
+    'Every person, place and experience adds a new piece to who we are. Some fit instantly, some take time, and some surprise us along the way.',
+    'I may seem like a collection of scattered pieces, but each one holds a little meaning. Together, they make me.',
+    'That’s why the puzzle feels so personal to me. I see life and design in much the same way. It’s the little details and thoughtful choices that bring everything together to create something meaningful.',
+    'I am still discovering new pieces of myself, and my memory collage is always a work in progress.',
+  ],
+  closing: 'Because it’s not just about the finished picture. It’s all the little pieces that make it mine.',
+}
+
 export const about = {
   eyebrow: 'About us',
   lines: ['We combine design,', 'technology and motion', 'to create digital', 'experiences that feel alive.'],
@@ -59,7 +73,6 @@ export interface WorkGroup {
 
 export const projects = {
   /** The section's number and name, above everything else. */
-  number: '02',
   heading: 'Projects',
   title: 'Selected Work',
   description: "A collection of work I've contributed to, ideas I've explored, and experiences I've designed.",

@@ -10,7 +10,7 @@ export function AssemblyHint() {
       data-puzzle-hint
       tabIndex={hidden ? -1 : 0}
       onClick={puzzleStore.start}
-      className={`pointer-events-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/15 bg-ice/80 px-4 py-2 font-mono text-[10px] tracking-[0.28em] whitespace-nowrap text-ink/70 uppercase backdrop-blur-sm transition-opacity duration-500 hover:text-ink focus-visible:opacity-100 ${
+      className={`pointer-events-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/15 bg-ice/80 px-[clamp(0.6rem,3vw,1rem)] py-2 font-mono text-[0.625rem] tracking-[0.16em] sm:tracking-[0.28em] whitespace-nowrap text-ink/70 uppercase backdrop-blur-sm transition-opacity duration-500 hover:text-ink focus-visible:opacity-100 ${
         hidden ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >

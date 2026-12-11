@@ -10,7 +10,7 @@ import { TALL_BOARD, WIDE_BOARD } from '../utils/workBoard'
 import type { SectionProps } from './types'
 
 export function ProjectsBackdrop() {
-  return <div className="absolute inset-0 bg-[#8fb1d1]" />
+  return <div className="absolute inset-0 bg-[var(--c-8fb1d1)]" />
 }
 
 function useMediaQuery(query: string) {
@@ -89,7 +89,7 @@ export function Projects({ goTo }: SectionProps) {
       <h3 className="font-[Parkinsans] text-[clamp(1.05rem,min(4.6vw,3vh),1.6rem)] leading-[1.1] font-semibold tracking-[-0.02em]">
         {projects.title}
       </h3>
-      <p className="work-intro mt-2 max-w-3xl text-[14px] leading-relaxed text-[#192B3B]/80 sm:text-[16px]">{projects.description}</p>
+      <p className="work-intro mt-2 max-w-3xl text-[14px] leading-relaxed text-[var(--c-192b3b)]/80 sm:text-[16px]">{projects.description}</p>
     </header>
   )
   const hint = !reducedMotion && (
@@ -97,12 +97,10 @@ export function Projects({ goTo }: SectionProps) {
   )
 
   return (
-    <SectionContent align="between" className="work-section h-full font-[Mulish] text-[#192B3B]">
+    <SectionContent align="between" className="work-section h-full font-[Mulish] text-[var(--c-192b3b)]">
       <ProjectArtDefs items={ALL_PROJECTS} />
 
       <div data-reveal="fade" className="work-banner">
-        <span className="work-number">{projects.number}</span>
-        <span aria-hidden="true" className="work-rule" />
         <h2 className="work-heading">{projects.heading}</h2>
       </div>
       {!onBoard && <div className="mt-[clamp(0.5rem,1.6vh,1rem)]">{intro}</div>}

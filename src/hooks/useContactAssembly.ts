@@ -170,12 +170,13 @@ export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
     const section = root.closest('[data-puzzle-section]') ?? root
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.intersectionRatio < IN_VIEW || timeline) return
+        // A section taller than the window never reaches the ratio: filling the window counts too.
+        if (timeline || (entry.intersectionRatio < IN_VIEW && !(entry.rootBounds != null && entry.intersectionRect.height >= entry.rootBounds.height * 0.7))) return
         assembled = true
         observer.disconnect()
         timeline = build()
       },
-      { threshold: [IN_VIEW] },
+      { threshold: [IN_VIEW, 0.2, 0.4, 0.6, 0.8] },
     )
     observer.observe(section)
 

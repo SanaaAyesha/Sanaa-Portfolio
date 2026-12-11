@@ -3,7 +3,7 @@
 /* Shared by the /about page and the home page section. */
 .ab,
 .ab-section {
-  --ab-bg: #f7f6f1;
+  --ab-bg: var(--c-f7f6f1);
   --ab-ink: #14202e;
   --ab-mute: #6d7885;
   --ab-line: #dfddd3;
@@ -53,6 +53,7 @@
 .ab-body {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
   border-top: 1px solid var(--ab-line);
   /* Even space all round, so the board sits in the middle of the page. */
   padding: clamp(8px, 1.1vw, 16px);
@@ -76,8 +77,8 @@
   box-sizing: border-box;
   pointer-events: none;
   /* The frame the assembled pictures sit in: the theme's powder blue, edged in royal blue. */
-  background: #8fb1d1;
-  border: 2px solid #3f6b96;
+  background: var(--c-8fb1d1);
+  border: 2px solid var(--c-3f6b96);
   border-radius: 14px;
   opacity: 0;
   transition: opacity 0.5s ease 0.35s;

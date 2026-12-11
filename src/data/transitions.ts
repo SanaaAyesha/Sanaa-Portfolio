@@ -53,9 +53,8 @@ export const TRANSITIONS: TransitionDef[] = [
   {
     from: 'about',
     to: 'contact',
-    // Contact carries the tab, pointing up: once Contact fills the screen the tab
-    // is above it, so no empty notch is left showing behind the logo.
-    puzzle: { shape: 'reverse-tab', position: 0.5, size: 280, depth: 90, gap: 110 },
+    // About carries the tab, pointing down into Contact.
+    puzzle: { shape: 'large-center-tab', position: 0.5, size: 280, depth: 90, gap: 110 },
     timing: { pan: 0.18, rise: 0.62, align: 0.85, carry: 0.89 },
     entry: { x: -20, rotate: -0.5 },
     snap: { duration: 0.8, overshoot: 8 },

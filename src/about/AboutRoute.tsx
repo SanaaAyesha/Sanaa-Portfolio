@@ -8,7 +8,7 @@ export function AboutRoute() {
   const path = usePath().replace(/\/+$/, '')
   if (path !== '/about') return null
   return (
-    <Suspense fallback={<div className="fixed inset-0 z-[400]" style={{ background: '#f7f6f1' }} />}>
+    <Suspense fallback={<div className="fixed inset-0 z-[400]" style={{ background: 'var(--c-f7f6f1)' }} />}>
       <AboutPage />
     </Suspense>
   )

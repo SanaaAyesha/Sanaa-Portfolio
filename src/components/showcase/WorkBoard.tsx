@@ -31,7 +31,7 @@ function backgroundOf(entry: BoardEntry, slot: BoardLayout['slots'][number], cel
   const tint = tintOf(entry)
   const overlays = new Map<number, CSSProperties>()
   // The contact card: its cream with a very light wash of the page blue toward the far corner.
-  if (entry.kind !== 'work') return { style: { background: `linear-gradient(135deg, #f6f4ee 0%, #eceae3 45%, #d3dde9 100%)` }, overlays }
+  if (entry.kind !== 'work') return { style: { background: `linear-gradient(135deg, var(--c-f6f4ee) 0%, var(--c-eceae3) 45%, var(--c-d3dde9) 100%)` }, overlays }
   const pics = slot.items.flatMap((item, k) => {
     const p = entry.group.projects[k]
     const c = p && colors[p.id]
@@ -160,13 +160,13 @@ function BlankArt({ layout, image }: { layout: BoardLayout; image?: string }) {
   const r = Math.min(w, h)
   return (
     <>
-      <rect width={w} height={h} fill="#C9DAEA" />
-      <circle cx={w * 0.08} cy={h * 0.96} r={r * 0.6} fill="#F3E9DA" />
-      <circle cx={w * 0.94} cy={h * 0.04} r={r * 0.58} fill="#7FA4C9" />
-      <circle cx={w * 0.5} cy={h * 0.47} r={r * 0.38} fill="#F7F6F1" opacity="0.85" />
-      <circle cx={w * 0.5} cy={h * 0.47} r={r * 0.17} fill="#192B3B" opacity="0.88" />
-      <circle cx={w * 0.92} cy={h * 0.84} r={r * 0.32} fill="#F2C3A4" opacity="0.85" />
-      <g fill="none" stroke="#192B3B" strokeOpacity="0.14" strokeWidth="3">
+      <rect width={w} height={h} fill="var(--c-c9daea)" />
+      <circle cx={w * 0.08} cy={h * 0.96} r={r * 0.6} fill="var(--c-f3e9da)" />
+      <circle cx={w * 0.94} cy={h * 0.04} r={r * 0.58} fill="var(--c-7fa4c9)" />
+      <circle cx={w * 0.5} cy={h * 0.47} r={r * 0.38} fill="var(--c-f7f6f1)" opacity="0.85" />
+      <circle cx={w * 0.5} cy={h * 0.47} r={r * 0.17} fill="var(--c-192b3b)" opacity="0.88" />
+      <circle cx={w * 0.92} cy={h * 0.84} r={r * 0.32} fill="var(--c-f2c3a4)" opacity="0.85" />
+      <g fill="none" stroke="var(--c-192b3b)" strokeOpacity="0.14" strokeWidth="3">
         {[0.52, 0.68, 0.86, 1.06].map((s) => (
           <circle key={s} cx={w * 0.5} cy={h * 0.47} r={r * s} />
         ))}

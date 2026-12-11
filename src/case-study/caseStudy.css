@@ -83,6 +83,13 @@
   font-weight: 500;
   transition: border-color 0.2s, transform 0.2s var(--cs-ease);
 }
+/* Small phones: the button and the title share the bar on one line each. */
+.cs-back { white-space: nowrap; flex-shrink: 0; }
+.cs-top-title { min-width: 0; text-align: right; }
+@media (max-width: 359px) {
+  .cs-back, .cs-top-title { font-size: 0.75rem; }
+  .cs-back { padding: 0.45em 0.8em; }
+}
 .cs-back:hover {
   border-color: var(--cs-accent);
   transform: translateX(-2px);
@@ -399,7 +406,7 @@
 .cs-section {
   position: relative;
   padding: clamp(4rem, 12vh, 9rem) var(--cs-pad) 0;
-  max-width: 1360px;
+  max-width: 85rem; /* rem, so it grows with the root size on very large screens */
   margin: 0 auto;
 }
 @media (min-width: 1101px) {
@@ -538,20 +545,18 @@
 /* Mental model */
 /* Mental model cards: the earlier card look, with the Figma step icons and spacing. */
 .cs-models {
+  /* Fluid: the cards share the content column, so they never run past it or under the chapter list. */
   display: grid;
-  grid-template-columns: repeat(3, 407px);
-  justify-content: center;
-  gap: clamp(1.25rem, 2.2vw, 1.75rem);
-  width: max-content;
-  position: relative;
-  left: 50%;
-  translate: -50% 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  container-type: inline-size;
 }
 .cs-model {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: clamp(1.25rem, 2.4vw, 2rem);
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  min-width: 0;
   border-radius: 18px;
   border: 1px solid var(--cs-line);
   background: #fff;
@@ -663,14 +668,24 @@
   background: var(--cs-lav-2);
   color: #2c1f86;
 }
-@media (max-width: 1300px) {
+@media (max-width: 1100px) {
   .cs-models {
-    width: auto;
-    left: auto;
-    translate: none;
-    grid-template-columns: minmax(0, 407px);
+    grid-template-columns: minmax(0, 34rem);
+    justify-content: center;
     gap: 2.5rem;
   }
+}
+/* Narrow cards: smaller tiles and labels so the four steps always fit in a row. */
+.cs-model { container-type: inline-size; }
+@container (max-width: 270px) {
+  .cs-model-flow { font-size: 10px !important; }
+  .cs-model-icon { width: 34px !important; height: 34px !important; }
+}
+@container (max-width: 340px) {
+  .cs-model-flow { font-size: 11px; letter-spacing: -0.01em; }
+  .cs-model-flow li { gap: 12px; }
+  .cs-model-icon { width: 40px; height: 40px; }
+  .cs-model-flow li + li::before { top: 20px; right: calc(50% + 26px); width: calc(100% - 52px); }
 }
 @media (max-width: 440px) {
   .cs-model-flow {

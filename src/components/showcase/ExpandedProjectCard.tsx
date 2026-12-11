@@ -33,8 +33,8 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section data-xp-item>
-      <h3 className="text-[11px] font-semibold tracking-[0.2em] text-[#192B3B]/60 uppercase">{title}</h3>
-      <div className="mt-2 text-[15px] leading-relaxed text-[#192B3B]/80">{children}</div>
+      <h3 className="text-[11px] font-semibold tracking-[0.2em] text-[var(--c-192b3b)]/60 uppercase">{title}</h3>
+      <div className="mt-2 text-[15px] leading-relaxed text-[var(--c-192b3b)]/80">{children}</div>
     </section>
   )
 }
@@ -86,7 +86,6 @@ export function ExpandedProjectCard({
   onUnlock,
   onClosed,
 }: ExpandedProjectCardProps) {
-  const number = String(index + 1).padStart(2, '0')
   const titleId = useId()
   useLayoutEffect(() => {
     if (project.caseStudy) preloadCaseStudy(project.caseStudy)
@@ -260,7 +259,7 @@ export function ExpandedProjectCard({
   }
 
   return createPortal(
-    <div ref={root} className="xp font-[Mulish] text-[#192B3B]" data-lenis-prevent>
+    <div ref={root} className="xp font-[Mulish] text-[var(--c-192b3b)]" data-lenis-prevent>
       <div
         className="xp-backdrop"
         aria-hidden="true"
@@ -297,9 +296,7 @@ export function ExpandedProjectCard({
         <div ref={scroller} className="xp-scroll" tabIndex={-1}>
           <div className="xp-layout">
             <header className="xp-head">
-              <p data-xp-item className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.22em] text-[#192B3B]/65 uppercase">
-                <span className="tabular-nums">{number}</span>
-                <span aria-hidden="true" className="h-px w-8 bg-current opacity-40" />
+              <p data-xp-item className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.22em] text-[var(--c-192b3b)]/65 uppercase">
                 <span>{group.title ?? group.label}</span>
               </p>
               <div className="mt-2 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
@@ -317,7 +314,7 @@ export function ExpandedProjectCard({
                 </h2>
                 <ul data-xp-item className="flex flex-wrap gap-2 pb-1 empty:hidden">
                   {project.tags.map((t) => (
-                    <li key={t} className="rounded-full border border-[#192B3B]/15 px-3 py-1 text-[12px] text-[#192B3B]/75">
+                    <li key={t} className="rounded-full border border-[var(--c-192b3b)]/15 px-3 py-1 text-[12px] text-[var(--c-192b3b)]/75">
                       {t}
                     </li>
                   ))}
@@ -359,7 +356,7 @@ export function ExpandedProjectCard({
                 </Block>
               )}
               {!locked && project.note && (
-                <p data-xp-item className="mt-auto flex items-start gap-2 text-[12px] leading-snug text-[#192B3B]/60">
+                <p data-xp-item className="mt-auto flex items-start gap-2 text-[12px] leading-snug text-[var(--c-192b3b)]/60">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true">
                     <rect x="5" y="11" width="14" height="9" rx="2.5" />
                     <path d="M8 11V8a4 4 0 0 1 8 0v3" strokeLinecap="round" />

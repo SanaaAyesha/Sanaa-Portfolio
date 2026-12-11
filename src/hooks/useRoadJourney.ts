@@ -210,14 +210,14 @@ export function useRoadJourney(parts: JourneyParts, road: JourneyRoad | null, mo
     const observer = new IntersectionObserver(
       ([entry]) => {
         // Waits until the section has settled into view, so the road draws itself in front of the visitor.
-        if (entry.intersectionRatio >= 0.9) {
+        if (entry.intersectionRatio >= 0.9 || (entry.rootBounds != null && entry.intersectionRect.height >= entry.rootBounds.height * 0.7)) {
           // It only ever plays once per page load: afterwards the finished timeline just shows.
           if (played.current) tl.progress(1)
           else tl.restart()
           played.current = true
         }
       },
-      { threshold: [0, 0.9] },
+      { threshold: [0, 0.2, 0.4, 0.6, 0.8, 0.9] },
     )
     if (!played.current) hide()
     observer.observe(container)

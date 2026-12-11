@@ -181,7 +181,7 @@ function RoadMap({ layout }: { layout: RoadLayout }) {
   const fadeLast = (i: number) => (i === timeline.items.length - 1 ? 'url(#road-fade)' : undefined)
 
   return (
-    <div ref={ref} data-reveal="fade" className="relative mt-[clamp(0.75rem,2vh,2rem)] h-[min(62vh,40rem)] lg:h-[min(60vh,36rem)]">
+    <div ref={ref} data-reveal="fade" className="relative mt-[clamp(0.75rem,2vh,2rem)] road-map h-[min(62vh,40rem)] lg:h-[min(60vh,36rem)]">
       <svg aria-hidden="true" width={size.w} height={size.h} className="pointer-events-none absolute inset-0 overflow-visible">
         {road && (
           <>
@@ -320,16 +320,16 @@ function RoadMap({ layout }: { layout: RoadLayout }) {
                 onResize={reporters[i]}
                 hug={wide}
                 style={wide ? { marginLeft: road?.pulls[i]?.inset } : undefined}
-                className="py-1.5 pr-4 pl-3 lg:px-3 lg:py-2"
+                className="max-w-[calc(100vw-2.5rem)] py-1.5 pr-4 pl-3 lg:px-3 lg:py-2"
               >
-                <p className="font-mono text-[10px] tracking-[0.06em] uppercase tabular-nums sm:text-[11px] sm:tracking-[0.14em]">
+                <p className="font-mono text-[0.625rem] tracking-[0.06em] uppercase tabular-nums sm:text-[0.6875rem] sm:tracking-[0.14em]">
                   {item.years} · {item.place}
                 </p>
                 <h3 className="mt-0.5 font-display text-[0.95rem] leading-tight font-semibold tracking-[-0.015em] sm:text-[clamp(0.95rem,2.3vh,1.2rem)]">
                   {item.role}
                 </h3>
                 {/* Descriptions need height: hidden on phones so all five entries fit one screen. */}
-                <p className="mt-1 hidden text-[12px] leading-snug lg:block xl:text-[13px] [@media(min-width:768px)_and_(min-height:900px)]:block">
+                <p className="road-text mt-1 text-[0.75rem] leading-snug xl:text-[0.8125rem]">
                   {item.text}
                 </p>
               </PieceCard>
@@ -346,7 +346,7 @@ export function Timeline() {
 
   return (
     <SectionContent className="text-navy">
-      <Eyebrow index="03" className="text-royal">
+      <Eyebrow className="text-royal">
         {timeline.eyebrow}
       </Eyebrow>
       {/* Sized by width and height so it always stays on one line. */}

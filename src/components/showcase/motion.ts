@@ -2,7 +2,8 @@ import gsap from 'gsap'
 import { PICTURE_RADIUS, resample, roundedRect, type BoardLayout, type Pt } from '../../utils/workBoard'
 
 const CARD_RADIUS = 28
-const CARD_COLOUR = '#FBFAF6'
+/** The theme's card colour, read when the card opens: the tween needs a real colour, not a variable. */
+const cardColour = () => getComputedStyle(document.documentElement).getPropertyValue('--c-fbfaf6').trim() || '#FBFAF6'
 /** Seconds the whole reverse transformation takes. */
 export const CLOSE_SECONDS = 0.82
 
@@ -100,7 +101,7 @@ export function buildMorph(
 
   tl.fromTo(q('.xp-backdrop'), { opacity: 0 }, { opacity: 1, duration: 0.55, ease: 'power1.inOut' }, 0)
   tl.fromTo(ghost, { opacity: 1 }, { opacity: 0, duration: 0.26, ease: 'power1.in' }, 0)
-  tl.fromTo(surface, { backgroundColor: tint }, { backgroundColor: CARD_COLOUR, ...morph }, MORPH.start)
+  tl.fromTo(surface, { backgroundColor: tint }, { backgroundColor: cardColour(), ...morph }, MORPH.start)
   tl.to(progress, { p: 1, ...morph, onUpdate: () => shapeAt(progress.p) }, MORPH.start)
   tl.fromTo(shadow, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power1.in' }, MORPH.start + MORPH.duration - 0.4)
 

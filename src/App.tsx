@@ -28,42 +28,42 @@ interface SectionDef {
  * edges and scroll transitions are generated from this list.
  */
 const SECTIONS: SectionDef[] = [
-  { id: 'hero', label: 'Home', theme: 'light', background: '#f7f6f1', Backdrop: HeroBackdrop, Component: Hero },
+  { id: 'hero', label: 'Home', theme: 'light', background: 'var(--c-f7f6f1)', Backdrop: HeroBackdrop, Component: Hero },
   {
     id: 'projects',
     label: 'Projects',
     theme: 'light',
-    background: '#8fb1d1',
+    background: 'var(--c-8fb1d1)',
     Backdrop: ProjectsBackdrop,
     Component: Projects,
-    seamColor: '#f7f6f1',
+    seamColor: 'var(--c-f7f6f1)',
   },
   {
     id: 'timeline',
     label: 'Timeline',
     theme: 'light',
-    background: '#f7f6f1',
+    background: 'var(--c-f7f6f1)',
     Backdrop: TimelineBackdrop,
     Component: Timeline,
-    seamColor: '#8fb1d1',
+    seamColor: 'var(--c-8fb1d1)',
   },
   {
     id: 'about',
     label: 'About',
     theme: 'light',
-    background: '#e8e5dd',
+    background: 'var(--c-f7f6f1)',
     Backdrop: AboutBackdrop,
     Component: About,
-    seamColor: '#f7f6f1',
+    seamColor: 'var(--c-f7f6f1)',
   },
   {
     id: 'contact',
     label: 'Contact',
     theme: 'dark',
-    background: '#8fb1d1',
+    background: 'var(--c-8fb1d1)',
     Backdrop: ContactBackdrop,
     Component: Contact,
-    seamColor: '#e8e5dd',
+    seamColor: 'var(--c-f7f6f1)',
   },
 ]
 
@@ -126,7 +126,6 @@ export default function App() {
       <Navbar
         items={SECTIONS}
         active={active}
-        total={SECTIONS.length}
         theme={SECTIONS[topIndex]?.theme ?? 'dark'}
         onNavigate={scrollToIndex}
       />

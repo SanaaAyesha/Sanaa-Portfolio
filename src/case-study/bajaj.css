@@ -531,7 +531,8 @@
   color: var(--cs-mute);
 }
 /* Narrow screens: everything runs down one line, and the states hang from My Bills. */
-@media (max-width: 760px) {
+/* The side-by-side map needs ~950px, so tablets get the stacked one too. */
+@media (max-width: 1000px) {
   .bj-ia {
     display: block;
   }

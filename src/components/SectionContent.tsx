@@ -17,7 +17,7 @@ const ALIGN = {
 export function SectionContent({ children, className = '', align = 'center' }: SectionContentProps) {
   return (
     <div
-      className={`section-pad relative mx-auto flex w-full max-w-[1680px] flex-col px-5 sm:px-8 lg:px-12 ${ALIGN[align]} ${className}`}
+      className={`section-pad relative mx-auto flex w-full max-w-[105rem] flex-col px-5 sm:px-8 lg:px-12 ${ALIGN[align]} ${className}`}
     >
       {children}
     </div>
@@ -25,20 +25,17 @@ export function SectionContent({ children, className = '', align = 'center' }: S
 }
 
 interface EyebrowProps {
-  index: string
   children: ReactNode
   className?: string
 }
 
-/** Small mono label: "02 — About us". Fades in on reveal. */
-export function Eyebrow({ index, children, className = '' }: EyebrowProps) {
+/** Small mono label: "About us". Fades in on reveal. */
+export function Eyebrow({ children, className = '' }: EyebrowProps) {
   return (
     <p
       data-reveal="fade"
       className={`flex items-center gap-3 font-mono text-[11px] tracking-[0.24em] uppercase ${className}`}
     >
-      <span className="tabular-nums opacity-60">{index}</span>
-      <span aria-hidden="true" className="h-px w-8 bg-current opacity-40" />
       <span>{children}</span>
     </p>
   )

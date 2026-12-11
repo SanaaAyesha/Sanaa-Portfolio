@@ -73,9 +73,9 @@ export function PuzzleSlot({ name, edges }: { name: string; edges: Edges }) {
         </defs>
         {/* The hollow: darker than the page, shaded under its top lip, lit along the bottom one. */}
         <g data-slot-depth clipPath={`url(#${id}-clip)`} opacity="0">
-          <path d={d} fill="#1b2733" fillOpacity="0.13" />
+          <path d={d} fill="var(--c-1b2733)" fillOpacity="0.13" />
           <g filter={`url(#${id}-blur)`}>
-            <path d={d} transform="translate(2 5)" fill="none" stroke="#1b2733" strokeOpacity="0.42" strokeWidth="7" />
+            <path d={d} transform="translate(2 5)" fill="none" stroke="var(--c-1b2733)" strokeOpacity="0.42" strokeWidth="7" />
           </g>
           <path d={d} transform="translate(0 -2)" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2" />
         </g>
@@ -85,7 +85,7 @@ export function PuzzleSlot({ name, edges }: { name: string; edges: Edges }) {
           pathLength="1"
           strokeDasharray="1 1"
           fill="none"
-          stroke="#f7f6f1"
+          stroke="var(--c-f7f6f1)"
           strokeOpacity="0.75"
           strokeWidth="1.5"
           strokeLinejoin="round"

@@ -11,7 +11,7 @@ export function ContactBackdrop() {
   return <div className="absolute inset-0 bg-electric" />
 }
 
-const field = 'w-full bg-transparent text-[16px] text-ink placeholder:text-ink/80 outline-none md:text-[15px]'
+const field = 'w-full bg-transparent text-[16px] text-ink placeholder:text-ink/80 outline-none md:text-[0.9375rem]'
 const line = `${field} h-[clamp(3.5rem,9.6vh,5.25rem)] pr-3 pl-6 md:pr-5 md:pl-8 [@media(max-height:720px)_and_(max-width:767px)]:h-[3.25rem]`
 
 /** The name piece's share of the row; the email piece takes the rest. */
@@ -85,7 +85,7 @@ export function Contact(_: SectionProps) {
           <form
             ref={form}
             onSubmit={send}
-            className="relative isolate z-10 grid w-full content-start md:col-span-8 md:max-w-[720px] md:justify-self-end"
+            className="relative isolate z-10 grid w-full content-start md:col-span-8 md:max-w-[45rem] md:justify-self-end"
             style={{ gridTemplateColumns: `minmax(0, ${NAME_SHARE}fr) minmax(0, ${1 - NAME_SHARE}fr)` }}
           >
             {/* Each piece lies over the empty space it drops into. */}

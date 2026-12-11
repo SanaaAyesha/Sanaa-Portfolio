@@ -7,7 +7,7 @@ import 'lenis/dist/lenis.css'
 gsap.registerPlugin(ScrollTrigger)
 
 /** Animated experience (smooth scroll + puzzle motion) only when motion is welcome. */
-export const MOTION_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 480px)'
+export const MOTION_QUERY = '(prefers-reduced-motion: no-preference) and (min-height: 560px) and (min-width: 340px)'
 
 /**
  * The site's one and only scroll system.

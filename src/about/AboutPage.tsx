@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { leaveCaseStudy } from '../utils/route'
 import { lockScroll } from '../utils/scrollLock'
-import { AboutBento } from './AboutBento'
+import { AboutBoardGame } from './board/AboutBoardGame'
+import { ThemeToggle } from '../components/ThemeToggle'
+import './about.css'
 
 export default function AboutPage() {
   const page = useRef<HTMLDivElement>(null)
@@ -30,11 +32,14 @@ export default function AboutPage() {
         <button type="button" className="ab-back" onClick={leaveCaseStudy}>
           <span aria-hidden>←</span> Back to projects
         </button>
-        <p className="ab-top-title">About</p>
+        <div className="flex items-center gap-4">
+          <p className="ab-top-title">About</p>
+          <ThemeToggle />
+        </div>
       </header>
 
       <div className="ab-body">
-        <AboutBento />
+        <AboutBoardGame />
       </div>
     </div>
   )

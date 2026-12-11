@@ -164,7 +164,7 @@ export const mySkin = {
         title: 'Knowledge Gap',
         count: 8,
         tone: 'sky',
-        notes: ['I want clear, simple guidance instead of random tips.', 'I’m unsure which steps are actually essential', 'I’m confused about which acids/serums to use', 'I don’t know how to adjust my routine when my skin changes.', 'I need help understanding my skin before buying products', 'I don’t know how to combine different actives safely', 'How to know my skin type as successful skincare journey requires understanding specific skin type (oily, dry, combination, sensitive) to select appropriate products.'],
+        notes: ['I want clear, simple guidance instead of random tips.', 'I am unsure which steps are actually essential', 'I am confused about which acids/serums to use', 'I don’t know how to adjust my routine when my skin changes.', 'I need help understanding my skin before buying products', 'I don’t know how to combine different actives safely', 'How to know my skin type as successful skincare journey requires understanding specific skin type (oily, dry, combination, sensitive) to select appropriate products.'],
       },
     ],
   },

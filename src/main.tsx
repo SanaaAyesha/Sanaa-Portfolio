@@ -4,6 +4,12 @@ import App from './App'
 import { AboutRoute } from './about/AboutRoute'
 import { CaseStudyRoute } from './case-study/CaseStudyRoute'
 import './index.css'
+import './themes.css'
+import { restoreTheme } from './utils/theme'
+import { guardImages } from './utils/guardImages'
+
+guardImages()
+restoreTheme()
 
 // Dev-only shape preview: http://localhost:5173/?gallery
 const ShapeGallery =

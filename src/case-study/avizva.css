@@ -942,3 +942,19 @@
     grid-template-columns: 6rem minmax(0, 1fr);
   }
 }
+
+/* Small phones: the rail tightens and only the current step keeps its label, so it never runs off the pill. */
+@media (max-width: 420px) {
+  .av-rail { padding: 0.5rem 0.75rem; }
+  .av-rail ol { gap: 0.35rem; }
+  .av-rail button { min-width: 2.6rem; }
+  .av-rail-dot { width: 2rem; height: 2rem; }
+  .av-rail-line { left: 1.5rem; right: 1.5rem; top: 1rem; }
+  .av-rail button:not([data-state='on']) .av-rail-label { display: none; }
+  /* The current label hangs under its dot without widening the row. */
+  .av-rail { padding-bottom: 1.5rem; }
+  .av-rail button { position: relative; min-width: 0; }
+  .av-rail-label { position: absolute; top: calc(100% + 0.15rem); left: 50%; translate: -50% 0; font-size: 0.65rem; }
+  .av-rail li:first-child .av-rail-label { left: 0; translate: none; }
+  .av-rail li:last-child .av-rail-label { left: auto; right: 0; translate: none; }
+}
