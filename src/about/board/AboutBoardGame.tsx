@@ -18,6 +18,7 @@ import {
   canMove,
   isSolved,
   solve,
+  COLS,
   type Move,
 } from "./boardLogic";
 import "./board.css";
@@ -165,6 +166,9 @@ export function AboutBoardGame() {
   // "Skip & read" unlocks the board without solving it.
   const [skipped, setSkipped] = useState(false);
   const solved = isSolved(pieces);
+  // The exit arrow wakes up as the block gets within two cells of the opening.
+  const target = pieces.find((p) => p.id === TARGET);
+  const near = !!target && target.col + target.w >= COLS - 2;
   const won = solved || skipped;
   const board = useRef<HTMLDivElement>(null);
   // Once it is won, the board is filled with pictures that were not on it, each used once, never one that
@@ -440,12 +444,7 @@ export function AboutBoardGame() {
 
       <div className="pb-main">
           <div className="pb-stack">
-            <div className="pb-frame">
-              <span className="pb-exit" aria-hidden="true" style={{ "--row": EXIT_ROW / ROWS } as CSSProperties}>
-                <svg viewBox="0 28 40 30" strokeWidth="4">
-                  <path className="pb-point" d="M8 34l9 9-9 9M20 34l9 9-9 9" />
-                </svg>
-              </span>
+            <div className="pb-frame" data-near={near && !won ? "" : undefined} data-won={won ? "" : undefined} style={{ "--row": EXIT_ROW / ROWS } as CSSProperties}>
               <div
                 ref={board}
                 className="pb-board"
@@ -454,6 +453,12 @@ export function AboutBoardGame() {
                 role="group"
                 aria-label="Sliding puzzle of photos. Clear the way for the arrow block to leave through the gap on the right."
               >
+                {/* The gap in the frame. It lives in the board, so it uses the same rows as the pieces and always matches the block's height. */}
+                <span className="pb-exit" aria-hidden="true" style={{ "--row": EXIT_ROW / ROWS } as CSSProperties}>
+                  <svg viewBox="0 28 40 30" strokeWidth="4" role="img" aria-label="Slide right to escape">
+                    <path className="pb-point" d="M8 34l9 9-9 9M20 34l9 9-9 9" />
+                  </svg>
+                </span>
                 {pieces.map((p) => (
                   <PhotoPiece
                     key={p.id}

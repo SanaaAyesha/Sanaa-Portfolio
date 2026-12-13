@@ -172,7 +172,9 @@
    exit's tab, centred, as before. */
 .ab .pb-stack {
   width: var(--w0);
-  justify-self: center;
+  /* Flush to the page's right edge, with the exit's tab hanging in the margin beside the toggle. */
+  justify-self: end;
+  margin-right: 1.875rem;
 }
 .pb-stats {
   align-self: center;
@@ -219,13 +221,38 @@
 
 .pb-frame {
   --rim: clamp(8px, 1.6cqw, 16px);
+  --gap-top: calc(var(--rim) + (100% - 2 * var(--rim)) * var(--row) + 2px);
+  --gap-end: calc(var(--gap-top) + (100% - 2 * var(--rim)) / 8 - 4px);
   position: relative;
   box-sizing: border-box;
   height: calc(var(--w0) / var(--ar));
   padding: var(--rim);
-  border-radius: clamp(16px, 2.6cqw, 26px);
-  background: linear-gradient(150deg, var(--c-fbfaf6), var(--c-e8e5dd) 55%, var(--c-f4f2ec));
-  box-shadow: inset 0 0 0 1.5px rgba(63, 107, 150, 0.35), inset 0 3px 3px rgba(255, 255, 255, 0.55), 0 14px 34px rgba(27, 39, 51, 0.16);
+  border-radius: 16px;
+}
+/* The frame's look lives on a layer behind the board, so the opening can be cut out of the layer alone: the block
+   still travels over the cut, whole. The page's own colour shows through the rim, so the opening is the colour of the
+   wall around it. It is set into the page, not floating above it: no outer shadow, a shade inside the top and left edges
+   and a lit lip on the bottom and right. */
+.pb-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px var(--frame-line, rgba(63, 107, 150, 0.35)), inset 4px 5px 10px rgba(27, 39, 51, 0.16), inset -3px -3px 6px rgba(255, 255, 255, 0.7);
+  /* The opening: a strip as wide as the rim at the right edge, opaque only over the block's row, subtracted from a
+     full layer. */
+  --notch: linear-gradient(transparent var(--gap-top), #000 var(--gap-top), #000 var(--gap-end), transparent var(--gap-end));
+  -webkit-mask-image: linear-gradient(#000, #000), var(--notch);
+  mask-image: linear-gradient(#000, #000), var(--notch);
+  -webkit-mask-size: 100% 100%, var(--rim) 100%;
+  mask-size: 100% 100%, var(--rim) 100%;
+  -webkit-mask-position: 0 0, right 0 top 0;
+  mask-position: 0 0, right 0 top 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 .pb-board {
   position: relative;
@@ -235,28 +262,86 @@
   background: linear-gradient(rgba(27, 39, 51, 0.16) 1px, transparent 1px) 0 0 / 100% 12.5%,
     linear-gradient(90deg, rgba(27, 39, 51, 0.16) 1px, transparent 1px) 0 0 / calc(100% / 6) 100%,
     linear-gradient(150deg, var(--c-9bbad6), var(--c-86a9ca));
-  box-shadow: 0 0 0 2px #4d7399, inset 0 3px 10px rgba(27, 39, 51, 0.4);
 }
-/* The gap in the frame, on the red block's row. */
+/* The tray's wall (its outline and the shade inside it) is a layer of its own under the pieces, with the same opening
+   cut out of it on the block's row: the floor simply ends there, open to the outside. */
+.pb-board::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px var(--tray-line, #4d7399), inset 0 5px 10px rgba(27, 39, 51, 0.4);
+  --top: calc(2px + (100% - 4px) * var(--row) + 2px);
+  --end: calc(var(--top) + (100% - 4px) / 8 - 4px);
+  --notch: linear-gradient(transparent var(--top), #000 var(--top), #000 var(--end), transparent var(--end));
+  -webkit-mask-image: linear-gradient(#000, #000), var(--notch);
+  mask-image: linear-gradient(#000, #000), var(--notch);
+  -webkit-mask-size: 100% 100%, 16px 100%;
+  mask-size: 100% 100%, 16px 100%;
+  -webkit-mask-position: 0 0, right 0 top 0;
+  mask-position: 0 0, right 0 top 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* The gap in the frame, on the red block's row. It is the board's own floor carried out through the frame, so the
+   block slides on one surface from the tray to the outside. */
 .pb-exit {
   position: absolute;
-  right: 0;
-  top: calc(var(--rim) + (100% - 2 * var(--rim)) * var(--row));
-  width: calc(var(--rim) + 1px);
-  height: calc((100% - 2 * var(--rim)) / 8);
-  background: var(--c-86a9ca);
-  box-shadow: inset 0 3px 4px -1px rgba(27, 39, 51, 0.4);
+  /* Same rows as the pieces: exactly the block's face. It draws nothing itself; it only holds the arrow outside. */
+  top: calc(var(--row) * 100% + 2px);
+  height: calc(100% / 8 - 4px);
+  left: 100%;
+  width: 0;
+  z-index: 0;
 }
 .pb-exit svg {
   position: absolute;
-  left: calc(100% + 4px);
+  left: calc(var(--rim) + 8px);
   top: 50%;
   translate: 0 -50%;
-  width: clamp(1rem, 5cqw, 2.5rem);
+  width: clamp(1.4rem, 5cqw, 2.5rem);
 }
 .pb-point {
-  stroke: var(--c-1b2733);
+  stroke: var(--c-d2693f);
   animation: pb-point 1.8s ease-in-out infinite;
+}
+/* A quiet hint until the block is close, then it grows and nudges faster. */
+.pb-exit svg {
+  opacity: 0.7;
+  transition: opacity 0.4s ease, scale 0.4s ease;
+  transform-origin: left center;
+}
+.pb-frame[data-near] .pb-exit svg {
+  opacity: 1;
+  scale: 1.25;
+}
+.pb-frame[data-near] .pb-point {
+  animation-duration: 0.9s;
+}
+/* The frame's wall ends at the opening: a thin cap along each cut edge, so it reads as a missing section, not a box. */
+.pb-frame::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: var(--rim);
+  height: 100%;
+  pointer-events: none;
+  --l: var(--frame-line, rgba(63, 107, 150, 0.35));
+  background: linear-gradient(
+    transparent calc(var(--gap-top) - 1.5px),
+    var(--l) calc(var(--gap-top) - 1.5px),
+    var(--l) var(--gap-top),
+    transparent var(--gap-top),
+    transparent var(--gap-end),
+    var(--l) var(--gap-end),
+    var(--l) calc(var(--gap-end) + 1.5px),
+    transparent calc(var(--gap-end) + 1.5px)
+  );
 }
 @keyframes pb-point {
   50% { translate: 3px 0; }
@@ -380,14 +465,42 @@
   z-index: 2;
 }
 .pb-piece[data-red] .pb-face {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(170deg, var(--c-2a3a4a), var(--c-1b2733));
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35), 0 0 14px rgba(27, 39, 51, 0.35), 0 3px 6px rgba(27, 39, 51, 0.35);
+  /* A wooden block like a classic block-wood puzzle: honey oak with fine, gently wavy grain, a lit chamfer on
+     the top and left, a shaded one on the bottom and right, and a thin dark outline. */
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--wood-2, #eac98e);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='100' viewBox='0 0 520 100' preserveAspectRatio='none'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.07' numOctaves='2' seed='3' result='w'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.01 0.55' numOctaves='3' seed='11' result='n'/%3E%3CfeDisplacementMap in='n' in2='w' scale='34' xChannelSelector='R' yChannelSelector='G' result='d'/%3E%3CfeColorMatrix in='d' values='0 0 0 0 0.52  0 0 0 0 0.30  0 0 0 0 0.10  1.7 0 0 0 -0.66'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(172deg, var(--wood-1, #f6dba8), var(--wood-2, #eac98e) 55%, var(--wood-3, #e0bc80));
+  background-size: 520px 100%, 100% 100%;
+  background-repeat: repeat-x, no-repeat;
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 244, 220, 0.7),
+    inset -3px -3px 0 rgba(130, 78, 30, 0.32),
+    inset 0 0 0 1px rgba(110, 62, 20, 0.45),
+    0 4px 7px rgba(27, 39, 51, 0.4);
+  cursor: inherit;
 }
+.pb-piece[data-red][data-held] .pb-face {
+  box-shadow:
+    inset 3px 3px 0 rgba(255, 236, 200, 0.6),
+    inset -3px -3px 0 rgba(110, 58, 18, 0.42),
+    inset 0 0 0 1px rgba(92, 46, 12, 0.55),
+    0 12px 22px rgba(27, 39, 51, 0.45);
+}
+/* The arrows sit at the leading end, carved into the wood: dark, with a light lip underneath. */
 .pb-piece[data-red] svg {
+  position: absolute;
+  right: 7%;
+  top: 50%;
   height: 46%;
-  color: var(--c-f7f6f1);
+  transform: translateY(-50%);
+  /* Etched: the cut takes the colour of the wood around it, darker, with a shaded upper wall and a lit lower lip. */
+  color: rgba(95, 48, 14, 0.42);
+  mix-blend-mode: multiply;
+  stroke-width: 3.4;
+  filter: drop-shadow(0 -1px 0.4px rgba(40, 14, 0, 0.55)) drop-shadow(0 1.2px 0 rgba(255, 228, 190, 0.7));
 }
 
 /* Hint: the piece, and where it goes. */
@@ -479,11 +592,12 @@
 /* ── Out ── */
 .pb-piece[data-out] {
   z-index: 5;
-  animation: pb-out 0.8s 0.25s cubic-bezier(0.5, 0, 0.8, 0.5) forwards;
+  animation: pb-out 0.9s 0.25s cubic-bezier(0.5, 0, 0.8, 0.5) forwards;
 }
+/* It slides all the way out through the opening (its own width and then some), and only fades once it is clear. */
 @keyframes pb-out {
-  70% { opacity: 1; }
-  to { translate: 75% 0; opacity: 0; }
+  85% { opacity: 1; }
+  to { translate: calc(100% + 3rem) 0; opacity: 0; }
 }
 .pb-win {
   position: absolute;
@@ -819,6 +933,11 @@
     width: min(100cqw - 2.6rem, (100cqh - var(--bar) - var(--gap)) * var(--ar));
     justify-self: center;
   }
+  .ab .pb-stack {
+    width: min(100cqw - 2.6rem, (100cqh - var(--bar) - var(--gap)) * var(--ar));
+    justify-self: center;
+    margin-right: 0;
+  }
   .pb-frame {
     height: auto;
     aspect-ratio: var(--ar);
@@ -893,4 +1012,40 @@
     animation-iteration-count: 1 !important;
     transition: none !important;
   }
+}
+
+/* Once the secret is unlocked and the block is out (it leaves by 1.15s), the way out closes again: the cut in the
+   frame and in the tray's wall narrows to nothing, so the wall slides shut across the opening. */
+.pb-frame::before,
+.pb-board::before,
+.pb-frame::after {
+  transition: -webkit-mask-size 0.5s cubic-bezier(0.65, 0, 0.35, 1), mask-size 0.5s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s ease;
+}
+.pb-frame[data-won]::before,
+.pb-frame[data-won] .pb-board::before,
+.pb-frame[data-won]::after {
+  transition-delay: 1.2s;
+}
+.pb-frame[data-won]::before {
+  -webkit-mask-size: 100% 100%, 0 100%;
+  mask-size: 100% 100%, 0 100%;
+}
+.pb-frame[data-won] .pb-board::before {
+  -webkit-mask-size: 100% 100%, 0 100%;
+  mask-size: 100% 100%, 0 100%;
+}
+.pb-frame[data-won]::after {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-frame::before,
+  .pb-board::before,
+  .pb-frame::after {
+    transition: none;
+  }
+}
+.pb-frame[data-won] .pb-exit svg {
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
 }

@@ -55,8 +55,8 @@
   min-height: 0;
   overflow-y: auto;
   border-top: 1px solid var(--ab-line);
-  /* Even space all round, so the board sits in the middle of the page. */
-  padding: clamp(8px, 1.1vw, 16px);
+  /* The same side margin as the top bar, so the words, the board and the bar share one left and right edge. */
+  padding: clamp(0.75rem, 2.4vh, 2rem) clamp(1rem, 3vw, 2.5rem);
   box-sizing: border-box;
 }
 .ab-grid {
