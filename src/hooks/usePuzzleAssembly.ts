@@ -360,8 +360,22 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
         })
       }
       // The last piece lands at `lastLanding`; the sound is scheduled so its peak meets the impact just after.
-      snapAudio.arm(performance.now() + (lastLanding + IMPACT_DELAY) * 1000)
+      if (soundAllowed()) snapAudio.arm(performance.now() + (lastLanding + IMPACT_DELAY) * 1000)
+      watchSound()
     }
+
+    /** The sound is only for the portrait assembling in front of the person: on the home page, on screen, in a visible tab. */
+    const soundAllowed = () => visible && document.visibilityState === 'visible' && window.location.pathname.replace(/\/+$/, '') === ''
+    let soundWatch = 0
+    const silence = () => {
+      if (!soundAllowed()) snapAudio.cancel()
+    }
+    function watchSound() {
+      // A page can open over the home page without it leaving the screen, so look now and then.
+      window.clearInterval(soundWatch)
+      soundWatch = window.setInterval(silence, 200)
+    }
+    document.addEventListener('visibilitychange', silence)
 
     /** ASSEMBLING → SNAPPING → ASSEMBLED. One timeline owns the whole finale. */
     function snap() {
@@ -474,8 +488,9 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
       raf = 0
       ctx!.setTransform(1, 0, 0, 1, 0, 0)
       ctx!.clearRect(0, 0, canvas!.width, canvas!.height)
-      // Nothing animates from here on: drop the page-level listeners.
+      // Nothing animates from here on: drop the page-level listeners (the sound's tail may still be fading).
       detachPointer()
+      window.setTimeout(() => window.clearInterval(soundWatch), 3000)
       setPhase('assembled')
     }
 
@@ -643,6 +658,7 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (visible) schedule()
+      else snapAudio.cancel()
     })
     io.observe(canvas)
 
@@ -652,6 +668,9 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
 
     return () => {
       stopGestureListeners()
+      window.clearInterval(soundWatch)
+      document.removeEventListener('visibilitychange', silence)
+      snapAudio.cancel()
       snapAudio.disarm()
       disposed = true
       cancelAnimationFrame(raf)

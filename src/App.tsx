@@ -7,6 +7,7 @@ import { About, AboutBackdrop } from './sections/About'
 import { Contact, ContactBackdrop } from './sections/Contact'
 import { Hero, HeroBackdrop } from './sections/Hero'
 import { Projects, ProjectsBackdrop } from './sections/Projects'
+import { Testimonials, TestimonialsBackdrop } from './sections/Testimonials'
 import { Timeline, TimelineBackdrop } from './sections/Timeline'
 import type { SectionProps } from './sections/types'
 import { TRANSITIONS } from './data/transitions'
@@ -48,13 +49,22 @@ const SECTIONS: SectionDef[] = [
     seamColor: 'var(--c-8fb1d1)',
   },
   {
+    id: 'testimonials',
+    label: 'Testimonials',
+    theme: 'light',
+    background: 'var(--c-8fb1d1)',
+    Backdrop: TestimonialsBackdrop,
+    Component: Testimonials,
+    seamColor: 'var(--c-f7f6f1)',
+  },
+  {
     id: 'about',
     label: 'About',
     theme: 'light',
     background: 'var(--c-f7f6f1)',
     Backdrop: AboutBackdrop,
     Component: About,
-    seamColor: 'var(--c-f7f6f1)',
+    seamColor: 'var(--c-8fb1d1)',
   },
   {
     id: 'contact',

@@ -1,0 +1,158 @@
+/**
+ * Where every reviewer goes on the circle grid so that all of them can be open at once without touching.
+ *
+ * A reviewer is a block: one row for the pill, then a panel of `rows` rows under it, `w` columns wide. Blocks
+ * are packed into shelves (bands of rows) so that none overlap. The planner measures each real review at each
+ * width, picks the smallest block that holds it, and spends spare columns on widening blocks. If the shelves do
+ * not fit the screen's height it makes the circles smaller (more columns) until they do.
+ */
+export interface Slot {
+  n: number
+  r: number
+  s: number
+  c0: number
+  c1: number
+  /** Panel rows under the pill row. */
+  rows: number
+  /** The pill row is `pc` circles wide and `pr` circles tall (taller and wider when the circles are small). */
+  pr: number
+  pc: number
+}
+export interface Plan {
+  cols: number
+  rows: number
+  slots: Slot[]
+}
+
+interface Block {
+  n: number
+  w: number
+  rows: number
+  pr: number
+  pc: number
+}
+
+const MIN_W = 4
+const MAX_ROWS = 14
+
+/** Shelves for one ordering: first fit, left to right. */
+function shelve(order: Block[], cols: number) {
+  const shelves: Block[][] = []
+  let used = 0
+  for (const b of order) {
+    if (!shelves.length || used + b.w > cols) {
+      shelves.push([])
+      used = 0
+    }
+    shelves[shelves.length - 1].push(b)
+    used += b.w
+  }
+  return shelves
+}
+const shelfHeight = (s: Block[]) => Math.max(...s.map((b) => b.pr + b.rows))
+
+function permutations<T>(a: T[]): T[][] {
+  if (a.length <= 1) return [a]
+  return a.flatMap((x, i) => permutations([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p]))
+}
+
+/** The packing with the fewest rows; among ties, the one nearest the reviewers' own order. */
+function pack(blocks: Block[], cols: number) {
+  const orders = blocks.length <= 6 ? permutations(blocks) : [blocks]
+  let best: { shelves: Block[][]; height: number; moved: number } | null = null
+  for (const o of orders) {
+    const shelves = shelve(o, cols)
+    const height = shelves.reduce((t, s) => t + shelfHeight(s), 0)
+    const moved = o.reduce((t, b, i) => t + Math.abs(b.n - blocks[i].n), 0)
+    if (!best || height < best.height || (height === best.height && moved < best.moved)) best = { shelves, height, moved }
+  }
+  return best!
+}
+
+/** Lay the shelves out on the grid: spare columns widen blocks; the pill moves around inside its block for variety. */
+function place(shelves: Block[][], cols: number, spacers: boolean): Plan {
+  const slots: Slot[] = []
+  let r = 0
+  shelves.forEach((shelf, si) => {
+    const ws = shelf.map((b) => b.w)
+    let spare = cols - ws.reduce((a, b) => a + b, 0)
+    const order = shelf.map((_, i) => i).sort((a, b) => shelf[b].w * shelf[b].rows - shelf[a].w * shelf[a].rows)
+    for (let k = 0; spare > 0; k = (k + 1) % shelf.length, spare--) ws[order[k]]++
+    let c = 0
+    shelf.forEach((b, i) => {
+      const c0 = c
+      const c1 = c + ws[i] - 1
+      c += ws[i]
+      const mode = b.n % 3
+      const s = mode === 0 ? c0 : mode === 1 ? c1 - b.pc + 1 : c0 + Math.floor((ws[i] - b.pc) / 2)
+      slots.push({ n: b.n, r, s, c0, c1, rows: b.rows, pr: b.pr, pc: b.pc })
+    })
+    r += shelfHeight(shelf) + (spacers && si < shelves.length - 1 ? 1 : 0)
+  })
+  return { cols, rows: r, slots }
+}
+
+/** A plan that needs no measuring: used for the first paint, before the real one is worked out. */
+export function fallbackPlan(count: number, narrow: boolean): Plan {
+  const cols = narrow ? 6 : 12
+  const blocks = Array.from({ length: count }, (_, n) => ({ n, w: narrow ? 6 : 4, rows: 2, pr: 1, pc: 3 }))
+  return place(shelve(blocks, cols), cols, false)
+}
+
+interface Input {
+  inner: HTMLElement
+  panels: HTMLElement[]
+  width: number
+  height: number
+  narrow: boolean
+}
+
+export function planLayout({ inner, panels, width, height, narrow }: Input): Plan {
+  const prev = inner.style.getPropertyValue('--cols')
+  const gap = width * 0.011
+  const saved = panels.map((p) => [p.style.left, p.style.width, p.style.minHeight] as const)
+  let fallback: { plan: Plan; px: number } | null = null
+  try {
+    for (let cols = narrow ? 6 : 12; cols <= 20; cols++) {
+      const cell = (width - (cols - 1) * gap) / cols
+      const pitch = cell + gap
+      const maxRows = Math.floor((height + gap) / pitch)
+      inner.style.setProperty('--cols', String(cols))
+      // Small circles make a tiny pill: make it taller and wider so the name and portrait stay readable and tappable.
+      const pr = cell < 34 ? 2 : 1
+      const rowH = pr * cell + (pr - 1) * gap
+      const pc = Math.max(3, Math.ceil((rowH + 2 * gap + 190) / pitch))
+      const minW = Math.max(MIN_W, pc + 1)
+      // Smallest block (fewest circles) that holds each review.
+      const blocks: Block[] = panels.map((p, n) => {
+        let pick: Block | null = null
+        for (let w = Math.min(minW, cols); w <= cols; w++) {
+          p.style.left = '0px'
+          p.style.width = `${w * cell + (w - 1) * gap}px`
+          p.style.minHeight = '0px'
+          const need = p.offsetHeight
+          for (let rows = 2; rows <= MAX_ROWS; rows++) {
+            if (need <= rows * cell + (rows - 1) * gap + 1 && (!pick || w * rows < pick.w * pick.rows)) pick = { n, w, rows, pr, pc }
+          }
+        }
+        return pick ?? { n, w: cols, rows: MAX_ROWS, pr, pc }
+      })
+      const { shelves, height: used } = pack(blocks, cols)
+      const spaced = used + shelves.length - 1
+      const px = (used + shelves.length - 1) * pitch
+      if (spaced <= maxRows || used <= maxRows) {
+        return place(shelves, cols, spaced <= maxRows)
+      }
+      if (!fallback || px < fallback.px) fallback = { plan: place(shelves, cols, false), px }
+    }
+  } finally {
+    panels.forEach((p, i) => {
+      p.style.left = saved[i][0]
+      p.style.width = saved[i][1]
+      p.style.minHeight = saved[i][2]
+    })
+    if (prev) inner.style.setProperty('--cols', prev)
+    else inner.style.removeProperty('--cols')
+  }
+  return fallback!.plan
+}

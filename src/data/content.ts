@@ -190,6 +190,12 @@ export const projects = {
   ] as WorkGroup[],
 }
 
+/** Testimonials section heading. */
+export const testimonialsHeading = {
+  eyebrow: 'Kind words',
+  title: ['Testimonials'],
+}
+
 /** Career timeline — oldest first. */
 export const timeline = {
   eyebrow: 'Timeline',

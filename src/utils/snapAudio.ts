@@ -10,6 +10,9 @@
  * the audio clock via AudioBufferSourceNode, and plays at most once per page.
  * Playback is attempted without any click. If the browser's autoplay policy refuses, the
  * visuals run silently and one console diagnostic says why; nothing is retried or faked.
+ *
+ * The sound belongs to the assembly it was scheduled for: if the portrait leaves the screen, the tab is hidden, a
+ * page opens over it, or the browser pauses the audio, it is stopped (`cancel`), never left to play on later.
  */
 
 const SRC = '/audio/puzzle-snap-ripple.mp3'
@@ -22,6 +25,8 @@ let buffer: AudioBuffer | null = null
 let loading: Promise<void> | null = null
 let ctx: AudioContext | null = null
 let played = false
+/** The sound that is scheduled or playing, so it can be stopped. */
+let current: { src: AudioBufferSourceNode; gain: GainNode } | null = null
 /** Perf-clock time (ms) the visual impact is expected, once armed. */
 let armedFor: number | null = null
 
@@ -79,8 +84,25 @@ function analyse(b: AudioBuffer) {
   tail = Math.min(1.8, Math.max(1.2, (end - top) * WINDOW))
 }
 
+/** Silences the scheduled or playing sound with a very short fade, so there is no click. */
+function stop() {
+  if (!current || !ctx) return
+  const { src, gain } = current
+  current = null
+  try {
+    const t = ctx.currentTime
+    gain.gain.cancelScheduledValues(t)
+    gain.gain.setTargetAtTime(0, t, 0.02)
+    src.stop(t + 0.12)
+  } catch {
+    /* already ended */
+  }
+}
+
 function trySchedule() {
   if (played || !buffer || !ctx || ctx.state !== 'running' || armedFor === null) return
+  // Only for an assembly that is happening in front of the person.
+  if (document.visibilityState !== 'visible') return
   const untilImpact = (armedFor - performance.now()) / 1000
   // A sound that would arrive late is worse than none.
   if (untilImpact < -0.05) {
@@ -98,8 +120,14 @@ function trySchedule() {
 
   const src = ctx.createBufferSource()
   src.buffer = buffer
-  src.connect(ctx.destination)
-  src.onended = () => src.disconnect()
+  const gain = ctx.createGain()
+  src.connect(gain).connect(ctx.destination)
+  current = { src, gain }
+  src.onended = () => {
+    src.disconnect()
+    gain.disconnect()
+    if (current?.src === src) current = null
+  }
   src.start(when, offset)
   played = true
   armedFor = null
@@ -150,6 +178,8 @@ export const snapAudio = {
         ctx = new AudioContext({ latencyHint: 'interactive' })
         ctx.onstatechange = () => {
           emit()
+          // If the browser pauses the audio, a sound waiting to start must not burst out when it resumes.
+          if (ctx && ctx.state !== 'running') stop()
           trySchedule()
         }
       }
@@ -200,6 +230,13 @@ export const snapAudio = {
   },
   disarm() {
     armedFor = null
+  },
+  /** The assembly is no longer in view (or is gone): stop the sound now, and do not start it later. */
+  cancel() {
+    if (armedFor === null && !current) return
+    armedFor = null
+    played = true
+    stop()
   },
 
   /** 0–1 level of the sound `t` seconds after its peak (the decay the ripple follows). */

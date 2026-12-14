@@ -1,0 +1,222 @@
+/* Kind words: join a pill to its portrait; it swallows the circles under it and becomes the review. */
+.tm {
+  /* The site's palette: Powder Blue board, Ink pills, Porcelain portraits and panels. */
+  --tm-deep: var(--c-1b2733);
+  --tm-dot-a: color-mix(in srgb, var(--c-8fb1d1) 68%, white);
+  --tm-dot-b: color-mix(in srgb, var(--c-8fb1d1) 80%, var(--c-3f6b96));
+  --tm-lime: var(--c-1b2733);
+  --tm-mint: var(--c-f7f6f1);
+  --tm-paper: var(--c-f7f6f1);
+  --tm-panel: var(--c-f7f6f1);
+  width: 100%;
+  color: var(--c-1b2733);
+}
+
+/* ---- The board runs edge to edge; cell size follows its width. */
+.tm-board {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+.tm-board > .tm-inner {
+  position: relative;
+  --cols: 12;
+  --gap: 1.1cqw;
+  --cell: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
+}
+.tm-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gap);
+}
+.tm-dot { border-radius: 50%; aspect-ratio: 1; }
+.tm-dot--a { background: var(--tm-dot-a); }
+.tm-dot--b { background: var(--tm-dot-b); }
+.tm-tiles { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.tm-tile { position: absolute; }
+
+.tm-row {
+  position: relative;
+  z-index: 3;
+  --rowh: calc(var(--pr, 1) * var(--cell) + (var(--pr, 1) - 1) * var(--gap));
+  grid-column: span var(--pc, 3);
+  grid-row: span var(--pr, 1);
+  display: grid;
+  grid-template-columns: var(--rowh) minmax(0, 1fr);
+  gap: var(--gap);
+  height: var(--rowh);
+}
+.tm-row-photo {
+  position: relative;
+  z-index: 4;
+  cursor: pointer;
+  touch-action: pan-y;
+  display: block;
+  width: var(--rowh);
+  height: var(--rowh);
+  border-radius: 50%;
+  transition: box-shadow 0.3s ease;
+}
+.tm-portrait {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--tm-paper);
+  color: var(--tm-deep);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--rowh) * 0.3);
+}
+.tm-portrait img { width: 100%; height: 100%; object-fit: cover; }
+
+.tm-row-pill {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 calc(var(--rowh) * 0.3);
+  border-radius: 999px;
+  background: var(--tm-lime);
+  color: var(--tm-paper);
+  text-align: left;
+  line-height: 1.25;
+  cursor: pointer;
+  outline-offset: 4px;
+}
+.tm-row-pill strong { font-size: clamp(0.85rem, 1.2vw, 1.25rem); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-row-pill span { font-size: clamp(0.7rem, 0.85vw, 0.85rem); opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm[data-dragging] { cursor: grabbing; user-select: none; }
+.tm[data-dragging] .tm-row-pill { cursor: grabbing; }
+
+/* The lime that spreads under the portrait when the two fuse into one pill. */
+.tm-join {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 999px;
+  background: var(--tm-lime);
+  clip-path: inset(0% 0% 0% 100% round 999px);
+  pointer-events: none;
+}
+.tm-row[data-joined] .tm-row-pill, .tm-row[data-joined] .tm-row-photo { cursor: pointer; }
+.tm-glow {
+  position: absolute;
+  inset: -3px;
+  z-index: 0;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--tm-mint), 0 0 22px color-mix(in srgb, var(--c-d2693f) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The review, over the grid where the circles were eaten. Placed by script. */
+.tm-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  min-height: var(--cell);
+  margin: 0;
+  padding: calc(var(--cell) * 0.2) calc(var(--cell) * 0.4) calc(var(--cell) * 0.24);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+.tm-mark {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 2.4em;
+  line-height: 0;
+  vertical-align: -0.32em;
+  margin-right: 0.14em;
+  color: var(--c-d2693f);
+}
+.tm-panel p {
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.05vw, 1.15rem);
+  line-height: 1.4;
+}
+.tm-chunk { display: inline-block; white-space: pre-wrap; }
+.tm-by {
+  margin-top: 0.4rem;
+  align-self: flex-end;
+  font-size: clamp(0.72rem, 0.85vw, 0.85rem);
+  color: var(--c-3f6b96);
+}
+
+/* Nothing joined yet: no review. */
+.tm-panel:not([data-open]) { visibility: hidden; }
+
+.tm-panel-bg { position: absolute; inset: 0; z-index: -1; border-radius: calc(var(--cell) * 0.5); background: var(--tm-panel); opacity: 0; }
+.tm-panel { isolation: isolate; }
+
+@media (max-width: 719px) {
+  .tm-row-pill { padding: 0 0.6rem; }
+  .tm-row-pill span { display: none; }
+  .tm-row-pill strong { font-size: 0.75rem; }
+  .tm-panel p { font-size: 0.7rem; line-height: 1.3; }
+  .tm-by { font-size: 0.62rem; margin-top: 0.1rem; }
+}
+
+.tm-tiles { z-index: 4; }
+.tm-panel { z-index: 5; }
+.tm-row[data-joined] { z-index: 6; }
+
+/* The joined pill sits in the panel's top edge: a body of panel colour runs down from it,
+   and curved fillets blend it into the panel where the panel sticks out sideways. */
+.tm-row[data-bridge]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: calc(var(--gap) * -1 - 1px);
+  background: var(--tm-panel);
+  z-index: 0;
+}
+.tm-fillet {
+  --f: calc(var(--cell) * 0.32);
+  position: absolute;
+  z-index: 0;
+  width: var(--f);
+  height: var(--f);
+  bottom: calc(var(--gap) * -1 - 1px);
+  display: none;
+  pointer-events: none;
+}
+.tm-fillet--r { left: calc(100% - 1px); background: radial-gradient(circle at 100% 0, transparent var(--f), var(--tm-panel) calc(var(--f) + 0.5px)); }
+.tm-fillet--l { right: calc(100% - 1px); background: radial-gradient(circle at 0 0, transparent var(--f), var(--tm-panel) calc(var(--f) + 0.5px)); }
+.tm-row[data-bridge][data-ext*='r'] .tm-fillet--r,
+.tm-row[data-bridge][data-ext*='l'] .tm-fillet--l { display: block; }
+
+/* Which way it slides: a dashed outline of the joined pill, and a chevron on the pill. */
+.tm-row::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: 0;
+  border: 2px dashed color-mix(in srgb, var(--tm-lime) 70%, transparent);
+  border-radius: 999px;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.tm-row[data-joined]::before { opacity: 0; }
+.tm-row-pill { flex-direction: row !important; align-items: center; gap: 0.5rem; }
+.tm-label { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.tm-row-pill > i { font-style: normal; font-size: 1.4em; line-height: 1; opacity: 0.55; animation: tm-cue 1.6s ease-in-out infinite; }
+.tm-row-pill > strong, .tm-row-pill > span { min-width: 0; }
+.tm-row[data-joined] .tm-cue { display: none; }
+@keyframes tm-cue { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+.tm[data-hint] .tm-row[data-tm-row='0']::before { border-color: var(--c-d2693f); }
+.tm-row-pill { touch-action: pan-y; }
+@media (prefers-reduced-motion: reduce) { .tm-row-pill > i { animation: none; } }
+
+.tm-row-pill, .tm-row-photo { will-change: transform; }
+.tm[data-dragging] .tm-cue { animation: none; }

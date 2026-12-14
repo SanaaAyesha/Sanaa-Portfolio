@@ -118,3 +118,17 @@
   --wood-2: #ffb06a;
   --wood-3: #fa9f55;
 }
+
+/* The open review card: Vanilla Custard, the lighter of the two yellows. */
+:root[data-theme='citrus'] .tm {
+  --tm-panel: #fcf2b8;
+  /* The wave of squares that sweeps out as a card opens (and back in as it closes). */
+  --tm-wave: #ff7012;
+}
+/* The pills keep their dark blue and nothing glows round them: no orange ring or border while a card opens. */
+:root[data-theme='citrus'] .tm-glow {
+  box-shadow: none;
+}
+:root[data-theme='citrus'] .tm[data-hint] .tm-row[data-tm-row='0']::before {
+  border-color: var(--tm-deep);
+}
