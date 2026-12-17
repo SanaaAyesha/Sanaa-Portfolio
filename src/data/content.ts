@@ -192,8 +192,7 @@ export const projects = {
 
 /** Testimonials section heading. */
 export const testimonialsHeading = {
-  eyebrow: 'Kind words',
-  title: ['Testimonials'],
+  title: ['Kind words from Collaborators'],
 }
 
 /** Career timeline — oldest first. */

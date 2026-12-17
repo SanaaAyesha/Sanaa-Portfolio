@@ -1,8 +1,8 @@
 /**
  * Testimonials shown in the "Kind words" section.
  *
- * These are PLACEHOLDERS: replace each name, role and quote with a real review
- * (with the reviewer's permission) before publishing. `image` is optional; leave
+ * The first review is real. The "Reviewer Two" to "Reviewer Five" entries are still
+ * PLACEHOLDERS: replace each with a real review (with the reviewer's permission). `image` is optional; leave
  * it out and the reviewer's initials are shown in the portrait circle instead.
  * Photos go in /public/testimonials/, square, around 240px.
  */
@@ -20,10 +20,10 @@ export interface Testimonial {
 export const testimonials: Testimonial[] = [
   {
     id: 'review-01',
-    name: 'Reviewer One',
-    role: 'Product Manager',
+    name: 'Gayatri',
+    role: 'Sr. Associate UI/UX Designer at Repos Energy',
     quote:
-      'Placeholder review. Replace this with a real testimonial from someone Sanaa has worked with: two or three sentences about what it was like to work together.',
+      'I’ve known Sanaa since college, and we’ve worked together on many projects since then. The one that stands out most is a 6-month AI-based skin analyser app we built together. Working with her on it showed me how strong she is as a teammate. She keeps everyone aligned, asks the hard questions early, and never lets an idea through without thinking it over properly. Her design systems knowledge kept our work consistent and scalable from day one. I learned so much from her, and I’d love to work with her again.',
   },
   {
     id: 'review-02',
@@ -37,7 +37,7 @@ export const testimonials: Testimonial[] = [
     name: 'Reviewer Three',
     role: 'Engineering Lead',
     quote:
-      'Placeholder review, written longer on purpose to show the worst case. A third real testimonial goes here. A long quote like this makes its panel take more circles sideways until it fits, so it grows wider rather than taller. Aim for a few sentences; people read these in seconds.',
+      'Placeholder review. A third real testimonial goes here: keep it to a few sentences, so it can be read in a few seconds.',
   },
   {
     id: 'review-04',
