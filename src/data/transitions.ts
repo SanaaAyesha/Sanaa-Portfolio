@@ -53,7 +53,8 @@ export const TRANSITIONS: TransitionDef[] = [
   {
     from: 'testimonials',
     to: 'about',
-    puzzle: { shape: 'reverse-tab', position: 0.68, size: 260, depth: 84, gap: 120 },
+    // Testimonials carries the tab, pointing down into About, over the "me" of "A little about me.".
+    puzzle: { shape: 'large-center-tab', position: 0.23, size: 260, depth: 84, gap: 120 },
     timing: { pan: 0.18, rise: 0.62, align: 0.86, carry: 0.9 },
     entry: { x: -24, rotate: -0.4 },
     snap: { duration: 0.85, overshoot: 9 },

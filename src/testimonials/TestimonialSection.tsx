@@ -79,7 +79,18 @@ export function TestimonialSection() {
     if (!el || !board || !inner) return
     const panels = Array.from(el.querySelectorAll<HTMLElement>('[data-tm-panel]'))
     const phone = window.matchMedia('(max-width: 719px)').matches
-    const next = planLayout({ inner, panels, width: board.clientWidth, height: roomBelowHeading(el), narrow: phone })
+    const labels = panels.map((_, n) =>
+      Math.max(
+        0,
+        ...Array.from(el.querySelectorAll<HTMLElement>(`[data-tm-row="${n}"] .tm-label > *`), (line) => {
+          line.style.width = 'max-content'
+          const w = line.offsetWidth
+          line.style.width = ''
+          return w
+        }),
+      ),
+    )
+    const next = planLayout({ inner, panels, labels, width: board.clientWidth, height: roomBelowHeading(el), narrow: phone })
     setPlan((prev) => {
       if (samePlan(prev, next)) {
         requestAnimationFrame(refit)
@@ -108,9 +119,12 @@ export function TestimonialSection() {
     ro.observe(board)
     window.addEventListener('resize', again)
     void document.fonts?.ready.then(again)
+    // A web font that arrives later changes how tall each review is.
+    document.fonts?.addEventListener('loadingdone', again)
     return () => {
       ro.disconnect()
       window.removeEventListener('resize', again)
+      document.fonts?.removeEventListener('loadingdone', again)
       cancelAnimationFrame(raf)
     }
   }, [recompute])
@@ -288,7 +302,10 @@ export function TestimonialSection() {
                     <i className="tm-cue" aria-hidden="true">‹</i>
                     <div className="tm-label">
                       <strong>{p.name}</strong>
-                      <span>{p.role}</span>
+                      <span>
+                        {p.role}
+                        {p.company && ` at ${p.company}`}
+                      </span>
                     </div>
                   </button>
                 </div>
@@ -309,21 +326,25 @@ export function TestimonialSection() {
           ))}
 
           {testimonials.map((p, n) => (
-            <blockquote key={`q-${p.id}`} className="tm-panel" data-tm-panel={n} aria-live="polite">
+            <blockquote key={`q-${p.id}`} className="tm-panel" data-tm-panel={n} aria-label={`Review from ${p.name}`} aria-live="polite">
               <span className="tm-panel-bg" data-tm-panel-bg aria-hidden="true" />
               <p>
                 <span data-tm-fade className="tm-mark" aria-hidden="true">
                   “
                 </span>
-                {words(p.quote).map((w, i) => (
+                {words(p.quote).map((w, i, all) => (
                   <span key={`${p.id}-${i}`} data-tm-chunk className="tm-chunk">
-                    {w}{' '}
+                    {w}
+                    {i === all.length - 1 ? (
+                      <span data-tm-fade className="tm-mark tm-mark-end" aria-hidden="true">
+                        ”
+                      </span>
+                    ) : (
+                      ' '
+                    )}
                   </span>
                 ))}
               </p>
-              <footer data-tm-fade className="tm-by">
-                — {p.name}, {p.role}
-              </footer>
             </blockquote>
           ))}
         </div>

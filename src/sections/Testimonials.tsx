@@ -7,8 +7,9 @@ export function TestimonialsBackdrop() {
 }
 
 export function Testimonials() {
+  // The foot has extra room so the last row of circles stays clear of the puzzle tab.
   return (
-    <SectionContent className="text-navy">
+    <SectionContent className="text-navy !pb-[clamp(5.5rem,13vh,8.5rem)]">
       <div data-tm-head>
         {/* Sized by width and height so it always stays on one line, like the Timeline's. */}
         <RevealLines

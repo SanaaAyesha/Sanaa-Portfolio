@@ -101,12 +101,33 @@ export function useTestimonialAnimation(root: RefObject<HTMLElement | null>) {
     const left = Math.min(...bx.map((b) => b.x))
     const right = Math.max(...bx.map((b) => b.x + b.w))
     const topY = Math.min(...bx.map((b) => b.y))
-    const h0 = R * cell + (R - 1) * vgap
     panel.style.left = `${left}px`
     panel.style.width = `${right - left}px`
     panel.style.top = `${topY}px`
-    panel.style.minHeight = `${h0}px`
-    const h = Math.max(h0, panel.offsetHeight)
+    // On wider screens the card hugs its text; on phones it fills its whole rows of circles.
+    const fill = window.matchMedia('(max-width: 719px)').matches ? Math.max(...bx.map((b) => b.y + b.h)) - topY : 0
+    panel.style.minHeight = `${fill}px`
+    // Every circle is either wholly under the card or left showing. A card that would stop partway down a row
+    // of circles takes in the whole row, and spends the extra height on line spacing rather than padding.
+    const text = panel.querySelector('p')!
+    text.style.lineHeight = ''
+    let h = Math.max(fill || cell, panel.offsetHeight)
+    const columnDots = qa<HTMLElement>('.tm-grid > .tm-dot').filter(
+      (d) => Number(d.dataset.r) >= r + pr && Number(d.dataset.c) >= c0 && Number(d.dataset.c) <= c1,
+    )
+    const column = columnDots.map(boxOf)
+    const cut = () => column.find((b) => b.y < topY + h - 1 && b.y + b.h > topY + h + 1)
+    if (!fill && cut()) {
+      const natural = panel.offsetHeight
+      for (let row = cut(); row; row = cut()) h = row.y + row.h - topY
+      const { lineHeight, fontSize } = getComputedStyle(text)
+      const line = parseFloat(lineHeight)
+      const lines = Math.max(1, Math.round(text.offsetHeight / line))
+      text.style.lineHeight = `${Math.min(line + Math.max(0, h - natural) / lines, parseFloat(fontSize) * 2.1)}px`
+      panel.style.minHeight = `${h}px`
+    }
+    const covered = columnDots.filter((el) => boxOf(el).y < topY + h - 1)
+    const lastRow = Math.max(...covered.map((el) => Number(el.dataset.r)))
     const P: Box = { x: left, y: topY, w: right - left, h }
     // Corners that stick out past the pill are rounded; flush ones run straight into it.
     const extL = left < rb.x - 1
@@ -123,7 +144,7 @@ export function useTestimonialAnimation(root: RefObject<HTMLElement | null>) {
       from: { x: rb.x + rb.w / 2 - blob / 2, y: rb.y + rb.h - blob / 2, w: blob, h: blob },
       to: { x: rb.x, y: neckTop, w: rb.w, h: topY - neckTop + 2 },
     }
-    s.units = below
+    s.units = covered
       .map((el) => {
         const from = boxOf(el)
         const dr = Number(el.dataset.r)
@@ -131,12 +152,13 @@ export function useTestimonialAnimation(root: RefObject<HTMLElement | null>) {
         const x0 = dc === c0 ? P.x : from.x - hgap / 2
         const x1 = dc === c1 ? P.x + P.w : from.x + from.w + hgap / 2 + 1
         const y0 = dr === r + pr ? P.y : from.y - vgap / 2
-        const y1 = dr === r + pr + R - 1 ? P.y + P.h : from.y + from.h + vgap / 2 + 1
+        const y1 = dr === lastRow ? P.y + P.h : from.y + from.h + vgap / 2 + 1
         const d = Math.hypot(from.x + from.w / 2 - pill.x, from.y + from.h / 2 - pill.y)
         const top = dr === r + pr
-        const bot = dr === r + pr + R - 1
+        const bot = dr === lastRow
         const rr = [top && dc === c0 && extL, top && dc === c1 && extR, bot && dc === c1, bot && dc === c0].map((x) => `${x ? cell * 0.5 : 0}px`).join(' ')
-        return { el, from, to: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, d, rad: rr }
+        const end = Math.min(y1, P.y + P.h)
+        return { el, from, to: { x: x0, y: Math.min(y0, end), w: x1 - x0, h: Math.max(0, end - y0) }, d, rad: rr }
       })
       .sort((a, b) => a.d - b.d)
     return true

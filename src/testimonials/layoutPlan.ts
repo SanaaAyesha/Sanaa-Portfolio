@@ -33,7 +33,9 @@ interface Block {
 }
 
 const MIN_W = 4
-const MAX_ROWS = 14
+/** Room in a pill besides its text: side padding, the chevron and the rounded end. */
+const PILL_PADDING = 44
+const MAX_ROWS = 30
 
 /** Shelves for one ordering: first fit, left to right. */
 function shelve(order: Block[], cols: number) {
@@ -58,7 +60,9 @@ function permutations<T>(a: T[]): T[][] {
 
 /** The packing with the fewest rows; among ties, the one nearest the reviewers' own order. */
 function pack(blocks: Block[], cols: number) {
-  const orders = blocks.length <= 6 ? permutations(blocks) : [blocks]
+  // The first two reviewers always lead, in their own order; the rest may move to fill the space.
+  const [lead, rest] = [blocks.slice(0, 2), blocks.slice(2)]
+  const orders = rest.length <= 6 ? permutations(rest).map((p) => [...lead, ...p]) : [blocks]
   let best: { shelves: Block[][]; height: number; moved: number } | null = null
   for (const o of orders) {
     const shelves = shelve(o, cols)
@@ -72,7 +76,8 @@ function pack(blocks: Block[], cols: number) {
 /** Lay the shelves out on the grid: spare columns widen blocks; the pill moves around inside its block for variety. */
 function place(shelves: Block[][], cols: number, spacers: boolean): Plan {
   const slots: Slot[] = []
-  let r = 0
+  // One row of circles above the first reviewer and one below the last.
+  let r = 1
   shelves.forEach((shelf, si) => {
     const ws = shelf.map((b) => b.w)
     let spare = cols - ws.reduce((a, b) => a + b, 0)
@@ -85,11 +90,12 @@ function place(shelves: Block[][], cols: number, spacers: boolean): Plan {
       c += ws[i]
       const mode = b.n % 3
       const s = mode === 0 ? c0 : mode === 1 ? c1 - b.pc + 1 : c0 + Math.floor((ws[i] - b.pc) / 2)
-      slots.push({ n: b.n, r, s, c0, c1, rows: b.rows, pr: b.pr, pc: b.pc })
+      // The first shelf (Deeksha and Gayatri) sits one row higher, in the top row.
+      slots.push({ n: b.n, r: si === 0 ? r - 1 : r, s, c0, c1, rows: b.rows, pr: b.pr, pc: b.pc })
     })
     r += shelfHeight(shelf) + (spacers && si < shelves.length - 1 ? 1 : 0)
   })
-  return { cols, rows: r, slots }
+  return { cols, rows: r + 1, slots }
 }
 
 /** A plan that needs no measuring: used for the first paint, before the real one is worked out. */
@@ -102,30 +108,37 @@ export function fallbackPlan(count: number, narrow: boolean): Plan {
 interface Input {
   inner: HTMLElement
   panels: HTMLElement[]
+  /** Each reviewer's widest pill line (name or job title), in px. */
+  labels: number[]
   width: number
   height: number
   narrow: boolean
 }
 
-export function planLayout({ inner, panels, width, height, narrow }: Input): Plan {
+export function planLayout({ inner, panels, labels, width, height, narrow }: Input): Plan {
   const prev = inner.style.getPropertyValue('--cols')
   const gap = width * 0.011
   const saved = panels.map((p) => [p.style.left, p.style.width, p.style.minHeight] as const)
   let fallback: { plan: Plan; px: number } | null = null
+  // Measure every review at its normal line spacing, not one an earlier layout had opened up.
+  panels.forEach((p) => p.querySelector('p')!.style.removeProperty('line-height'))
   try {
     for (let cols = narrow ? 6 : 12; cols <= 20; cols++) {
       const cell = (width - (cols - 1) * gap) / cols
       const pitch = cell + gap
-      const maxRows = Math.floor((height + gap) / pitch)
+      // Two rows are kept back for the circles above and below the reviews.
+      const maxRows = Math.floor((height + gap) / pitch) - 2
       inner.style.setProperty('--cols', String(cols))
       // Small circles make a tiny pill: make it taller and wider so the name and portrait stay readable and tappable.
       const pr = cell < 34 ? 2 : 1
       const rowH = pr * cell + (pr - 1) * gap
-      const pc = Math.max(3, Math.ceil((rowH + 2 * gap + 190) / pitch))
-      const minW = Math.max(MIN_W, pc + 1)
+      // Each pill is only as many circles long as its own name and job title need: portrait, gap, padding, text.
+      const pillCols = (n: number) => Math.min(cols - 1, Math.max(3, Math.ceil((rowH + 2 * gap + PILL_PADDING + labels[n]) / pitch)))
       // Smallest block (fewest circles) that holds each review.
       const blocks: Block[] = panels.map((p, n) => {
         let pick: Block | null = null
+        const pc = pillCols(n)
+        const minW = Math.max(MIN_W, pc + 1)
         for (let w = Math.min(minW, cols); w <= cols; w++) {
           p.style.left = '0px'
           p.style.width = `${w * cell + (w - 1) * gap}px`
