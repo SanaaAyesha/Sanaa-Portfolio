@@ -1,7 +1,7 @@
 /**
  * Testimonials shown in the "Kind words" section.
  *
- * The first two reviews are real. The "Reviewer Three" to "Reviewer Five" entries are still
+ * The first three reviews are real. The "Reviewer Four" and "Reviewer Five" entries are still
  * PLACEHOLDERS: replace each with a real review (with the reviewer's permission). `image` is optional; leave
  * it out and the reviewer's initials are shown in the portrait circle instead.
  * Photos go in /public/testimonials/, square, around 240px.
@@ -39,10 +39,11 @@ export const testimonials: Testimonial[] = [
   },
   {
     id: 'review-03',
-    name: 'Reviewer Three',
-    role: 'Engineering Lead',
+    name: 'Bhumika Pawar',
+    role: 'Product Designer',
+    company: 'Avizva',
     quote:
-      'Placeholder review. A third real testimonial goes here: keep it to a few sentences, so it can be read in a few seconds.',
+      'It was lovely working with Sanaa! She has a strong understanding of design systems and a great ability to understand the domain, translate complex requirements into meaningful design solutions, and approach problems with clarity. She is thoughtful in her process, open to collaboration, and brings a great balance of creativity and structured thinking to her work. Working with her was a smooth and enriching experience, and I truly appreciated her collaborative spirit and attention to detail.',
   },
   {
     id: 'review-04',

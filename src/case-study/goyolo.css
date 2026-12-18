@@ -1,0 +1,1113 @@
+/* GOYOLO Partner App case study: Vault's page shell (caseStudy.css) in GOYOLO's cream, type and four colours. */
+
+.cs.cs-goyolo {
+  --cs-bg: #f9f9ee;
+  --cs-lav: #fbe7f3; /* Pink wash */
+  --cs-lav-2: #f6cfe6;
+  --cs-ink: #17162a;
+  --cs-ink-2: #4a4a5c;
+  --cs-mute: #85849a;
+  --cs-line: #e9e7d6;
+  --cs-accent: #1e7fe4;
+  --cs-accent-soft: #6aa9ee;
+  --font-display: var(--font-parkinsans);
+  --gy-blue: #1e7fe4;
+  --gy-pink: #ec7bc3;
+  --gy-orange: #f97443;
+  --gy-yellow: #e9c93a;
+  --gy-grad: linear-gradient(100deg, #1e7fe4, #9b6ee0 48%, #ec7bc3);
+  --gy-card: #ffffff;
+  --gy-shadow: 0 1px 2px rgba(23, 22, 42, 0.05), 0 18px 36px -22px rgba(30, 60, 140, 0.32);
+  font-family: var(--font-mulish);
+}
+.cs-goyolo ::selection {
+  background: #f6cfe6;
+}
+/* Each colour, with a tint for fills. */
+.cs-goyolo [data-tone='blue'] {
+  --t: var(--gy-blue);
+  --t-soft: #e8f1fd;
+}
+.cs-goyolo [data-tone='pink'] {
+  --t: var(--gy-pink);
+  --t-soft: #fdeef7;
+}
+.cs-goyolo [data-tone='orange'] {
+  --t: var(--gy-orange);
+  --t-soft: #feefe8;
+}
+.cs-goyolo [data-tone='yellow'] {
+  --t: #b8930a;
+  --t-soft: #fdf6d4;
+}
+.cs-goyolo .cs-chapter-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.cs-goyolo .cs-chapter-n {
+  background: var(--gy-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cs-goyolo .cs-bridge {
+  font-style: normal;
+  font-weight: 400;
+}
+.cs-goyolo .cs-hero-title em {
+  font-style: normal;
+  background: var(--gy-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Hero ── */
+.cs-goyolo .cs-hero-wash {
+  background: radial-gradient(closest-side, #f6cfe6, #fbe9a8 50%, transparent);
+  opacity: 0.7;
+}
+.gy-logo {
+  width: clamp(130px, 13vw, 190px);
+  height: auto;
+}
+.gy-stripe {
+  display: flex;
+  gap: 0;
+  width: min(100%, 26rem);
+  height: 5px;
+  margin: clamp(1.1rem, 2.5vh, 1.6rem) 0 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.gy-stripe span {
+  flex: 1;
+  background: var(--t);
+  transform-origin: left;
+  animation: gy-grow 1.2s 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gy-stripe span:nth-child(2) {
+  animation-delay: 1.3s;
+}
+.gy-stripe span:nth-child(3) {
+  animation-delay: 1.4s;
+}
+.gy-stripe span:nth-child(4) {
+  animation-delay: 1.5s;
+}
+@keyframes gy-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.cs-hero-phones:has(.gy-hero-pic) {
+  height: auto;
+  max-height: none;
+  display: grid;
+  place-items: center;
+}
+.gy-hero-pic {
+  width: 100%;
+  max-width: 760px;
+  aspect-ratio: 2450 / 1800;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--gy-shadow), 0 40px 80px -40px rgba(236, 123, 195, 0.45);
+}
+.gy-hero-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Shared pieces ── */
+.gy-block {
+  margin-top: clamp(3.5rem, 9vh, 6rem);
+  margin-bottom: clamp(1.5rem, 4vh, 2.25rem);
+}
+.gy-sub {
+  font-family: var(--font-parkinsans);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--cs-ink);
+}
+.gy-sub + .cs-body {
+  margin-top: 0.7rem;
+}
+.gy-lead {
+  font-family: var(--font-parkinsans);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  margin-bottom: 1.2rem;
+}
+.gy-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cs-mute);
+}
+.gy-panel {
+  padding: clamp(1rem, 2vw, 1.6rem);
+  border-radius: 22px;
+  border: 1px solid var(--cs-line);
+  background: var(--gy-card);
+  box-shadow: var(--gy-shadow);
+}
+.gy-panel h4 {
+  font-family: var(--font-parkinsans);
+  font-weight: 600;
+  font-size: 1.2rem;
+  margin-top: 0.35rem;
+}
+.gy-panel figcaption {
+  margin-top: 1rem;
+}
+.gy-panel figcaption p,
+.gy-panel-note {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--cs-ink-2);
+}
+.gy-cards {
+  display: grid;
+  gap: 1rem;
+}
+.gy-cards.is-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gy-cards.is-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.gy-card {
+  position: relative;
+  padding: 1.4rem 1.4rem 1.5rem;
+  border-radius: 20px;
+  border: 1px solid var(--cs-line);
+  background: var(--gy-card);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.4s,
+    border-color 0.4s;
+}
+.gy-card.is-filled {
+  border-color: transparent;
+  background: var(--t-soft);
+}
+.gy-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--t) 40%, transparent);
+  box-shadow: var(--gy-shadow);
+}
+.gy-num {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--t);
+}
+.gy-card h4 {
+  margin-top: 0.6rem;
+  font-family: var(--font-parkinsans);
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+.gy-card p {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--cs-ink-2);
+}
+.gy-quote {
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  border-radius: 24px;
+  background: var(--t-soft);
+  font-family: var(--font-parkinsans);
+  font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+  line-height: 1.4;
+  color: var(--cs-ink);
+}
+.gy-quote small {
+  display: block;
+  margin-top: 0.9rem;
+  font-family: var(--font-mulish);
+  font-size: 0.85rem;
+  color: var(--cs-ink-2);
+}
+.gy-statement {
+  margin: clamp(3.5rem, 9vh, 6rem) 0 clamp(1.5rem, 4vh, 2.25rem);
+  max-width: 28ch;
+  font-family: var(--font-parkinsans);
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* ── App screens in a row ── */
+.gy-shots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  align-items: start;
+}
+.gy-shot-frame {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--gy-shadow);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.45s;
+}
+.gy-shot:hover .gy-shot-frame {
+  transform: translateY(-6px);
+  box-shadow: var(--gy-shadow), 0 26px 40px -26px rgba(30, 127, 228, 0.45);
+}
+.gy-shot figcaption {
+  margin-top: 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--cs-ink-2);
+}
+
+/* ── 00 Overview ── */
+.gy-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.gy-intro .cs-body + .cs-body {
+  margin-top: 1rem;
+}
+.gy-intro-art img {
+  animation: gy-float 7s ease-in-out infinite;
+}
+@keyframes gy-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* ── 01 Brand ── */
+.gy-apps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.gy-app {
+  padding: clamp(1.4rem, 3vw, 2rem);
+  border-radius: 24px;
+  background: #ece5d8;
+}
+.gy-app.is-mine {
+  background: #ffb99a;
+}
+.gy-app-by {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(23, 22, 42, 0.6);
+}
+.gy-app h3 {
+  margin-top: 0.4rem;
+  font-family: var(--font-parkinsans);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+.gy-app p {
+  margin-top: 0.6rem;
+}
+.gy-app-q {
+  margin-top: 1rem !important;
+  font-size: 0.92rem;
+  color: rgba(23, 22, 42, 0.75);
+}
+.gy-app-q span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(23, 22, 42, 0.5);
+}
+/* The tag between the two cards that says they share a brand. */
+.gy-apps-link {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  background: var(--gy-grad);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: var(--gy-shadow);
+}
+.gy-found {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.gy-scale {
+  margin-top: 1.2rem;
+  display: grid;
+}
+.gy-scale li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--cs-line);
+  font-family: var(--font-parkinsans);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gy-scale small {
+  font-family: var(--font-mulish);
+  font-size: 0.72rem;
+  color: var(--cs-mute);
+}
+.gy-gradient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 1.6rem 1.2rem;
+  border-radius: 16px;
+  background: var(--gy-grad);
+  background-size: 200% 100%;
+  color: #fff;
+  font-weight: 700;
+  animation: gy-shift 6s ease-in-out infinite alternate;
+}
+.gy-gradient small {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+@keyframes gy-shift {
+  to {
+    background-position: 100% 0;
+  }
+}
+.gy-swatches {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.gy-swatches button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem;
+  border-radius: 12px;
+  border: 1px solid var(--cs-line);
+  background: #fff;
+  text-align: left;
+  cursor: copy;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+.gy-swatches button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--gy-shadow);
+}
+.gy-chip {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+.gy-swatches b {
+  display: block;
+  font-size: 0.85rem;
+}
+.gy-swatches small {
+  font-size: 0.72rem;
+  color: var(--cs-mute);
+}
+.gy-illus {
+  margin-top: 1rem;
+}
+.gy-illus .cs-img {
+  margin-top: 0.8rem;
+}
+
+/* ── 02 Onboarding ── */
+.gy-tracker {
+  position: sticky;
+  top: 72px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--cs-bg) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--cs-line);
+}
+.gy-tracker button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  text-align: left;
+  color: var(--cs-ink-2);
+  transition:
+    background 0.35s,
+    color 0.35s;
+}
+.gy-tracker-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--t);
+  background: var(--t-soft);
+  transition:
+    background 0.35s,
+    color 0.35s,
+    transform 0.35s;
+}
+.gy-tracker-t {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gy-tracker li[data-state='now'] button {
+  background: var(--t-soft);
+  color: var(--cs-ink);
+}
+.gy-tracker li[data-state='now'] .gy-tracker-n,
+.gy-tracker li[data-state='done'] .gy-tracker-n {
+  background: var(--t);
+  color: #fff;
+}
+.gy-tracker li[data-state='now'] .gy-tracker-n {
+  transform: scale(1.08);
+}
+/* A thin progress line along the bottom of the tracker. */
+.gy-tracker-bar {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gy-grad);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gy-steps {
+  margin-top: clamp(2rem, 5vh, 3rem);
+  display: grid;
+  gap: clamp(3rem, 9vh, 6rem);
+}
+.gy-step {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: center;
+  scroll-margin-top: 160px;
+}
+.gy-step:nth-child(even) .gy-step-copy {
+  order: 2;
+}
+.gy-step-n {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t);
+}
+.gy-step h3 {
+  margin-top: 0.5rem;
+  font-family: var(--font-parkinsans);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  line-height: 1.15;
+}
+.gy-step-pic {
+  justify-self: center;
+  width: min(100%, 520px);
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border-radius: 26px;
+  background: var(--t-soft);
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.6s;
+}
+.gy-step[data-on] .gy-step-pic {
+  transform: scale(1.02);
+  box-shadow: 0 30px 60px -36px color-mix(in srgb, var(--t) 70%, transparent);
+}
+.gy-step-pic .cs-img {
+  border-radius: 14px;
+}
+.gy-step-pic figcaption {
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--cs-ink-2);
+}
+
+/* ── 03 Home: the Regular / Instant switch ── */
+.gy-hub,
+.gy-request {
+  margin-top: clamp(4rem, 10vh, 7rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+.gy-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1.5rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--cs-line);
+}
+.gy-toggle button {
+  position: relative;
+  z-index: 1;
+  padding: 0.65rem 1.3rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--cs-ink-2);
+  transition: color 0.35s;
+}
+.gy-toggle button[aria-selected='true'] {
+  color: #fff;
+}
+.gy-toggle-thumb {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  width: calc(50% - 0.3rem);
+  border-radius: 999px;
+  background: #15142a;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gy-hub-caption {
+  margin-top: 1rem;
+  min-height: 3em;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  color: var(--cs-ink-2);
+}
+/* A phone that crossfades between states. */
+.gy-phone {
+  position: relative;
+  width: clamp(220px, 22vw, 300px);
+  aspect-ratio: 396 / 1110;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--gy-shadow), 0 50px 80px -50px rgba(30, 60, 140, 0.5);
+}
+.gy-phone.is-wide {
+  width: clamp(240px, 25vw, 340px);
+  aspect-ratio: 510 / 1200;
+  background: #f4f1e6;
+}
+.gy-phone img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top;
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.55s,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gy-phone img[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── 04 Requests ── */
+.gy-request {
+  margin-top: clamp(1rem, 3vh, 2rem);
+}
+.gy-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #f3a5cf;
+  background: #fdeef7;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #c93c8f;
+}
+.gy-countdown::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: gy-pulse 1s ease-in-out infinite;
+}
+.gy-countdown[data-low] {
+  border-color: #f97443;
+  background: #feefe8;
+  color: #d4501d;
+}
+@keyframes gy-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+.gy-tabs {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+  max-width: 24rem;
+}
+.gy-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  text-align: left;
+  font-weight: 600;
+  color: var(--cs-ink-2);
+  transition:
+    background 0.35s,
+    border-color 0.35s,
+    color 0.35s;
+}
+.gy-tabs button span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--t);
+}
+.gy-tabs button:hover {
+  background: #fff;
+}
+.gy-tabs button[aria-selected='true'] {
+  background: var(--t-soft);
+  border-color: color-mix(in srgb, var(--t) 35%, transparent);
+  color: var(--cs-ink);
+}
+.gy-note {
+  margin-top: 1.5rem;
+  max-width: 36rem;
+  padding: 1.2rem 1.3rem;
+  border-radius: 18px;
+  background: var(--t-soft);
+}
+.gy-note h4 {
+  font-family: var(--font-parkinsans);
+  font-weight: 600;
+}
+.gy-note p {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--cs-ink-2);
+}
+
+/* ── 05 Service: the job's stages on one line ── */
+.gy-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  margin-bottom: 1.5rem;
+}
+.gy-rail::before,
+.gy-rail::after {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--cs-line);
+}
+.gy-rail::after {
+  background: var(--gy-grad);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gy-rail button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cs-mute);
+  transition: color 0.35s;
+}
+.gy-rail-dot {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 2px solid var(--cs-line);
+  background: var(--cs-bg);
+  transition:
+    background 0.35s,
+    border-color 0.35s,
+    transform 0.35s;
+}
+.gy-rail li[data-state] button {
+  color: var(--cs-ink);
+}
+.gy-rail li[data-state] .gy-rail-dot {
+  border-color: var(--gy-blue);
+  background: var(--gy-blue);
+}
+.gy-rail li[data-state='now'] .gy-rail-dot {
+  transform: scale(1.3);
+  background: #fff;
+  box-shadow: 0 0 0 5px rgba(30, 127, 228, 0.15);
+}
+.gy-shots.is-journey .gy-shot {
+  transition:
+    opacity 0.45s,
+    filter 0.45s;
+}
+.gy-journey:hover .gy-shot:not([data-on]),
+.gy-shots.is-journey .gy-shot:not([data-on]) {
+  opacity: 0.55;
+}
+.gy-shots.is-journey .gy-shot[data-on] .gy-shot-frame {
+  transform: translateY(-8px);
+  box-shadow: var(--gy-shadow), 0 30px 46px -26px rgba(30, 127, 228, 0.5);
+}
+
+/* ── 06 Earnings ── */
+.gy-principles {
+  margin-top: clamp(2rem, 5vh, 3rem);
+  background: #fdeef0;
+  border-color: transparent;
+}
+.gy-principles ol {
+  margin-top: 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.gy-principles h4 {
+  font-size: 1.05rem;
+  color: var(--t);
+}
+.gy-principles h4 span {
+  margin-right: 0.3rem;
+}
+.gy-principles p {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--cs-ink-2);
+}
+
+/* ── 07 Handoff: the dark process panel ── */
+.gy-dark {
+  margin-top: clamp(3.5rem, 9vh, 6rem);
+  padding: clamp(2rem, 6vw, 5.5rem);
+  border-radius: 28px;
+  background: #1b2430;
+  color: #f2f1f7;
+}
+.gy-dark .gy-eyebrow {
+  color: var(--gy-pink);
+}
+.gy-dark-statement {
+  margin-top: 1.2rem;
+  max-width: 32ch;
+  font-family: var(--font-parkinsans);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.2;
+}
+.gy-process {
+  margin-top: clamp(2rem, 5vh, 3rem);
+}
+.gy-process li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1.4rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0.4;
+  transition: opacity 0.6s;
+}
+.gy-process li[data-on] {
+  opacity: 1;
+}
+.gy-process-n {
+  font-size: 1.4rem;
+  background: var(--gy-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gy-process h4 {
+  font-family: var(--font-parkinsans);
+  font-weight: 500;
+  font-size: 1.25rem;
+}
+.gy-process p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(242, 241, 247, 0.72);
+}
+
+/* ── 08 In the field ── */
+.gy-gallery {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.gy-gallery.is-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gy-gallery.is-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#field > .gy-panel {
+  margin-bottom: 1rem;
+}
+.gy-zoom {
+  display: block;
+  width: 100%;
+  margin-top: 0.8rem;
+  overflow: hidden;
+  border-radius: 14px;
+  cursor: zoom-in;
+}
+.gy-zoom .cs-img {
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gy-zoom:hover .cs-img {
+  transform: scale(1.035);
+}
+.gy-zoom.is-contain {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #f7f5ed;
+}
+.gy-zoom.is-contain .cs-img {
+  width: 82%;
+}
+.gy-flyer .gy-zoom {
+  margin-top: 1rem;
+}
+.gy-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.gy-photos .is-3 {
+  grid-column: 1 / -1;
+}
+.gy-zoom.is-cover {
+  margin-top: 0;
+}
+.gy-photos .is-1 .cs-img,
+.gy-photos .is-2 .cs-img {
+  aspect-ratio: 1 !important;
+  object-fit: cover;
+}
+.gy-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1rem;
+  padding: 4vw;
+  background: rgba(20, 19, 34, 0.88);
+  backdrop-filter: blur(6px);
+  cursor: zoom-out;
+  animation: gy-fade 0.3s ease-out;
+}
+.gy-lightbox img {
+  max-width: 100%;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  animation: gy-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gy-lightbox p {
+  color: #fff;
+  font-weight: 600;
+}
+.gy-lightbox button {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.4rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 1.5rem;
+}
+@keyframes gy-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gy-pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+
+/* ── 09 Closing ── */
+.cs-goyolo .cs-closing .cs-chapter-title {
+  max-width: 24ch;
+}
+.gy-thanks {
+  margin-top: clamp(3rem, 8vh, 5rem);
+}
+.gy-thanks span {
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--gy-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Smaller screens ── */
+@media (max-width: 1000px) {
+  .gy-cards.is-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gy-tracker {
+    grid-template-columns: repeat(6, auto);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .gy-tracker-t {
+    display: none;
+  }
+  .gy-tracker li[data-state='now'] .gy-tracker-t {
+    display: inline;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 900px) {
+  .gy-intro,
+  .gy-step,
+  .gy-hub,
+  .gy-request,
+  .gy-found,
+  .gy-apps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gy-step:nth-child(even) .gy-step-copy {
+    order: 0;
+  }
+  .gy-phone {
+    justify-self: center;
+  }
+  .gy-apps-link {
+    position: static;
+    translate: none;
+    justify-self: center;
+    order: 1;
+  }
+  .gy-apps .is-mine {
+    order: 2;
+  }
+  .gy-cards.is-3,
+  .gy-principles ol,
+  .gy-gallery.is-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gy-shots {
+    grid-template-columns: repeat(5, 62%);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+    margin-inline: calc(var(--cs-pad) * -1);
+    padding-inline: var(--cs-pad);
+    scrollbar-width: none;
+  }
+  .gy-shot {
+    scroll-snap-align: center;
+  }
+  .gy-rail {
+    display: none;
+  }
+  .gy-shots.is-journey .gy-shot:not([data-on]) {
+    opacity: 1;
+  }
+  .gy-process li {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+  .gy-process p {
+    grid-column: 2;
+  }
+}
+@media (max-width: 600px) {
+  .gy-cards.is-4,
+  .gy-gallery.is-2,
+  .gy-photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gy-swatches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gy-tracker {
+    top: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gy-intro-art img,
+  .gy-gradient,
+  .gy-stripe span,
+  .gy-countdown::before {
+    animation: none;
+  }
+}

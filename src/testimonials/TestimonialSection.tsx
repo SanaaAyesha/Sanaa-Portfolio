@@ -266,7 +266,7 @@ export function TestimonialSection() {
   return (
     <div ref={root} className="tm" data-state="idle">
       <div className="tm-board" data-tm-stage>
-        <div className="tm-inner" style={{ ['--cols' as string]: plan.cols }}>
+        <div className="tm-inner" style={{ ['--cols' as string]: plan.cols, ['--tm-scale' as string]: plan.scale }}>
           <div className="tm-grid">
             {grid.map((cell, i) => {
               if (cell.kind === 'dot') return <span key={i} data-r={cell.r} data-c={cell.c} className={`tm-dot tm-dot--${cell.tone}`} aria-hidden="true" />

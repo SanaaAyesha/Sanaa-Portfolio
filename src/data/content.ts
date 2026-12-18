@@ -117,7 +117,8 @@ export const projects = {
           summary:
             'Designed key partner app experiences for GOYOLO, including streamlined onboarding, opportunity discovery, homepage, and earnings workflows. Collaborated with founders and developers to shape missing user journeys, address edge cases, and support implementation. Also contributed to brand marketing through promotional banners, event backdrops, and on-ground event creatives.',
           cover: '/work/goyolo.jpg',
-          cta: 'Quick View',
+          cta: 'View Case Study',
+          caseStudy: '/work/goyolo',
         },
         {
           id: 'ctrl-alt-heal',

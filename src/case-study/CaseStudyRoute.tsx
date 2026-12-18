@@ -19,6 +19,7 @@ const pages = {
     hero: ['/work/avizva/hero-1.png', '/work/avizva/hero-2.png', '/work/avizva/hero-3.png'],
     bg: '#f9f7f4',
   },
+  '/work/goyolo': { load: () => import('./GoyoloCaseStudy'), hero: ['/work/goyolo/hero.jpg'], bg: '#f9f9ee' },
 } as const
 type CasePath = keyof typeof pages
 const lazyPages = {
@@ -27,6 +28,7 @@ const lazyPages = {
   '/work/my-skin': lazy(pages['/work/my-skin'].load),
   '/work/bajaj-finserv': lazy(pages['/work/bajaj-finserv'].load),
   '/work/connected-care': lazy(pages['/work/connected-care'].load),
+  '/work/goyolo': lazy(pages['/work/goyolo'].load),
 }
 
 /**

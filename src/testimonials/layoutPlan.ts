@@ -22,6 +22,8 @@ export interface Plan {
   cols: number
   rows: number
   slots: Slot[]
+  /** Review text size, as a fraction of normal. 1 unless nothing else lets every review fit. */
+  scale: number
 }
 
 interface Block {
@@ -36,6 +38,8 @@ const MIN_W = 4
 /** Room in a pill besides its text: side padding, the chevron and the rounded end. */
 const PILL_PADDING = 44
 const MAX_ROWS = 30
+/** Review text sizes to try, largest first. */
+const SCALES = [1, 0.97, 0.94, 0.91, 0.88, 0.85, 0.82, 0.79, 0.76, 0.74, 0.72]
 
 /** Shelves for one ordering: first fit, left to right. */
 function shelve(order: Block[], cols: number) {
@@ -74,10 +78,11 @@ function pack(blocks: Block[], cols: number) {
 }
 
 /** Lay the shelves out on the grid: spare columns widen blocks; the pill moves around inside its block for variety. */
-function place(shelves: Block[][], cols: number, spacers: boolean): Plan {
+function place(shelves: Block[][], cols: number, spacers: boolean, tight = false, scale = 1): Plan {
   const slots: Slot[] = []
   // One row of circles above the first reviewer and one below the last.
-  let r = 1
+  // `tight` (when nothing else fits) drops the spare row between the first shelf and the next.
+  let r = tight ? 0 : 1
   shelves.forEach((shelf, si) => {
     const ws = shelf.map((b) => b.w)
     let spare = cols - ws.reduce((a, b) => a + b, 0)
@@ -91,11 +96,11 @@ function place(shelves: Block[][], cols: number, spacers: boolean): Plan {
       const mode = b.n % 3
       const s = mode === 0 ? c0 : mode === 1 ? c1 - b.pc + 1 : c0 + Math.floor((ws[i] - b.pc) / 2)
       // The first shelf (Deeksha and Gayatri) sits one row higher, in the top row.
-      slots.push({ n: b.n, r: si === 0 ? r - 1 : r, s, c0, c1, rows: b.rows, pr: b.pr, pc: b.pc })
+      slots.push({ n: b.n, r: si === 0 && !tight ? r - 1 : r, s, c0, c1, rows: b.rows, pr: b.pr, pc: b.pc })
     })
     r += shelfHeight(shelf) + (spacers && si < shelves.length - 1 ? 1 : 0)
   })
-  return { cols, rows: r + 1, slots }
+  return { cols, rows: r + 1, slots, scale }
 }
 
 /** A plan that needs no measuring: used for the first paint, before the real one is worked out. */
@@ -117,18 +122,22 @@ interface Input {
 
 export function planLayout({ inner, panels, labels, width, height, narrow }: Input): Plan {
   const prev = inner.style.getPropertyValue('--cols')
+  const prevScale = inner.style.getPropertyValue('--tm-scale')
   const gap = width * 0.011
   const saved = panels.map((p) => [p.style.left, p.style.width, p.style.minHeight] as const)
   let fallback: { plan: Plan; px: number } | null = null
   // Measure every review at its normal line spacing, not one an earlier layout had opened up.
   panels.forEach((p) => p.querySelector('p')!.style.removeProperty('line-height'))
   try {
-    for (let cols = narrow ? 6 : 12; cols <= 20; cols++) {
+    // At full text size first: with a spare circle row between the shelves, then without it. Only if
+    // nothing fits, the review text is made a little smaller (never below 72%).
+    for (const scale of SCALES) for (const tight of [false, true]) for (let cols = narrow ? 6 : 12; cols <= 26; cols++) {
       const cell = (width - (cols - 1) * gap) / cols
       const pitch = cell + gap
-      // Two rows are kept back for the circles above and below the reviews.
-      const maxRows = Math.floor((height + gap) / pitch) - 2
+      // Two rows are kept back for the circles above and below the reviews (one when tight).
+      const maxRows = Math.floor((height + gap) / pitch) - (tight ? 1 : 2)
       inner.style.setProperty('--cols', String(cols))
+      inner.style.setProperty('--tm-scale', String(scale))
       // Small circles make a tiny pill: make it taller and wider so the name and portrait stay readable and tappable.
       const pr = cell < 34 ? 2 : 1
       const rowH = pr * cell + (pr - 1) * gap
@@ -141,7 +150,8 @@ export function planLayout({ inner, panels, labels, width, height, narrow }: Inp
         const minW = Math.max(MIN_W, pc + 1)
         for (let w = Math.min(minW, cols); w <= cols; w++) {
           p.style.left = '0px'
-          p.style.width = `${w * cell + (w - 1) * gap}px`
+          // 2px narrower than the real card: a line that only just fits here must not wrap to one more when it renders.
+          p.style.width = `${w * cell + (w - 1) * gap - 2}px`
           p.style.minHeight = '0px'
           const need = p.offsetHeight
           for (let rows = 2; rows <= MAX_ROWS; rows++) {
@@ -153,10 +163,10 @@ export function planLayout({ inner, panels, labels, width, height, narrow }: Inp
       const { shelves, height: used } = pack(blocks, cols)
       const spaced = used + shelves.length - 1
       const px = (used + shelves.length - 1) * pitch
-      if (spaced <= maxRows || used <= maxRows) {
-        return place(shelves, cols, spaced <= maxRows)
+      if (tight ? used <= maxRows : spaced <= maxRows || used <= maxRows) {
+        return place(shelves, cols, !tight && spaced <= maxRows, tight, scale)
       }
-      if (!fallback || px < fallback.px) fallback = { plan: place(shelves, cols, false), px }
+      if (!fallback || px < fallback.px) fallback = { plan: place(shelves, cols, false, tight, scale), px }
     }
   } finally {
     panels.forEach((p, i) => {
@@ -166,6 +176,8 @@ export function planLayout({ inner, panels, labels, width, height, narrow }: Inp
     })
     if (prev) inner.style.setProperty('--cols', prev)
     else inner.style.removeProperty('--cols')
+    if (prevScale) inner.style.setProperty('--tm-scale', prevScale)
+    else inner.style.removeProperty('--tm-scale')
   }
   return fallback!.plan
 }
