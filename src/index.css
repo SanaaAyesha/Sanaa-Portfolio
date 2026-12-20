@@ -32,7 +32,7 @@
 
 @layer base {
   html {
-    background: var(--color-ink);
+    background: var(--page-bg);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -42,7 +42,7 @@
   }
   body {
     margin: 0;
-    background: var(--color-ink);
+    background: var(--page-bg);
     font-family: var(--font-sans);
     font-weight: 400;
     overflow-x: hidden;
@@ -56,7 +56,7 @@
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-electric-2);
+    outline: 2px solid var(--focus);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -71,9 +71,8 @@
   /* The table: a mid slate with a dot grid, visible only in the gap between
      pieces. Lighter than the dark pieces, darker than the light ones, so the
      gap reads against every section. */
-  background-color: var(--c-e8e5dd);
-  background-image: radial-gradient(rgb(27 39 51 / 0.18) 1px, transparent 1.4px);
-  background-size: 22px 22px;
+  /* App.tsx sets this to the colour at the top edge so the phone's status bar samples it; the table itself is painted by ::before. */
+  background-color: var(--stage-bg, var(--table));
     overflow-x: clip;
   /* Native vertical swiping (and pinch-zoom) only; nothing is hijacked. */
   touch-action: pan-y pinch-zoom;
@@ -89,6 +88,17 @@
 }
 
 /* Animated: a pinned viewport-sized stage, pieces absolutely stacked. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--table);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 18%, transparent) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
 .stage.is-animated {
   height: 100vh;
   height: 100lvh;
@@ -105,6 +115,12 @@
   transform: translate3d(0, 0, 0);
   will-change: transform;
   backface-visibility: hidden;
+}
+
+/* iPhone/iPad: the stage is only as tall as the visible page (below the browser bar), so each piece's lower joint line
+   stays on screen and the yellow table shows beneath it instead of being cropped. */
+html[data-platform='ios'] .stage.is-animated {
+  height: 100svh;
 }
 
 /* Snap layer: fills the section box; only the magnetic snap moves it. */
@@ -293,26 +309,53 @@
   max-width: 40rem;
   font-size: clamp(0.85rem, min(3.9vw, 2.1vh), 1.2rem);
 }
-/* Upright windows: the intro sits on a card, and the portrait stands on the card's top edge. */
+/* Upright windows: the headline is a fixed 26px; the portrait fades out at its bottom edge into the intro text (no card). */
 @media (orientation: portrait) {
+  .hero-title {
+    font-size: 26px;
+  }
   /* The greeting and headline ride a little higher, leaving air above the picture without shrinking it. */
   .hero-lead {
     position: relative;
-    top: -2rem;
+    top: 0;
+  }
+  /* Air between greeting, headline, portrait and intro. */
+  p.hero-lead {
+    margin-bottom: 0.9rem;
+  }
+  .hero-portrait {
+    margin-top: 0.6rem;
+    /* Takes all the height the words leave: the main attraction. */
+    max-height: min(70vh, 125vw);
   }
   .hero-portrait {
     margin-bottom: 0;
+    /* Bigger portrait: grows upward from the card edge (her legs stay on the card) into the empty space above. */
+    transform: scale(1.1);
+    transform-origin: 50% 60%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  }
+  /* Everything sits lower: the stage already ends above the browser bar, so less bottom clearance is needed. */
+  #hero .section-pad {
+    padding-bottom: calc(max(2.5rem, calc(100lvh - 100svh + 1.5rem)) + 1.5rem + var(--cut-bottom, 0px));
+  }
+  html[data-platform='ios'] #hero .section-pad {
+    padding-bottom: calc(0.9rem + 1.5rem + var(--cut-bottom, 0px));
+  }
+  html[data-platform='ios'] .hero-portrait {
+    transform: scale(1.08);
+  }
+  /* No Explore Work button on upright phones. */
+  .hero-cta {
+    display: none;
   }
   .hero-copy {
-    margin-top: 0;
+    margin-top: 1rem;
   }
   .hero-text {
     width: 100%;
     max-width: none;
-    padding: 1.1rem 1.25rem;
-    border-radius: 1.25rem;
-    background: #fff;
-    box-shadow: 0 0 0 1px rgb(27 39 51 / 0.07), 0 10px 28px -14px rgb(27 39 51 / 0.25);
   }
 }
 /* Windows wider than tall: side by side. */
@@ -1119,4 +1162,155 @@ svg image {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* Thin fixed strips at the screen edges: phone browsers sample these to tint the status bar / bottom bar. */
+.edge-strip {
+  display: none; /* iOS only */
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 50; /* above the section pieces (so browsers see it), below the navbar */
+  pointer-events: none;
+}
+.edge-top { top: 0; height: max(env(safe-area-inset-top), 8px); }
+.edge-bottom { bottom: 0; height: max(env(safe-area-inset-bottom), 8px); }
+html[data-platform='ios'] .edge-strip { display: block; }
+
+/* Three chevrons rippling downward at the bottom right of the first screen (mobile and web). */
+.hero-scroll {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 0.9rem;
+  margin: 0;
+  width: 1rem;
+  height: 2.4rem;
+  pointer-events: none;
+}
+.hero-scroll span {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem 0 0 0.125rem;
+  border-right: 1.5px solid var(--color-ink);
+  border-bottom: 1.5px solid var(--color-ink);
+  transform: rotate(45deg);
+  animation: hero-scroll-chevron 2s infinite;
+}
+.hero-scroll span:nth-child(1) { margin-top: 0; }
+.hero-scroll span:nth-child(2) { animation-delay: -0.2s; }
+.hero-scroll span:nth-child(3) { animation-delay: -0.4s; }
+@keyframes hero-scroll-chevron {
+  0% { opacity: 0; transform: rotate(45deg) translate(-0.7rem, -0.7rem); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(45deg) translate(0.7rem, 0.7rem); }
+}
+@media (min-width: 640px) { .hero-scroll { right: 2.25rem; } }
+@media (min-width: 1024px) { .hero-scroll { right: 3.25rem; } }
+@media (prefers-reduced-motion: reduce) { .hero-scroll span { animation: none; opacity: 0.6; } }
+
+/* ---- Light / dark switch: a sun that rolls into a crescent moon, clouds that turn into stars ---- */
+.sun-moon {
+  --unit: calc(2.5rem / 24); /* 40px tall: the same height as the Menu pill */
+  --sm-day: #8fb1d1;
+  --sm-night: #1b2733;
+  --sm-sun: #fabc1c;
+  --sm-moon: #fffdf2;
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(var(--sm-w, 46) * var(--unit));
+  height: calc(24 * var(--unit));
+  border-radius: calc(49 * var(--unit));
+  background-color: var(--sm-day);
+  box-shadow: 0 0 0 1px var(--pill-ring, rgb(27 39 51 / 0.1)); /* the same hairline as the navbar pills */
+  transition: background-color 0.8s ease;
+}
+.sun-moon.is-night {
+  background-color: var(--sm-night);
+  box-shadow: 0 0 0 1px var(--pill-ring, rgb(240 240 232 / 0.15));
+}
+.sm-orb {
+  position: absolute;
+  top: calc(2 * var(--unit));
+  left: calc(2 * var(--unit));
+  z-index: 1;
+  width: calc(20 * var(--unit));
+  height: calc(20 * var(--unit));
+  transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.sm-disc {
+  fill: var(--sm-sun);
+  transition: fill 0.9s ease;
+}
+.sm-cutout {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translateX(-22px);
+  transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.is-night .sm-orb {
+  transform: translateX(calc((var(--sm-w, 46) - 24) * var(--unit))) rotate(360deg);
+}
+.is-night .sm-disc {
+  fill: var(--sm-moon);
+}
+.is-night .sm-cutout {
+  transform: translateX(0);
+}
+.sm-cloud {
+  position: absolute;
+  z-index: 2;
+  width: calc(9 * var(--unit));
+  height: calc(9 * var(--unit));
+  border-radius: 50%;
+  background: #fffdf2;
+  transition: all 0.8s ease;
+}
+.sm-cloud-left { top: calc(10 * var(--unit)); left: calc(15 * var(--unit)); }
+.sm-cloud-middle { top: calc(10 * var(--unit)); left: calc(20 * var(--unit)); }
+.sm-cloud-right { top: calc(10 * var(--unit)); left: calc(25 * var(--unit)); }
+.sm-cloud-top { top: calc(8 * var(--unit)); left: calc(20 * var(--unit)); }
+.is-night .sm-cloud { width: calc(2 * var(--unit)); height: calc(2 * var(--unit)); }
+.is-night .sm-cloud-left { top: calc(16 * var(--unit)); left: calc(10 * var(--unit)); }
+.is-night .sm-cloud-middle { top: calc(3 * var(--unit)); left: calc(14 * var(--unit)); }
+.is-night .sm-cloud-right { top: calc(10 * var(--unit)); left: calc(19 * var(--unit)); }
+.is-night .sm-cloud-top { top: calc(5 * var(--unit)); left: calc(22 * var(--unit)); }
+.sm-star {
+  position: absolute;
+  width: max(1px, var(--unit));
+  height: max(1px, var(--unit));
+  border-radius: 50%;
+  background: #fffdf2;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.sm-star-1 { top: calc(7 * var(--unit)); left: calc(7 * var(--unit)); }
+.sm-star-2 { top: calc(9 * var(--unit)); left: calc(11 * var(--unit)); }
+.sm-star-3 { top: calc(13 * var(--unit)); left: calc(16 * var(--unit)); }
+.sm-star-4 { top: calc(18 * var(--unit)); left: calc(20 * var(--unit)); }
+.is-night .sm-star { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .sun-moon, .sm-orb, .sm-disc, .sm-cutout, .sm-cloud, .sm-star { transition-duration: 0.01ms; }
+}
+
+/* Phones: a smaller switch (32px tall). */
+@media (max-width: 639px) {
+  .sun-moon {
+    --unit: calc(2rem / 24);
+  }
+}
+
+/* Dark / light change: the new colours are revealed by a growing circle (driven from setMode in utils/theme.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
 }

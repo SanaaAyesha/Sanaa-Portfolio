@@ -1,3 +1,4 @@
+import { subscribeTheme } from '../utils/theme'
 import { useEffect, useSyncExternalStore, type RefObject } from 'react'
 import gsap from 'gsap'
 import { createGrid, mulberry32, piecePath, TAB_REACH } from '../utils/jigsaw'
@@ -215,11 +216,15 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
           const path = piecePath(grid, col, row, cwDev, chDev)
           g.save()
           g.clip(path)
-          g.drawImage(img, 0, 0, tw * dpr, th * dpr)
-          // Hairline edge, like a pressed jigsaw. Half of it is clipped away.
-          g.lineWidth = Math.max(1, dpr)
-          g.strokeStyle = 'rgba(255,255,255,0.5)'
-          g.stroke(path)
+          // On upright phones the pieces carry the portrait's bottom fade, so it shows while they join too.
+          g.drawImage(ghostImage(tw, th), 0, 0, tw * dpr, th * dpr)
+          // Hairline edge, like a pressed jigsaw (light theme only: on midnight it reads as a white outline).
+          // Half of it is clipped away.
+          if (document.documentElement.dataset.mode !== 'dark') {
+            g.lineWidth = Math.max(1, dpr)
+            g.strokeStyle = 'rgba(255,255,255,0.5)'
+            g.stroke(path)
+          }
           g.restore()
 
           const old = previous.get(row * cols + col)
@@ -449,11 +454,12 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
       ctx!.clearRect(0, 0, canvas!.width, canvas!.height)
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
       const a = (reduced ? 0.12 : 0.32) * env
+      const tint = document.documentElement.dataset.mode === 'dark' ? '164,198,226' : '143,177,209'
       if (a < 0.003) return
       const g = ctx!.createRadialGradient(waveGeom.x, waveGeom.y, Math.max(0, radius - half), waveGeom.x, waveGeom.y, radius + half)
-      g.addColorStop(0, 'rgba(143,177,209,0)')
-      g.addColorStop(0.5, `rgba(143,177,209,${a})`)
-      g.addColorStop(1, 'rgba(143,177,209,0)')
+      g.addColorStop(0, `rgba(${tint},0)`)
+      g.addColorStop(0.5, `rgba(${tint},${a})`)
+      g.addColorStop(1, `rgba(${tint},0)`)
       ctx!.fillStyle = g
       ctx!.fillRect(0, 0, cssW, cssH)
     }
@@ -513,6 +519,29 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
       schedule()
     }
 
+    /** The placeholder silhouette; on upright phones its bottom fades out, like the portrait it stands in for. */
+    let ghostCache: { key: string; canvas: HTMLCanvasElement } | null = null
+    function ghostImage(tw: number, th: number): CanvasImageSource {
+      if (!window.matchMedia('(orientation: portrait)').matches) return img
+      const w = Math.max(1, Math.round(tw * dpr))
+      const h = Math.max(1, Math.round(th * dpr))
+      const key = `${w}x${h}`
+      if (ghostCache?.key === key) return ghostCache.canvas
+      const c = document.createElement('canvas')
+      c.width = w
+      c.height = h
+      const g = c.getContext('2d')!
+      g.drawImage(img, 0, 0, w, h)
+      g.globalCompositeOperation = 'destination-in'
+      const fade = g.createLinearGradient(0, 0, 0, h)
+      fade.addColorStop(0.62, 'rgba(0,0,0,1)')
+      fade.addColorStop(1, 'rgba(0,0,0,0)')
+      g.fillStyle = fade
+      g.fillRect(0, 0, w, h)
+      ghostCache = { key, canvas: c }
+      return c
+    }
+
     function drawPieces(time: number) {
       const { x: tx, y: ty, w: tw, h: th } = rects.target
       let sum = 0
@@ -523,7 +552,7 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
       const ghost = 0.07 * (1 - smooth(mean))
       if (ghost > 0.002) {
         ctx!.globalAlpha = ghost
-        ctx!.drawImage(img, tx, ty, tw, th)
+        ctx!.drawImage(ghostImage(tw, th), tx, ty, tw, th)
       }
 
       const pointerLocal = pointer ? { x: pointer.x - rects.canvas.left, y: pointer.y - rects.canvas.top } : null
@@ -653,6 +682,15 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
     img.fetchPriority = 'high' // the hero picture goes first; the section photos can wait
     img.src = IMAGE_SRC
 
+    // The edge line depends on the mode: rebuild the pieces when it changes.
+    let lastMode = document.documentElement.dataset.mode
+    const stopTheme = subscribeTheme(() => {
+      if (document.documentElement.dataset.mode === lastMode) return
+      lastMode = document.documentElement.dataset.mode
+      built = null
+      scheduleRefresh()
+    })
+
     const ro = new ResizeObserver(scheduleRefresh)
     ro.observe(canvas)
     const el = findTarget()
@@ -684,6 +722,7 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
       gsap.killTweensOf(fx)
       pieces.forEach((p) => gsap.killTweensOf(p))
       unsubscribe()
+      stopTheme()
       ro.disconnect()
       io.disconnect()
       window.removeEventListener('resize', scheduleRefresh)

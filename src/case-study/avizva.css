@@ -683,7 +683,7 @@
   width: 2.3rem;
   height: 2.3rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--cs-surface, #fff);
   border: 1.5px solid var(--cs-line);
   color: var(--cs-mute);
   transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -831,7 +831,7 @@
   max-width: min(1360px, calc(100% - 2 * var(--cs-pad)));
   margin: clamp(1rem, 2.5vw, 1.5rem) auto 0;
   padding: clamp(1.75rem, 4.5vw, 3.5rem);
-  background: #fff;
+  background: var(--cs-surface, #fff);
   border-radius: clamp(1.5rem, 3vw, 2.5rem);
   box-shadow: var(--av-panel-shadow);
 }
@@ -895,7 +895,7 @@
   background: var(--cs-bg);
 }
 .cs-avizva .av-contrib-grid li {
-  background: #fff;
+  background: var(--cs-surface, #fff);
 }
 .cs-avizva .av-notice {
   background: var(--cs-lav);
@@ -907,7 +907,7 @@
   gap: 0;
   max-width: 30rem;
   padding: 0.5rem 1.6rem;
-  background: #fff;
+  background: var(--cs-surface, #fff);
   border: 0;
   border-radius: 1.25rem;
   box-shadow: var(--av-panel-shadow);

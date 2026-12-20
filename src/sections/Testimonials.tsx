@@ -3,7 +3,7 @@ import { testimonialsHeading } from '../data/content'
 import { TestimonialSection } from '../testimonials/TestimonialSection'
 
 export function TestimonialsBackdrop() {
-  return <div className="absolute inset-0 bg-[var(--c-8fb1d1)]" />
+  return <div className="absolute inset-0 bg-[var(--sec-b)]" />
 }
 
 export function Testimonials() {

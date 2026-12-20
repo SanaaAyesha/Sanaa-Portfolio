@@ -77,7 +77,7 @@
   padding: 0.5em 1em;
   border: 1px solid var(--cs-line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--cs-surface, #fff);
   color: var(--cs-ink);
   font-size: 0.85rem;
   font-weight: 500;
@@ -301,7 +301,7 @@
   height: 100%;
   border-radius: 11% / 5.2%;
   object-fit: cover;
-  background: #fff;
+  background: var(--cs-surface, #fff);
 }
 
 .cs-hero-phones {
@@ -529,7 +529,7 @@
   top: 6rem;
   border-radius: 20px;
   overflow: hidden;
-  background: #fff;
+  background: var(--cs-surface, #fff);
   box-shadow: 0 30px 60px -40px rgb(40 30 110 / 0.35);
 }
 @media (max-width: 900px) {
@@ -559,7 +559,7 @@
   min-width: 0;
   border-radius: 18px;
   border: 1px solid var(--cs-line);
-  background: #fff;
+  background: var(--cs-surface, #fff);
   transition-delay: var(--d, 0ms);
 }
 .cs-model.is-rejected {
@@ -628,7 +628,7 @@
   background: #d9d9d9;
 }
 .cs-model.is-chosen .cs-model-icon {
-  background: #fff;
+  background: var(--cs-surface, #fff);
   box-shadow: 0 0 0 1px var(--cs-lav-2);
 }
 .cs-model-flow li + li::before {
@@ -814,7 +814,7 @@
   gap: 0.5rem;
   padding: 0.4em 0.9em;
   border-radius: 999px;
-  background: #fff;
+  background: var(--cs-surface, #fff);
   border: 1px solid var(--cs-line);
   font-size: 0.85rem;
   font-weight: 500;
@@ -831,7 +831,7 @@
 .cs-lofi-scroll {
   overflow-x: auto;
   border-radius: 18px;
-  background: #fff;
+  background: var(--cs-surface, #fff);
   border: 1px solid var(--cs-line);
   padding: clamp(0.75rem, 2vw, 1.5rem);
 }
@@ -1185,7 +1185,7 @@
   height: auto;
   border-radius: 18px;
   border: 1px solid var(--cs-line);
-  background: #fff;
+  background: var(--cs-surface, #fff);
   box-shadow: 0 24px 50px -34px rgb(23 26 43 / 0.45);
 }
 @media (max-width: 900px) {

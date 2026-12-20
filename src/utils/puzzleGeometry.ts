@@ -95,7 +95,7 @@ export const PROFILES: Record<ProfileName, readonly Segment[]> = {
     [[0.72, 0.4], [0.64, 0.28], [0.64, 0.12]],
     [[0.64, 0], [0.78, 0], [1, 0]],
   ],
-  /** Soft bell, no undercut. Mobile replacement for the knob. */
+  /** Soft bell, no undercut (no longer used by the presets: phones use the same shapes as the website). */
   bell: [
     [[0.22, 0], [0.3, 1], [0.5, 1]],
     [[0.7, 1], [0.78, 0], [1, 0]],
@@ -148,13 +148,13 @@ const single =
   ]
 
 export const SHAPE_PRESETS: Record<PuzzleShape, Preset> = {
-  'large-center-tab': { position: 0.5, size: 310, depth: 100, gap: 150, build: single('knob', 'down', 'bell') },
-  'small-center-tab': { position: 0.5, size: 140, depth: 52, gap: 110, build: single('knob', 'down', 'bell') },
-  'reverse-tab': { position: 0.5, size: 230, depth: 78, gap: 130, build: single('knob', 'up', 'bell') },
+  'large-center-tab': { position: 0.5, size: 310, depth: 100, gap: 150, build: single('knob', 'down') },
+  'small-center-tab': { position: 0.5, size: 140, depth: 52, gap: 110, build: single('knob', 'down') },
+  'reverse-tab': { position: 0.5, size: 230, depth: 78, gap: 130, build: single('knob', 'up') },
   'left-tab': { position: 0.24, size: 230, depth: 70, gap: 160, build: single('block', 'down') },
   'right-tab': { position: 0.76, size: 230, depth: 70, gap: 160, build: single('block', 'down') },
   'asymmetric-tab': { position: 0.36, size: 330, depth: 76, gap: 120, build: single('ramp', 'down') },
-  'large-notch': { position: 0.5, size: 320, depth: 96, gap: 140, build: single('dovetail', 'down', 'block') },
+  'large-notch': { position: 0.5, size: 320, depth: 96, gap: 140, build: single('dovetail', 'down') },
   'double-tab': {
     position: 0.5,
     size: 170,

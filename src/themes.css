@@ -132,3 +132,281 @@
 :root[data-theme='citrus'] .tm[data-hint] .tm-row[data-tm-row='0']::before {
   border-color: var(--tm-deep);
 }
+
+/* ========================================================================== */
+/*  Appearance: semantic surfaces that differ by mode (light values = today's).  */
+/* ========================================================================== */
+:root {
+  --page-bg: var(--c-f7f6f1);
+  --sec-a: var(--c-f7f6f1); /* porcelain sections: hero, timeline, about */
+  --sec-b: var(--c-8fb1d1); /* powder sections: projects, testimonials, contact */
+  --table: var(--c-e8e5dd); /* the surface the pieces slide over */
+  --on-glass: rgb(25 43 59 / 0.85);
+  --pill-bg: color-mix(in srgb, var(--c-f7f6f1) 85%, transparent);
+  --pill-ring: rgb(27 39 51 / 0.1);
+  --pill-active: rgb(27 39 51 / 0.12);
+  --track-off: #8fb1d1;
+  --track-on: #fce281;
+  --knob-off: #f7f6f1;
+  --knob-on: #ff7012;
+  --focus: #3f6b96;
+  --shadow-rgb: 12 24 36;
+  --rim-line: rgb(255 255 255 / 0.55);
+  --rim-line-light: rgb(27 39 51 / 0.14);
+  --accent-ember: var(--c-d2693f);
+  --accent-gold: #d8b95e;
+  --accent-sun: var(--c-f2c3a4);
+}
+
+/* -------- Dark: Midnight Porcelain + Powder Blue --------
+   The site's colours are named after their light-theme values, so dark swaps each role:
+   porcelain surfaces become midnight, ink text becomes warm porcelain, powder blue stays the brand accent. */
+:root[data-mode='dark'] {
+  --c-192b3b: #f3f1e9;
+  --c-1b2733: #f3f1e9;
+  --c-2a3a4a: #c3cfd8;
+  --c-2b4257: #c3cfd8;
+  --c-2f5578: #6f9bc2;
+  --c-3f6b96: #6f9bc2;
+  --c-7fa4c9: #6f9bc2;
+  --c-86a9ca: #6f9bc2;
+  --c-8fb1d1: #a4c6e2;
+  --c-9bbad6: #a4c6e2;
+  --c-c9daea: #344b5d;
+  --c-d2693f: #f08a52;
+  --c-d3dde9: #344b5d;
+  --c-dfe7ef: #223747;
+  --c-dfe8f1: #223747;
+  --c-e8e5dd: #0c1720;
+  --c-eceae3: #1c2f3e;
+  --c-f1efe8: #1c2f3e;
+  --c-f2c3a4: #e99a70;
+  --c-f3e9da: #2b4355;
+  --c-f4f2ec: #192b39;
+  --c-f6f4ee: #192b39;
+  --c-f7f6f1: #101c27;
+  --c-fbfaf6: #223747;
+  --c-fbfbf9: #223747;
+
+  --page-bg: #101c27;
+  --sec-a: #101c27;
+  --sec-b: #142331;
+  --table: #0c1720;
+  --on-glass: #e3e8e8;
+  --pill-bg: rgb(20 35 49 / 0.82);
+  --pill-ring: rgb(164 198 226 / 0.28);
+  --pill-active: rgb(164 198 226 / 0.2);
+  --track-off: #416b91;
+  --track-on: #d8b95e;
+  --knob-off: #f3f1e9;
+  --knob-on: #ff8a24;
+  --focus: #b6d9f2;
+  --shadow-rgb: 0 0 0;
+  --rim-line: rgb(164 198 226 / 0.5);
+  --rim-line-light: rgb(164 198 226 / 0.3);
+  --accent-ember: #f08a52;
+  --accent-gold: #f2d875;
+  --accent-sun: #e99a70;
+}
+
+/* Citrus dark: the same midnight, with Citrus's brighter orange and yellow. */
+:root[data-theme='citrus'][data-mode='dark'] {
+  --c-192b3b: #f6f6f1;
+  --c-1b2733: #f6f6f1;
+  --c-2a3a4a: #c8e6f5;
+  --c-2b4257: #c8e6f5;
+  --c-2f5578: #468fbd;
+  --c-3f6b96: #6aaad6;
+  --c-7fa4c9: #6aaad6;
+  --c-86a9ca: #6aaad6;
+  --c-8fb1d1: #a3d5ed;
+  --c-9bbad6: #a3d5ed;
+  --c-c9daea: #2f4a5f;
+  --c-d3dde9: #2f4a5f;
+  --c-d2693f: #ff8a24;
+  --c-f2c3a4: #fce281;
+  --c-f3e9da: #2b4355;
+  --c-e8e5dd: #0c1720;
+  --c-f1efe8: #1c2f3e;
+  --c-eceae3: #1c2f3e;
+  --c-f4f2ec: #192b39;
+  --c-f6f4ee: #192b39;
+  --c-f7f6f1: #101c27;
+  --c-fbfaf6: #223747;
+  --c-fbfbf9: #223747;
+  --accent-ember: #ff8a24;
+  --accent-gold: #fce281;
+  --accent-sun: #fce281;
+  --track-on: #fce281;
+}
+
+/* ---- The light / dark switch: yellow track and orange knob in light, deep blue track in dark ---- */
+.theme-pill {
+  background: var(--pill-bg);
+  box-shadow: 0 0 0 1px var(--pill-ring);
+  color: var(--color-ink);
+  backdrop-filter: blur(8px);
+}
+.theme-track {
+  background: var(--track-on);
+  box-shadow: 0 0 0 1px var(--pill-ring);
+}
+:root[data-mode='dark'] .theme-track {
+  background: var(--track-off);
+}
+.theme-knob {
+  background: var(--knob-on);
+}
+
+/* Dark testimonials: a deep navy board with slate dots, slate pills and panels with porcelain text, porcelain portraits,
+   orange quote marks and a powder-blue ring where a pill is ready to open. */
+:root[data-mode='dark'] .tm,
+:root[data-theme='citrus'][data-mode='dark'] .tm {
+  --tm-deep: #101c27;
+  --tm-dot-a: #1f3345;
+  --tm-dot-b: #192b39;
+  --tm-lime: #2b4355;
+  --tm-mint: #a4c6e2;
+  --tm-paper: #f3f1e9;
+  --tm-panel: #223747;
+  --tm-wave: #34506a;
+  color: #f3f1e9;
+}
+:root[data-mode='dark'] .tm-glow {
+  box-shadow: none;
+}
+
+/* ---- Dark: surfaces that were hard-coded white or ink in the light theme ---- */
+:root[data-mode='dark'] .work-hint {
+  color: #91a3b1;
+}
+:root[data-mode='dark'] .wb-tag span {
+  color: #e3e8e8;
+  background: rgb(16 28 39 / 0.82);
+}
+:root[data-mode='dark'] .wb-lock {
+  color: #e3e8e8;
+  background: linear-gradient(135deg, rgb(34 55 71 / 0.74) 0%, rgb(20 35 49 / 0.5) 42%, rgb(34 55 71 / 0.68) 58%, rgb(25 43 59 / 0.6) 100%);
+}
+:root[data-mode='dark'] :is(.wb-lock-row input, .xp-gate input) {
+  color: #f3f1e9;
+  background: #142331;
+  border-color: #6286a4;
+}
+:root[data-mode='dark'] :is(.wb-lock-row input, .xp-gate input):focus-visible {
+  border-color: #b6d9f2;
+  box-shadow: 0 0 0 2px #101c27, 0 0 0 4px #6f9bc2;
+}
+:root[data-mode='dark'] :is(.wb-lock-row button, .xp-gate button) {
+  color: #101c27;
+  background: #f3f1e9;
+  border-color: transparent;
+}
+
+/* Contact: porcelain copy on the midnight section (the Citrus light rule forced dark ink here). */
+:root[data-mode='dark'] #contact :is(p, div, footer, ul, a, span).text-ice,
+:root[data-theme='citrus'][data-mode='dark'] #contact :is(p, div, footer, ul, a, span).text-ice {
+  color: #c3cfd8;
+}
+:root[data-mode='dark'] #contact .border-ice,
+:root[data-theme='citrus'][data-mode='dark'] #contact .border-ice {
+  border-color: rgb(164 198 226 / 0.28);
+}
+:root[data-mode='dark'] #contact a:hover {
+  color: #f08a52;
+}
+:root[data-theme='citrus'][data-mode='dark'] #hero span.text-electric {
+  color: #a3d5ed;
+}
+:root[data-theme='citrus'][data-mode='dark'] #hero .hero-name {
+  color: #ff8a24;
+}
+
+/* About: a walnut tray with a powder-blue frame, golden grid lines, an orange arrow block and a clear exit. */
+:root[data-theme='citrus'][data-mode='dark'] .pb-board {
+  background: linear-gradient(rgba(242, 216, 117, 0.16) 1px, transparent 1px) 0 0 / 100% 12.5%,
+    linear-gradient(90deg, rgba(242, 216, 117, 0.16) 1px, transparent 1px) 0 0 / calc(100% / 6) 100%,
+    linear-gradient(#3a2a1e, #2a1e15);
+  --tray-line: #6f9bc2;
+}
+:root[data-theme='citrus'][data-mode='dark'] .pb-exit {
+  background: #2a1e15;
+}
+:root[data-theme='citrus'][data-mode='dark'] .pb-board::before {
+  box-shadow: inset 0 0 0 2px var(--tray-line), inset 0 5px 10px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme='citrus'][data-mode='dark'] .pb-frame {
+  --frame-line: #6f9bc2;
+}
+:root[data-theme='citrus'][data-mode='dark'] .pb-frame::before {
+  background: linear-gradient(150deg, #416b91, #344f68);
+  box-shadow: inset 0 0 0 1.5px #6f9bc2, inset 4px 5px 10px rgba(0, 0, 0, 0.35), inset -3px -3px 6px rgba(164, 198, 226, 0.18);
+}
+:root[data-theme='citrus'][data-mode='dark'] .pb-note,
+:root[data-theme='citrus'][data-mode='dark'] .pb-stats {
+  background: #223747;
+  color: #f3f1e9;
+  box-shadow: 0 0 0 1px #416b91;
+}
+:root[data-theme='citrus'][data-mode='dark'] .pb-stats svg {
+  color: #f2d875;
+}
+
+/* Dark: piece shadows are pure black, joint bevels and seams are powder-blue light instead of white. */
+:root[data-mode='dark'] .ps-shadow-shape {
+  background: rgb(0 0 0 / 0.55);
+}
+:root[data-mode='dark'] .ps-rim-line,
+:root[data-mode='dark'] .ps[data-theme='light'] .ps-rim-line {
+  stroke: rgb(164 198 226 / 0.35);
+}
+:root[data-mode='dark'] .ps-seam-glow,
+:root[data-mode='dark'] .ps-seam path[stroke='#fff'] {
+  stroke: #a4c6e2;
+}
+:root[data-mode='dark'] .ps-seam-sweep {
+  stroke: #cfe6f7;
+}
+
+/* Dark: the phone menu sheet is deep navy, with porcelain links and a powder-blue active link. */
+:root[data-mode='dark'] header [id][hidden] ~ *,
+:root[data-mode='dark'] header > div[id] {
+  background: rgb(16 28 39 / 0.96);
+  color: #f3f1e9;
+}
+:root[data-mode='dark'] header > div[id] a {
+  border-color: rgb(164 198 226 / 0.22);
+}
+:root[data-mode='dark'] header > div[id] a[aria-current='true'] {
+  color: #a4c6e2;
+}
+
+/* Dark: timeline cards are light blue, so their text stays midnight (the section heading stays porcelain). */
+:root[data-mode='dark'] #timeline div.shrink-0.text-navy,
+:root[data-mode='dark'] #timeline div.shrink-0.text-ice {
+  color: #101c27;
+}
+
+/* Dark: the phone hero's intro has no card, just soft porcelain text on the midnight page. */
+:root[data-mode='dark'] .hero-text {
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+  color: #e3e8e8;
+}
+:root[data-mode='dark'] .xp-back:hover {
+  background: #2b4355;
+}
+:root[data-mode='dark'] .ab-back {
+  background: #192b39;
+  color: #f3f1e9;
+  border-color: rgb(164 198 226 / 0.28);
+}
+:root[data-mode='dark'] .pb-btn:hover:not(:disabled) {
+  background: #2b4355;
+  color: #f3f1e9;
+}
+:root[data-mode='dark'] .pb-tip {
+  background: #223747;
+  color: #f3f1e9;
+}

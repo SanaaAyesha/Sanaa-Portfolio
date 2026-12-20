@@ -349,7 +349,7 @@
   padding: clamp(1.25rem, 3vw, 2.5rem);
   border-radius: 22px;
   border: 1px solid var(--cs-line);
-  background: #fff;
+  background: var(--cs-surface, #fff);
   /* One column as wide as the lifecycle row: the divider stops at Review & Pay,
      and the state cards end on the same edge. */
   display: grid;
@@ -378,7 +378,7 @@
   width: 100%;
   border-radius: 10px;
   border: 1px solid var(--ia-line);
-  background: #fff;
+  background: var(--cs-surface, #fff);
 }
 .bj-ia-txt {
   position: relative;
@@ -449,7 +449,7 @@
   padding: 0.9rem 1.2rem;
   border-radius: 10px;
   border: 1px solid var(--ia-line);
-  background: #fff;
+  background: var(--cs-surface, #fff);
 }
 /* A short line into each state... */
 .bj-ia-states > li::before {

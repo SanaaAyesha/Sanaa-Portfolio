@@ -1,28 +1,44 @@
-import { useSyncExternalStore } from 'react'
-import { getTheme, setTheme, subscribeTheme } from '../utils/theme'
+import { useId, useSyncExternalStore } from 'react'
+import { getMode, setMode, subscribeTheme } from '../utils/theme'
 
-/** A switch between the two colour themes: knob to the left for classic, to the right for citrus. */
+/**
+ * Light / dark switch: the sun rolls across the track and becomes a crescent moon,
+ * and the clouds turn into stars (see `.sun-moon` in index.css).
+ */
 export function ThemeToggle({ className = '' }: { className?: string }) {
-  const citrus = useSyncExternalStore(subscribeTheme, getTheme) === 'citrus'
+  const dark = useSyncExternalStore(subscribeTheme, getMode) === 'dark'
+  const maskId = `crescent-${useId().replace(/:/g, '')}`
   return (
     <button
       type="button"
       role="switch"
-      aria-checked={citrus}
-      aria-label="Citrus colour theme"
-      title={citrus ? 'Switch to the classic colours' : 'Switch to the citrus colours'}
-      onClick={() => setTheme(citrus ? 'classic' : 'citrus')}
-      className={`flex h-10 shrink-0 cursor-pointer items-center rounded-full bg-ice/85 px-2 ring-1 ring-ink/10 ${className}`}
+      aria-checked={dark}
+      aria-label="Dark mode"
+      title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={(e) => {
+        const box = e.currentTarget.getBoundingClientRect()
+        setMode(dark ? 'light' : 'dark', { x: box.left + box.width / 2, y: box.top + box.height / 2 })
+      }}
+      className={`flex h-10 shrink-0 cursor-pointer items-center rounded-full ${className}`}
     >
-      <span
-        aria-hidden="true"
-        className="relative block h-6 w-11 rounded-full ring-1 ring-ink/15 transition-colors duration-500"
-        style={{ background: citrus ? '#fce281' : '#8fb1d1' }}
-      >
-        <span
-          className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full shadow transition-transform duration-500 ease-out-expo"
-          style={{ background: citrus ? '#ff7012' : '#f7f6f1', transform: citrus ? 'translateX(1.25rem)' : 'none' }}
-        />
+      <span aria-hidden="true" className={`sun-moon${dark ? ' is-night' : ''}`}>
+        <svg className="sm-orb" viewBox="0 0 20 20">
+          <defs>
+            <mask id={maskId}>
+              <rect width="20" height="20" fill="white" />
+              <circle className="sm-cutout" cx="6.5" cy="10" r="9" fill="black" />
+            </mask>
+          </defs>
+          <circle className="sm-disc" cx="10" cy="10" r="10" mask={`url(#${maskId})`} />
+        </svg>
+        <span className="sm-cloud sm-cloud-left" />
+        <span className="sm-cloud sm-cloud-middle" />
+        <span className="sm-cloud sm-cloud-right" />
+        <span className="sm-cloud sm-cloud-top" />
+        <span className="sm-star sm-star-1" />
+        <span className="sm-star sm-star-2" />
+        <span className="sm-star sm-star-3" />
+        <span className="sm-star sm-star-4" />
       </span>
     </button>
   )

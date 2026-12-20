@@ -8,7 +8,7 @@ import type { Edges } from '../utils/piecePath'
 import type { SectionProps } from './types'
 
 export function ContactBackdrop() {
-  return <div className="absolute inset-0 bg-electric" />
+  return <div className="absolute inset-0 bg-[var(--sec-b)]" />
 }
 
 const field = 'w-full bg-transparent text-[16px] text-ink placeholder:text-ink/80 outline-none md:text-[0.9375rem]'

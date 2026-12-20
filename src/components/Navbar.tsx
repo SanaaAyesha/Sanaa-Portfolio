@@ -68,14 +68,14 @@ export function Navbar({ items, active, theme, onNavigate }: NavbarProps) {
         <a
           href={`#${items[0].id}`}
           onClick={go(0)}
-          className={`group relative z-10 -ml-3 flex items-center gap-2.5 py-2 pr-4 pl-3 font-sans text-[clamp(0.8rem,4.4vw,1rem)] font-semibold tracking-[0.01em] ${open ? '' : pill}`}
+          className={`group relative z-10 -ml-3 flex items-center gap-2.5 py-2 pr-4 pl-3 font-sans text-[clamp(0.8rem,4.4vw,1rem)] font-semibold tracking-[0.01em] ${pill}`}
           aria-label="Sanaa Ayesha, back to top"
         >
           <Logo className="h-7 w-7 transition-transform duration-500 ease-out-expo group-hover:rotate-12" />
           <span className="whitespace-nowrap">Sanaa Ayesha</span>
         </a>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-5 lg:gap-4">
           <ul className={`hidden items-center gap-0.5 p-1 lg:flex ${pill}`}>
             {links.map((item, i) => {
               const index = i + 1
@@ -102,15 +102,15 @@ export function Navbar({ items, active, theme, onNavigate }: NavbarProps) {
               )
             })}
           </ul>
-          <ThemeToggle className="relative z-10 max-lg:mr-2" />
+          <ThemeToggle className="relative z-10" />
           <button
             type="button"
-            className={`relative z-10 -mr-2 flex h-10 items-center gap-3 px-4 font-mono text-[11px] tracking-[0.2em] uppercase lg:hidden ${open ? '' : pill}`}
+            className={`relative z-10 -mr-2 grid h-10 w-10 place-items-center lg:hidden ${pill}`}
+            aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls={menuId}
             onClick={() => setOpen((v) => !v)}
           >
-            <span>{open ? 'Close' : 'Menu'}</span>
             <span aria-hidden="true" className="relative block h-2.5 w-5">
               <span
                 className={`absolute left-0 top-0 h-px w-full bg-current transition-transform duration-500 ease-out-expo ${

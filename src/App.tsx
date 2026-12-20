@@ -11,7 +11,7 @@ import { Testimonials, TestimonialsBackdrop } from './sections/Testimonials'
 import { Timeline, TimelineBackdrop } from './sections/Timeline'
 import type { SectionProps } from './sections/types'
 import { TRANSITIONS } from './data/transitions'
-import { getTheme, subscribeTheme } from './utils/theme'
+import { getMode, getTheme, subscribeTheme } from './utils/theme'
 
 interface SectionDef {
   id: string
@@ -30,51 +30,51 @@ interface SectionDef {
  * edges and scroll transitions are generated from this list.
  */
 const SECTIONS: SectionDef[] = [
-  { id: 'hero', label: 'Home', theme: 'light', background: 'var(--c-f7f6f1)', Backdrop: HeroBackdrop, Component: Hero },
+  { id: 'hero', label: 'Home', theme: 'light', background: 'var(--sec-a)', Backdrop: HeroBackdrop, Component: Hero },
   {
     id: 'projects',
     label: 'Projects',
     theme: 'light',
-    background: 'var(--c-8fb1d1)',
+    background: 'var(--sec-b)',
     Backdrop: ProjectsBackdrop,
     Component: Projects,
-    seamColor: 'var(--c-f7f6f1)',
+    seamColor: 'var(--sec-a)',
   },
   {
     id: 'timeline',
     label: 'Timeline',
     theme: 'light',
-    background: 'var(--c-f7f6f1)',
+    background: 'var(--sec-a)',
     Backdrop: TimelineBackdrop,
     Component: Timeline,
-    seamColor: 'var(--c-8fb1d1)',
+    seamColor: 'var(--sec-b)',
   },
   {
     id: 'testimonials',
     label: 'Testimonials',
     theme: 'light',
-    background: 'var(--c-8fb1d1)',
+    background: 'var(--sec-b)',
     Backdrop: TestimonialsBackdrop,
     Component: Testimonials,
-    seamColor: 'var(--c-f7f6f1)',
+    seamColor: 'var(--sec-a)',
   },
   {
     id: 'about',
     label: 'About',
     theme: 'light',
-    background: 'var(--c-f7f6f1)',
+    background: 'var(--sec-a)',
     Backdrop: AboutBackdrop,
     Component: About,
-    seamColor: 'var(--c-8fb1d1)',
+    seamColor: 'var(--sec-b)',
   },
   {
     id: 'contact',
     label: 'Contact',
     theme: 'dark',
-    background: 'var(--c-8fb1d1)',
+    background: 'var(--sec-b)',
     Backdrop: ContactBackdrop,
     Component: Contact,
-    seamColor: 'var(--c-f7f6f1)',
+    seamColor: 'var(--sec-a)',
   },
 ]
 
@@ -94,15 +94,65 @@ export default function App() {
   const lenisRef = useSmoothScroll()
   const { active, topIndex, scrollToIndex } = usePuzzleScroll(stageRef, { transitions: TRANSITIONS, lenisRef })
 
-  // The phone browser's top bar (Android Chrome, Safari tab bar) takes the colour of the section at the top, in either theme.
-  const theme = useSyncExternalStore(subscribeTheme, getTheme)
+  // The phone's status bar and browser bars take the colour of whichever section is at that screen edge
+  // (e.g. porcelain at the top and blue at the bottom while two pieces are mid-transition), in either theme.
+  const theme = useSyncExternalStore(subscribeTheme, () => getTheme() + getMode())
+  const topEdgeRef = useRef<HTMLDivElement>(null)
+  const bottomEdgeRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const probe = document.createElement('i')
-    probe.style.background = SECTIONS[topIndex]?.background ?? SECTIONS[0].background
-    document.body.appendChild(probe)
-    const colour = getComputedStyle(probe).backgroundColor
-    probe.remove()
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour)
+    const cache = new Map<string, string>()
+    const resolve = (background: string) => {
+      const hit = cache.get(background)
+      if (hit) return hit
+      const probe = document.createElement('i')
+      probe.style.background = background
+      document.body.appendChild(probe)
+      const colour = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      cache.set(background, colour)
+      return colour
+    }
+    const colourAt = (y: number) => {
+      for (const el of document.elementsFromPoint(window.innerWidth / 2, y)) {
+        const id = el.closest('[data-puzzle-section]')?.id
+        const def = SECTIONS.find((s) => s.id === id)
+        if (def) return resolve(def.background)
+      }
+      return null
+    }
+    const ios = document.documentElement.dataset.platform === 'ios'
+    // iOS: the table behind the stage must be yellow too (the stage ends above the browser bar).
+    if (ios) document.body.style.background = resolve('var(--table)')
+    let frame = 0
+    const update = () => {
+      frame = 0
+      // Top: the piece above the one on screen (its tab pokes in at the top); bottom: the yellow table.
+      const own = colourAt(1) ?? resolve(SECTIONS[topIndex]?.background ?? SECTIONS[0].background)
+      const above = SECTIONS[topIndex - 1]
+      const top = ios && topIndex > 0 && above && colourAt(window.innerHeight * 0.5) === own ? resolve(above.background) : own
+      // The first section rests flush with the bottom: no yellow stripe there.
+      const bottom = !ios ? own : topIndex === 0 && colourAt(window.innerHeight - 24) === own ? own : resolve('var(--table)')
+      if (topEdgeRef.current) topEdgeRef.current.style.background = top
+      if (bottomEdgeRef.current) bottomEdgeRef.current.style.background = bottom
+      if (ios) document.documentElement.style.setProperty('--stage-bg', top)
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', top)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    cache.clear()
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    // Section pieces move by GSAP transforms (not native scroll), so also follow the frame clock while they animate.
+    const gsapTick = window.setInterval(schedule, 100)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.clearInterval(gsapTick)
+      cancelAnimationFrame(frame)
+      document.body.style.background = ''
+    }
   }, [topIndex, theme])
 
   const goTo = useCallback(
@@ -151,6 +201,9 @@ export default function App() {
         theme={SECTIONS[topIndex]?.theme ?? 'dark'}
         onNavigate={scrollToIndex}
       />
+
+      <div ref={topEdgeRef} aria-hidden="true" className="edge-strip edge-top" />
+      <div ref={bottomEdgeRef} aria-hidden="true" className="edge-strip edge-bottom" />
 
       <main id="main" ref={stageRef} className="stage">
         {pieces}

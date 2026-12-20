@@ -58,7 +58,7 @@ export function Hero({ goTo }: SectionProps) {
           {hero.subtitle}
         </p>
 
-        <div data-reveal="fade" className="flex items-center gap-6">
+        <div data-reveal="fade" className="hero-cta flex items-center gap-6">
           <a
             href="#projects"
             onClick={(e) => {
@@ -83,6 +83,11 @@ export function Hero({ goTo }: SectionProps) {
           </a>
         </div>
       </div>
+      <p data-puzzle-avoid className="hero-scroll" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </p>
     </SectionContent>
   )
 }

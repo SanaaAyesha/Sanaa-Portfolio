@@ -670,7 +670,7 @@
   height: 46px;
   border-radius: 50%;
   border: 1px solid var(--cs-line);
-  background: #fff;
+  background: var(--cs-surface, #fff);
   color: var(--cs-accent);
   cursor: pointer;
   transition: transform 0.2s var(--cs-ease), border-color 0.2s, background 0.2s;
@@ -723,7 +723,7 @@
   transition: background 0.2s, color 0.2s;
 }
 .pn-speed button[aria-pressed='true'] {
-  background: #fff;
+  background: var(--cs-surface, #fff);
   color: var(--cs-accent);
   box-shadow: 0 1px 3px rgba(32, 39, 31, 0.12);
 }

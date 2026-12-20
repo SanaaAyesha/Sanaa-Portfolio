@@ -1,0 +1,281 @@
+/* Dark appearance for the six case studies. Each page keeps its own accent; only the surfaces and text change.
+   Loaded after the page styles, and scoped to html[data-mode='dark'], so the light pages are untouched. */
+
+:root[data-mode='dark'] .cs {
+  --cs-surface: #1a1930;
+  color-scheme: dark;
+  --cs-shadow-rgb: 0 0 0;
+}
+:root[data-mode='dark'] .cs ::selection {
+  background: var(--cs-lav-2);
+  color: var(--cs-ink);
+}
+
+/* Vault: indigo night, a lighter purple accent. */
+:root[data-mode='dark'] .cs {
+  --cs-bg: #12111f;
+  --cs-lav: #1b1a33;
+  --cs-lav-2: #2a2850;
+  --cs-ink: #eeecf8;
+  --cs-ink-2: #bdbbd3;
+  --cs-mute: #918fae;
+  --cs-line: #2b2947;
+  --cs-accent: #8d7dff;
+  --cs-accent-soft: #a89dff;
+}
+/* Penster: forest at night. */
+:root[data-mode='dark'] .cs.cs-penster {
+  --cs-surface: #17251c;
+  --cs-bg: #0e1913;
+  --cs-lav: #16251c;
+  --cs-lav-2: #21382a;
+  --cs-ink: #ebf1e7;
+  --cs-ink-2: #b9c5b4;
+  --cs-mute: #8b9987;
+  --cs-line: #263a2c;
+  --cs-accent: #66cf73;
+  --cs-accent-soft: #8fdc94;
+  --pn-card: #17251c;
+  --pn-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 30px -12px rgba(0, 0, 0, 0.55);
+}
+/* My Skin: deep aubergine, soft indigo. */
+:root[data-mode='dark'] .cs.cs-ms {
+  --cs-surface: #1f1b33;
+  --cs-bg: #15121f;
+  --cs-lav: #1f1b33;
+  --cs-lav-2: #2e2850;
+  --cs-ink: #f0edf8;
+  --cs-ink-2: #c0bbd2;
+  --cs-mute: #928da8;
+  --cs-line: #2d2842;
+  --cs-accent: #8e7dff;
+  --cs-accent-soft: #a99dff;
+  --ms-peach: #3a2a2a;
+}
+/* Bajaj: midnight blue. */
+:root[data-mode='dark'] .cs.cs-bajaj {
+  --cs-surface: #132538;
+  --cs-bg: #0c1723;
+  --cs-lav: #132538;
+  --cs-lav-2: #1c3855;
+  --cs-ink: #e9f0f8;
+  --cs-ink-2: #b5c3d5;
+  --cs-mute: #8598ae;
+  --cs-line: #22364d;
+  --cs-accent: #5b9bea;
+  --cs-accent-soft: #82b4f2;
+  --bj-card: #132538;
+  --bj-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 34px -18px rgba(0, 0, 0, 0.6);
+}
+/* Avizva: warm charcoal, a lifted coral. */
+:root[data-mode='dark'] .cs.cs-avizva {
+  --cs-surface: #221918;
+  --cs-bg: #181312;
+  --cs-lav: #261b1a;
+  --cs-lav-2: #3a2826;
+  --cs-ink: #f4ece9;
+  --cs-ink-2: #cfc1bd;
+  --cs-mute: #a39591;
+  --cs-line: #382b29;
+  --cs-accent: #e5726f;
+  --cs-accent-soft: #ec9c99;
+  --av-card: #221918;
+  --av-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 36px -20px rgba(0, 0, 0, 0.6);
+}
+/* GOYOLO: ink with the brand's blue, pink, orange and yellow. */
+:root[data-mode='dark'] .cs.cs-goyolo {
+  --cs-surface: #1a1b2c;
+  --cs-bg: #11121e;
+  --cs-lav: #1f1a2c;
+  --cs-lav-2: #35243d;
+  --cs-ink: #f2f1f8;
+  --cs-ink-2: #c1c0d2;
+  --cs-mute: #9594aa;
+  --cs-line: #2a2b40;
+  --cs-accent: #5aa5f5;
+  --cs-accent-soft: #86bef8;
+  --gy-card: #1a1b2c;
+  --gy-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 36px -22px rgba(0, 0, 0, 0.6);
+}
+
+/* The shared top bar's back button and title strip. */
+:root[data-mode='dark'] .cs-back {
+  background: var(--cs-surface);
+  border-color: var(--cs-line);
+  color: var(--cs-ink);
+}
+:root[data-mode='dark'] .cs-back:hover {
+  border-color: var(--cs-accent);
+}
+
+/* ── Artwork keeps its own pixels: screenshots and wireframes sit on a white mat inside the dark page. ── */
+:root[data-mode='dark'] :is(.cs-phone img, .cs-flow-screen img, .cs-lofi-scroll, .gy-shot-frame, .gy-phone, .gy-zoom.is-contain) {
+  background: #fff;
+}
+:root[data-mode='dark'] .gy-phone.is-wide {
+  background: #f4f1e6;
+}
+:root[data-mode='dark'] .cs-bajaj .cs-lofi-scroll {
+  background: #fff;
+  border-radius: 14px;
+  padding: 0.5rem;
+}
+:root[data-mode='dark'] .cs-bajaj .cs-lofi-scroll img {
+  mix-blend-mode: normal;
+  filter: none;
+}
+
+/* ── Pale tints become low-light tints of the same hue. ── */
+:root[data-mode='dark'] .cs-model.is-rejected {
+  background: var(--cs-lav);
+}
+:root[data-mode='dark'] .cs-model.is-chosen {
+  background: linear-gradient(160deg, var(--cs-surface), var(--cs-lav-2));
+}
+:root[data-mode='dark'] .cs-model-icon {
+  background: var(--cs-lav-2);
+}
+:root[data-mode='dark'] .is-rejected .cs-model-verdict {
+  background: rgb(240 100 100 / 0.18);
+  color: #ffb3b3;
+}
+:root[data-mode='dark'] .is-close .cs-model-verdict {
+  background: rgb(80 200 110 / 0.18);
+  color: #9be3a8;
+}
+
+/* Avizva */
+:root[data-mode='dark'] .cs-avizva :is(.av-goal, .av-eco-n, .av-contrib-icon) {
+  background: #3d2a28;
+}
+:root[data-mode='dark'] .cs-avizva .av-contrib-grid li:hover .av-contrib-icon {
+  background: #523735;
+}
+:root[data-mode='dark'] .cs-avizva .cs-hero-wash {
+  background: radial-gradient(closest-side, #8f3f3d, #3d2220 55%, transparent);
+  opacity: 0.6;
+}
+/* Bajaj */
+:root[data-mode='dark'] .cs-bajaj .bj-card-icon {
+  background: var(--bj-ico-bg, #2a2420);
+}
+:root[data-mode='dark'] .cs-bajaj .bj-ia-trail li.is-current .bj-ia-shell {
+  background: #1c3855;
+}
+/* GOYOLO */
+:root[data-mode='dark'] .cs-goyolo .cs-hero-wash {
+  background: radial-gradient(closest-side, #5a2f63, #3a3320 55%, transparent);
+  opacity: 0.55;
+}
+:root[data-mode='dark'] .cs-goyolo .gy-app {
+  background: #232234;
+}
+:root[data-mode='dark'] .cs-goyolo .gy-app.is-mine {
+  background: #5a3324;
+}
+:root[data-mode='dark'] .cs-goyolo :is(.gy-app, .gy-app.is-mine) {
+  --app-ink: #f2f1f8;
+}
+:root[data-mode='dark'] .cs-goyolo :is(.gy-app h3, .gy-app-by, .gy-app-q, .gy-app-q span) {
+  color: var(--cs-ink);
+}
+:root[data-mode='dark'] .cs-goyolo .gy-app-q span,
+:root[data-mode='dark'] .cs-goyolo .gy-app-by {
+  color: var(--cs-mute);
+}
+:root[data-mode='dark'] .cs-goyolo .gy-countdown {
+  background: #3a2036;
+  border-color: #8a4f7c;
+  color: #f3a5d6;
+}
+:root[data-mode='dark'] .cs-goyolo .gy-countdown[data-low] {
+  background: #3a2418;
+  border-color: #b4581f;
+  color: #ffa070;
+}
+:root[data-mode='dark'] .cs-goyolo .gy-principles {
+  background: #2a1c26;
+}
+:root[data-mode='dark'] .cs-goyolo .gy-toggle,
+:root[data-mode='dark'] .cs-goyolo .gy-swatches button,
+:root[data-mode='dark'] .cs-goyolo .gy-tabs button:hover {
+  background: var(--cs-surface);
+}
+:root[data-mode='dark'] .cs-goyolo .gy-toggle-thumb {
+  background: var(--cs-accent);
+}
+:root[data-mode='dark'] .cs-goyolo .gy-toggle button[aria-selected='true'] {
+  color: #0b0c14;
+}
+/* My Skin */
+:root[data-mode='dark'] .cs-ms .ms-hero {
+  background: linear-gradient(180deg, #15121f, #241d42);
+}
+:root[data-mode='dark'] .cs-ms :is(.ms-pinned, .ms-brief p, .ms-person-body, .ms-journey tbody th, .ms-compare tbody th, .ms-dots-field span) {
+  background: var(--cs-lav);
+}
+:root[data-mode='dark'] .cs-ms .ms-dots-label {
+  background: linear-gradient(90deg, #3a2040, var(--cs-lav));
+}
+:root[data-mode='dark'] .cs-ms .ms-journey-who {
+  background: linear-gradient(90deg, #14352d, #1b2a30);
+}
+:root[data-mode='dark'] .cs-ms :is(.ms-journey thead th, .ms-journey-cards h3) {
+  background: #1d5a4a;
+  color: #e9fff8;
+}
+:root[data-mode='dark'] .cs-ms .ms-mood-face {
+  background: #3b2f66;
+}
+/* Penster */
+:root[data-mode='dark'] .cs-penster :is(.pn-chip, .pn-type-card, .pn-components) {
+  background: var(--pn-card);
+}
+:root[data-mode='dark'] .cs-penster .pn-closing {
+  background: linear-gradient(to bottom, transparent, #123a22 45%, #0f3019);
+}
+:root[data-mode='dark'] .cs-penster .cs-hero-wash {
+  background: radial-gradient(closest-side, #2f7a3b, #14301d 55%, transparent);
+  opacity: 0.6;
+}
+:root[data-mode='dark'] .cs-penster .pn-timeline button:hover {
+  background: #21382a;
+}
+:root[data-mode='dark'] .is-chosen .cs-model-verdict {
+  background: color-mix(in srgb, var(--cs-accent) 20%, transparent);
+  color: color-mix(in srgb, var(--cs-accent-soft) 60%, white);
+}
+
+/* Illustrations drawn on white (blended into a light page with multiply) sit on a light mat instead. */
+:root[data-mode='dark'] .cs-penster .pn-problem-figure {
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 28px;
+  background: #eef1ea;
+}
+/* My Skin's sketched bubble cluster: white-backed slices need a cream mat to multiply onto. */
+:root[data-mode='dark'] .cs-ms .ms-patterns {
+  background: #f4efe9;
+  border-radius: 28px;
+}
+
+/* GOYOLO tones: the tint behind each colour becomes a deep version of it; the colour itself is lifted for contrast. */
+:root[data-mode='dark'] .cs-goyolo [data-tone='blue'] {
+  --t: #5aa5f5;
+  --t-soft: #182a47;
+}
+:root[data-mode='dark'] .cs-goyolo [data-tone='pink'] {
+  --t: #f08ccb;
+  --t-soft: #35203a;
+}
+:root[data-mode='dark'] .cs-goyolo [data-tone='orange'] {
+  --t: #ff8a5c;
+  --t-soft: #3a2418;
+}
+:root[data-mode='dark'] .cs-goyolo [data-tone='yellow'] {
+  --t: #f2d875;
+  --t-soft: #353016;
+}
+:root[data-mode='dark'] .cs-goyolo .gy-tracker li[data-state='now'] .gy-tracker-n,
+:root[data-mode='dark'] .cs-goyolo .gy-tracker li[data-state='done'] .gy-tracker-n {
+  color: #101219;
+}

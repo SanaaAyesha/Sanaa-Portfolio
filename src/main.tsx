@@ -5,6 +5,7 @@ import { AboutRoute } from './about/AboutRoute'
 import { CaseStudyRoute } from './case-study/CaseStudyRoute'
 import './index.css'
 import './themes.css'
+import './case-study/caseStudyDark.css'
 import { restoreTheme } from './utils/theme'
 import { guardImages } from './utils/guardImages'
 

@@ -10,7 +10,7 @@ import { TALL_BOARD, WIDE_BOARD } from '../utils/workBoard'
 import type { SectionProps } from './types'
 
 export function ProjectsBackdrop() {
-  return <div className="absolute inset-0 bg-[var(--c-8fb1d1)]" />
+  return <div className="absolute inset-0 bg-[var(--sec-b)]" />
 }
 
 function useMediaQuery(query: string) {
