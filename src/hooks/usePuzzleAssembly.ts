@@ -18,7 +18,7 @@ export const puzzleConfig = {
   mousePush: 12,
 }
 
-const IMAGE_SRC = '/portrait.png'
+const IMAGE_SRC = '/portrait.webp'
 /** Seconds after the last piece lands until the visual impact (the dip in the portrait's scale). The sound's peak lands here. */
 const IMPACT_DELAY = 0.075
 
@@ -274,7 +274,10 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
       const ch = th / puzzleConfig.rows
 
       const avoid: Rect[] = []
-      section?.querySelectorAll<HTMLElement>('h1, [data-puzzle-avoid]').forEach((el) => {
+      // The navbar's pills count as text too.
+      const nav = document.querySelector<HTMLElement>('header')
+      const texts = [...(section?.querySelectorAll<HTMLElement>('h1, [data-puzzle-avoid]') ?? []), ...(nav ? [nav] : [])]
+      texts.forEach((el) => {
         const b = el.getBoundingClientRect()
         avoid.push({ x: b.left - rects.canvas.left, y: b.top - rects.canvas.top, w: b.width, h: b.height })
       })
@@ -647,6 +650,7 @@ export function usePuzzleAssembly(canvasRef: RefObject<HTMLCanvasElement | null>
       void snapAudio.preload()
       if (!reduced) window.setTimeout(getWaterMap, 400)
     }
+    img.fetchPriority = 'high' // the hero picture goes first; the section photos can wait
     img.src = IMAGE_SRC
 
     const ro = new ResizeObserver(scheduleRefresh)

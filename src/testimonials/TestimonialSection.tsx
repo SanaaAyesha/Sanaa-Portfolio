@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { testimonials, type Testimonial } from '../data/testimonials'
-import { fallbackPlan, planLayout, type Plan } from './layoutPlan'
+import { fallbackPlan, planLayoutAsync, type Plan } from './layoutPlan'
 import { useTestimonialAnimation } from './useTestimonialAnimation'
 import './testimonials.css'
 
@@ -72,6 +72,9 @@ export function TestimonialSection() {
   const grid = useMemo(() => buildGrid(plan), [plan])
 
   // Work out where every review goes so that all of them can be open at once without touching.
+  const lastInputs = useRef('')
+  const planned = useRef(false)
+  const run = useRef(0)
   const recompute = useCallback(() => {
     const el = root.current
     const board = el?.querySelector<HTMLElement>('[data-tm-stage]')
@@ -90,17 +93,43 @@ export function TestimonialSection() {
         }),
       ),
     )
-    const next = planLayout({ inner, panels, labels, width: board.clientWidth, height: roomBelowHeading(el), narrow: phone })
-    setPlan((prev) => {
-      if (samePlan(prev, next)) {
-        requestAnimationFrame(refit)
-        return prev
-      }
-      return next
+    // The same measurements as last time give the same plan: skip the (slow) planning.
+    const loaded = document.fonts ? Array.from(document.fonts).filter((f) => f.status === 'loaded').length : 0
+    const inputs = [board.clientWidth, roomBelowHeading(el), phone, loaded, ...labels].join('|')
+    if (inputs === lastInputs.current) return
+    lastInputs.current = inputs
+    planned.current = true
+    const mine = ++run.current // a newer request cancels this one
+    void planLayoutAsync(
+      { inner, panels, labels, width: board.clientWidth, height: roomBelowHeading(el), narrow: phone },
+      () => run.current !== mine,
+    ).then((next) => {
+      if (!next) return
+      setPlan((prev) => {
+        if (samePlan(prev, next)) {
+          requestAnimationFrame(refit)
+          return prev
+        }
+        return next
+      })
     })
   }, [refit])
+  useEffect(() => () => void run.current++, [])
+  // The reviews sit well below the first screen, so the first plan waits until the page has painted and
+  // the browser is idle (measuring them is the slowest thing on the page). The placeholder plan covers the gap.
   useLayoutEffect(() => {
-    recompute()
+    if (planned.current) {
+      recompute()
+      return
+    }
+    // Safari has no requestIdleCallback.
+    const win = window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
+    if (!win.requestIdleCallback) {
+      const t = window.setTimeout(recompute, 200)
+      return () => window.clearTimeout(t)
+    }
+    const id = win.requestIdleCallback(() => recompute(), { timeout: 1200 })
+    return () => win.cancelIdleCallback?.(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [narrow])
   useLayoutEffect(() => {
@@ -112,6 +141,8 @@ export function TestimonialSection() {
     if (!board) return
     let raf = 0
     const again = () => {
+      // Before the first plan exists, leave it to the idle-time run above.
+      if (!planned.current) return
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(recompute)
     }

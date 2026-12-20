@@ -1,3 +1,23 @@
 {
-  "rewrites": [{ "source": "/work/:slug", "destination": "/index.html" }, { "source": "/about", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/work/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)\\.(jpg|jpeg|png|webp|svg|mp3|mp4)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
+    }
+  ]
 }

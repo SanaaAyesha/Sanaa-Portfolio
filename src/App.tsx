@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, type ComponentType } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type ComponentType } from 'react'
 import { Navbar } from './components/Navbar'
 import { PuzzleSection, type SectionTheme } from './components/PuzzleSection'
 import { usePuzzleScroll } from './hooks/usePuzzleScroll'
@@ -11,6 +11,7 @@ import { Testimonials, TestimonialsBackdrop } from './sections/Testimonials'
 import { Timeline, TimelineBackdrop } from './sections/Timeline'
 import type { SectionProps } from './sections/types'
 import { TRANSITIONS } from './data/transitions'
+import { getTheme, subscribeTheme } from './utils/theme'
 
 interface SectionDef {
   id: string
@@ -92,6 +93,17 @@ export default function App() {
   // Order matters: the smooth scroller must exist before the puzzle timeline is built.
   const lenisRef = useSmoothScroll()
   const { active, topIndex, scrollToIndex } = usePuzzleScroll(stageRef, { transitions: TRANSITIONS, lenisRef })
+
+  // The phone browser's top bar (Android Chrome, Safari tab bar) takes the colour of the section at the top, in either theme.
+  const theme = useSyncExternalStore(subscribeTheme, getTheme)
+  useEffect(() => {
+    const probe = document.createElement('i')
+    probe.style.background = SECTIONS[topIndex]?.background ?? SECTIONS[0].background
+    document.body.appendChild(probe)
+    const colour = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour)
+  }, [topIndex, theme])
 
   const goTo = useCallback(
     (id: string) => {

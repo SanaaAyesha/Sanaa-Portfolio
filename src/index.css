@@ -275,11 +275,15 @@
 .hero-portrait {
   position: relative;
   flex: 1 1 0;
-  align-self: flex-end;
+  align-self: center;
   min-height: 7rem;
   max-height: min(52vh, 92vw);
-  /* Room at the side for the hint, which is wider than a small portrait. */
-  margin: 0 max(4vw, 8.5rem - 30vw) 1rem 0;
+  /* Between the headline and the intro (the other blocks keep order 0 and 2). */
+  order: 1;
+  margin: 0 0 1rem;
+}
+.hero-copy {
+  order: 2;
 }
 .hero-title {
   /* Its longest line always fits on one line. */
@@ -288,6 +292,28 @@
 .hero-text {
   max-width: 40rem;
   font-size: clamp(0.85rem, min(3.9vw, 2.1vh), 1.2rem);
+}
+/* Upright windows: the intro sits on a card, and the portrait stands on the card's top edge. */
+@media (orientation: portrait) {
+  /* The greeting and headline ride a little higher, leaving air above the picture without shrinking it. */
+  .hero-lead {
+    position: relative;
+    top: -2rem;
+  }
+  .hero-portrait {
+    margin-bottom: 0;
+  }
+  .hero-copy {
+    margin-top: 0;
+  }
+  .hero-text {
+    width: 100%;
+    max-width: none;
+    padding: 1.1rem 1.25rem;
+    border-radius: 1.25rem;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(27 39 51 / 0.07), 0 10px 28px -14px rgb(27 39 51 / 0.25);
+  }
 }
 /* Windows wider than tall: side by side. */
 @media (orientation: landscape) {

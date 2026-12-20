@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { usePuzzleAssembly } from '../hooks/usePuzzleAssembly'
 
 /**
- * Canvas layer behind the hero copy. It cuts /portrait.png into jigsaw pieces,
+ * Canvas layer behind the hero copy. It cuts /portrait.webp into jigsaw pieces,
  * scatters them across the hero and assembles them over [data-puzzle-target].
  */
 export function PuzzlePortrait() {

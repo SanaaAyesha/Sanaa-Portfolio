@@ -120,35 +120,50 @@ interface Input {
   narrow: boolean
 }
 
-export function planLayout({ inner, panels, labels, width, height, narrow }: Input): Plan {
-  const prev = inner.style.getPropertyValue('--cols')
-  const prevScale = inner.style.getPropertyValue('--tm-scale')
+/** The whole search, as a generator that pauses between attempts so it can be run in small slices. */
+function* planSteps({ inner, panels: livePanels, labels, width, height, narrow }: Input): Generator<void, Plan, void> {
   const gap = width * 0.011
-  const saved = panels.map((p) => [p.style.left, p.style.width, p.style.minHeight] as const)
+  // Measure copies in a hidden twin of the board, next to the real one. Changing --cols on the real board would
+  // make the browser restyle its ~1,500 circles for every single reading; the twin holds only the five reviews.
+  const probe = inner.cloneNode(false) as HTMLElement
+  probe.removeAttribute('id')
+  probe.setAttribute('aria-hidden', 'true')
+  probe.style.cssText += `;position:absolute;left:0;top:0;width:${inner.offsetWidth}px;visibility:hidden;pointer-events:none`
+  const panels = livePanels.map((p) => probe.appendChild(p.cloneNode(true) as HTMLElement))
+  inner.parentElement!.appendChild(probe)
   let fallback: { plan: Plan; px: number } | null = null
+  // Measuring is the slow part (each reading forces the browser to lay the page out), and the blocks do
+  // not depend on `tight`: measure once per text size and column count, then reuse for both.
+  const measured = new Map<string, Block[]>()
   // Measure every review at its normal line spacing, not one an earlier layout had opened up.
   panels.forEach((p) => p.querySelector('p')!.style.removeProperty('line-height'))
   try {
     // At full text size first: with a spare circle row between the shelves, then without it. Only if
     // nothing fits, the review text is made a little smaller (never below 72%).
     for (const scale of SCALES) for (const tight of [false, true]) for (let cols = narrow ? 6 : 12; cols <= 26; cols++) {
+      yield
       const cell = (width - (cols - 1) * gap) / cols
       const pitch = cell + gap
       // Two rows are kept back for the circles above and below the reviews (one when tight).
       const maxRows = Math.floor((height + gap) / pitch) - (tight ? 1 : 2)
-      inner.style.setProperty('--cols', String(cols))
-      inner.style.setProperty('--tm-scale', String(scale))
       // Small circles make a tiny pill: make it taller and wider so the name and portrait stay readable and tappable.
       const pr = cell < 34 ? 2 : 1
       const rowH = pr * cell + (pr - 1) * gap
       // Each pill is only as many circles long as its own name and job title need: portrait, gap, padding, text.
       const pillCols = (n: number) => Math.min(cols - 1, Math.max(3, Math.ceil((rowH + 2 * gap + PILL_PADDING + labels[n]) / pitch)))
       // Smallest block (fewest circles) that holds each review.
-      const blocks: Block[] = panels.map((p, n) => {
+      const key = `${scale}|${cols}`
+      let blocks = measured.get(key)
+      if (!blocks) {
+      probe.style.setProperty('--cols', String(cols))
+      probe.style.setProperty('--tm-scale', String(scale))
+      blocks = panels.map((p, n) => {
         let pick: Block | null = null
         const pc = pillCols(n)
         const minW = Math.max(MIN_W, pc + 1)
         for (let w = Math.min(minW, cols); w <= cols; w++) {
+          // A wider block needs at least two rows, so it cannot beat one already found at 2w or less.
+          if (pick && w * 2 >= pick.w * pick.rows) break
           p.style.left = '0px'
           // 2px narrower than the real card: a line that only just fits here must not wrap to one more when it renders.
           p.style.width = `${w * cell + (w - 1) * gap - 2}px`
@@ -160,6 +175,8 @@ export function planLayout({ inner, panels, labels, width, height, narrow }: Inp
         }
         return pick ?? { n, w: cols, rows: MAX_ROWS, pr, pc }
       })
+      measured.set(key, blocks)
+      }
       const { shelves, height: used } = pack(blocks, cols)
       const spaced = used + shelves.length - 1
       const px = (used + shelves.length - 1) * pitch
@@ -169,15 +186,38 @@ export function planLayout({ inner, panels, labels, width, height, narrow }: Inp
       if (!fallback || px < fallback.px) fallback = { plan: place(shelves, cols, false, tight, scale), px }
     }
   } finally {
-    panels.forEach((p, i) => {
-      p.style.left = saved[i][0]
-      p.style.width = saved[i][1]
-      p.style.minHeight = saved[i][2]
-    })
-    if (prev) inner.style.setProperty('--cols', prev)
-    else inner.style.removeProperty('--cols')
-    if (prevScale) inner.style.setProperty('--tm-scale', prevScale)
-    else inner.style.removeProperty('--tm-scale')
+    probe.remove()
   }
   return fallback!.plan
+}
+
+/** The plan, worked out in one go. */
+export function planLayout(input: Input): Plan {
+  const steps = planSteps(input)
+  let r = steps.next()
+  while (!r.done) r = steps.next()
+  return r.value
+}
+
+/**
+ * The same plan, worked out in slices of a few milliseconds so the page keeps scrolling and animating
+ * meanwhile. Resolves with null if `stale()` turns true first (a newer plan was asked for).
+ */
+export function planLayoutAsync(input: Input, stale: () => boolean): Promise<Plan | null> {
+  return new Promise((resolve) => {
+    const steps = planSteps(input)
+    const run = () => {
+      if (stale()) {
+        steps.return(undefined as never) // runs the clean-up (removes the hidden measuring copy)
+        resolve(null)
+        return
+      }
+      const until = performance.now() + 8
+      let r = steps.next()
+      while (!r.done && performance.now() < until) r = steps.next()
+      if (r.done) resolve(r.value)
+      else setTimeout(run, 0)
+    }
+    run()
+  })
 }

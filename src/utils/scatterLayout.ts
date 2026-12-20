@@ -46,13 +46,15 @@ export function scatterLayout(o: ScatterOptions): Scatter[] {
   const tcx = o.target.x + o.target.w / 2
   const tcy = o.target.y + o.target.h / 2
   const out: Scatter[] = []
+  // Clear of text by the piece's own half-size, plus how far it drifts or is nudged by the pointer.
+  const pad = o.cell * 0.9 + 28
 
   for (let i = 0; i < o.count; i++) {
     const roll = rnd()
     const cls = roll < 0.34 ? 'near' : roll < 0.7 || !o.allowOffscreen ? 'mid' : 'off'
     let x = 0
     let y = 0
-    for (let attempt = 0; attempt < 16; attempt++) {
+    for (let attempt = 0; attempt < 40; attempt++) {
       if (cls === 'near') {
         const a = rnd() * Math.PI * 2
         const rx = o.target.w * (0.55 + rnd() * 0.55)
@@ -71,9 +73,25 @@ export function scatterLayout(o: ScatterOptions): Scatter[] {
         else [x, y] = [-w * far * 0.5, rnd() * h]
       }
       const onTarget = inside(o.target, x, y, -o.target.w * 0.12)
-      const onCopy = o.avoid.some((r) => inside(r, x, y, o.cell * 0.4))
+      const onCopy = o.avoid.some((r) => inside(r, x, y, pad))
       const onScreen = x > 0 && x < w && y > 0 && y < h
       if (!onTarget && !(onCopy && onScreen)) break
+    }
+    // Still on the text after every try: slide it out through the nearest edge.
+    for (let pass = 0; pass < 3; pass++) {
+      const r = o.avoid.find((a) => inside(a, x, y, pad))
+      if (!r) break
+      const gaps = [
+        [x - (r.x - pad), 'l'],
+        [r.x + r.w + pad - x, 'r'],
+        [y - (r.y - pad), 't'],
+        [r.y + r.h + pad - y, 'b'],
+      ] as const
+      const [, edge] = gaps.reduce((a, b) => (b[0] < a[0] ? b : a))
+      if (edge === 'l') x = r.x - pad
+      else if (edge === 'r') x = r.x + r.w + pad
+      else if (edge === 't') y = r.y - pad
+      else y = r.y + r.h + pad
     }
     out.push({
       x,

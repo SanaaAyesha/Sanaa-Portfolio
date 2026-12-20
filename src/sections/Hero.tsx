@@ -25,13 +25,14 @@ export function Hero({ goTo }: SectionProps) {
         className="hero-portrait pointer-events-none aspect-[1094/1437]"
       >
         {/* Takes over from the canvas pieces once they have snapped together. */}
-        <img data-puzzle-final src="/portrait.png" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full opacity-0" />
+        <img data-puzzle-final src="/portrait.webp" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full opacity-0" />
         <AssemblyHint />
       </div>
 
       <p
         data-reveal="fade"
-        className="mb-[clamp(0.5rem,1.6vh,1rem)] font-display text-[clamp(1.15rem,min(2.7vw,5.4vh),2.6rem)] leading-tight font-medium tracking-[-0.01em] text-royal italic"
+        data-puzzle-avoid
+        className="hero-lead mb-[clamp(0.5rem,1.6vh,1rem)] font-display text-[clamp(1.15rem,min(2.7vw,5.4vh),2.6rem)] leading-tight font-medium tracking-[-0.01em] text-royal italic"
       >
         {/* The name is set apart so a theme can colour it. */}
         {hero.greeting.split('Sanaa.').flatMap((part, i) => (i ? [<span key={i} className="hero-name">Sanaa.</span>, part] : [part]))}
@@ -46,10 +47,10 @@ export function Hero({ goTo }: SectionProps) {
             line
           ),
         )}
-        className="font-display hero-title leading-[1.02] font-semibold tracking-[-0.02em]"
+        className="font-display hero-title hero-lead leading-[1.02] font-semibold tracking-[-0.02em]"
       />
 
-      <div data-puzzle-avoid className="mt-[clamp(1.25rem,4vh,2.5rem)] flex flex-col items-start gap-[clamp(1rem,3vh,1.75rem)]">
+      <div data-puzzle-avoid className="hero-copy mt-[clamp(1.25rem,4vh,2.5rem)] flex flex-col items-start gap-[clamp(1rem,3vh,1.75rem)]">
         <p
           data-reveal="fade"
           className="hero-text leading-relaxed text-ink/70"
