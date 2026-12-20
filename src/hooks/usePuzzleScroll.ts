@@ -121,6 +121,8 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
       if (modeRef.current === 'animated' && trigger && lenis) {
         const distance = Math.abs(index - trigger.progress * (sections.length - 1))
         lenis.scrollTo(trigger.labelToScroll(`s${index}`), {
+          // A nav click still wins while a locked swipe glide is running.
+          force: true,
           duration: Math.min(3, 0.6 + distance * MOTION.navSecondsPerSection),
           easing: easeInOutCubic,
           onComplete: () => {
@@ -493,21 +495,20 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
          * lands. (Reduced-motion visitors never get this: they keep native scrolling.)
          */
         const STEP_SECONDS = 2
-        let stepping = false
         let unlockAt = 0
         let lastWheel = { t: 0, abs: 0 }
         const stepTo = (dir: 1 | -1) => {
           const lenis = lenisRef.current
-          if (!lenis || stepping || isScrollLocked() || lenis.isScrolling === 'smooth' || n < 2) return
+          if (!lenis || isScrollLocked() || lenis.isScrolling === 'smooth' || n < 2) return
           const pos = trigger.progress * (n - 1)
           const target = Math.min(n - 1, Math.max(0, dir > 0 ? Math.floor(pos + 0.02) + 1 : Math.ceil(pos - 0.02) - 1))
           if (target === Math.round(pos) && Math.abs(pos - target) < 0.02) return
-          stepping = true
           lenis.scrollTo(trigger.labelToScroll(`s${target}`), {
+            // A touch would otherwise cancel the glide and leave the page between sections.
+            lock: true,
             duration: STEP_SECONDS,
             easing: easeStep,
             onComplete: () => {
-              stepping = false
               // Trackpad inertia keeps firing wheel events for a moment after the gesture.
               unlockAt = performance.now() + 400
               commitActive(target)
@@ -524,7 +525,7 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
           const quiet = now - lastWheel.t > 100
           const surge = abs > lastWheel.abs * 1.6
           lastWheel = { t: now, abs }
-          if (abs < 4 || stepping || now < unlockAt) return
+          if (abs < 4 || lenisRef.current?.isScrolling === 'smooth' || now < unlockAt) return
           // A new gesture: after a pause, or a clear surge — not the decaying tail of the last one.
           if (!quiet && !surge) return
           stepTo(e.deltaY > 0 ? 1 : -1)
