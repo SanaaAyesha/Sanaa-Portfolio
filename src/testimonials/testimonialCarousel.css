@@ -1,0 +1,191 @@
+/* Phone testimonials: the website's circles, with a swipeable row of reviewers on top. Type sizes are whole, even pixels. */
+.tmc { position: relative; width: 100%; }
+.tmc-board { position: relative; width: 100%; }
+
+.tmc-row {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  gap: 12px;
+  margin: -6px -20px -2px;
+  padding: 10px 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+.tmc-row::-webkit-scrollbar { display: none; }
+.tmc[data-open] .tmc-row { overflow-x: hidden; }
+/* Room either side, so the first and last reviewer can reach the middle. */
+.tmc-row::before,
+.tmc-row::after { content: ''; flex: 0 0 calc(50% - 36vw - 6px); }
+.tmc-slot {
+  flex: 0 0 72vw;
+  scroll-snap-align: center;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  transform: scale(0.88);
+  opacity: 0.6;
+}
+.tmc-slot[data-active] { transform: none; opacity: 1; }
+.tmc-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  text-align: left;
+  /* The ring round the reviewer in the middle. */
+  outline: 2px solid transparent;
+  outline-offset: 4px;
+  transition: outline-color 0.3s ease;
+}
+.tmc-slot[data-active] .tmc-item { outline-color: var(--tm-deep); }
+.tmc[data-open] .tmc-item { outline-color: transparent; }
+.tmc-portrait {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--tm-paper);
+  color: var(--tm-deep);
+  font: 600 14px var(--font-display);
+}
+.tmc-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.tmc-pill {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--tm-lime);
+  color: var(--tm-paper);
+  font-family: var(--font-display);
+  line-height: 16px;
+}
+.tmc-pill strong { overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.tmc-pill span { overflow: hidden; font-size: 10px; opacity: 0.8; text-overflow: ellipsis; white-space: nowrap; }
+/* The strip that fuses pill and portrait into one: hidden behind the pill until they join. */
+.tmc-join {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 999px;
+  background: var(--tm-lime);
+  clip-path: inset(0 0 0 52px round 999px);
+}
+.tmc-glow {
+  position: absolute;
+  inset: -3px;
+  z-index: 5;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--tm-mint), 0 0 14px 2px var(--tm-mint);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The field of circles, as on the website. */
+.tmc-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+.tmc-dot { aspect-ratio: 1; border-radius: 50%; }
+.tmc-dot--a { background: var(--tm-dot-a); }
+.tmc-dot--b { background: var(--tm-dot-b); }
+.tmc-tiles { position: absolute; z-index: 4; pointer-events: none; }
+.tmc-tile { position: absolute; }
+
+/* The review. It is laid over the circles it swallows. */
+.tmc-panel {
+  position: absolute;
+  z-index: 5;
+  visibility: hidden;
+  color: var(--tm-deep);
+}
+.tmc-panel[data-open] { visibility: visible; }
+.tmc-panel-bg { position: absolute; inset: 0; background: var(--tm-panel); opacity: 0; }
+.tmc-panel-in {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 18px 18px 14px 24px;
+  overflow-y: auto;
+}
+.tmc-panel-in p { font: 400 12px/18px var(--font-sans); }
+.tmc-mark {
+  position: absolute;
+  top: 18px;
+  left: 10px;
+  font: 600 24px/1 var(--font-display);
+  color: var(--color-ember);
+}
+.tmc-mark-end { top: auto; right: 16px; bottom: 8px; left: auto; }
+.tmc-panel-in p { padding-bottom: 14px; }
+
+.tmc-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  z-index: 6;
+  margin: 6px 0 14px;
+}
+.tmc-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tm-deep);
+  opacity: 0.3;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.tmc-dots span[data-on] { opacity: 1; transform: scale(1.4); }
+.tmc-hint {
+  margin-top: 10px;
+  text-align: center;
+  font: 400 10px/14px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tm-deep);
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+.tmc[data-open] .tmc-hint { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .tmc-slot, .tmc-dots span { transition-duration: 0.01ms; }
+}
+
+/* Dark: the card is slate, so its text, and the dots and hint on the night board, turn light. */
+:root[data-mode='dark'] .tmc-panel { color: #f3f1e9; }
+:root[data-mode='dark'] .tmc-dots span { background: var(--tm-mint); }
+:root[data-mode='dark'] .tmc-hint { color: var(--tm-mint); }
+:root[data-mode='dark'] .tmc-slot[data-active] .tmc-item { outline-color: var(--tm-mint); }
+/* The pager dots sit between the row and the circles; they step aside while a review hangs from the pill. */
+.tmc-dots { transition: opacity 0.25s ease; }
+.tmc[data-open] .tmc-dots { opacity: 0; }
+/* The neck that ties the card to its pill, so the two read as one shape. */
+.tmc-neck { position: absolute; background: var(--tm-panel); }
+.tmc-fillet {
+  position: absolute;
+  bottom: -1px;
+  width: var(--f);
+  height: var(--f);
+}
+.tmc-fillet--l { right: calc(100% - 1px); background: radial-gradient(circle at 0 0, transparent var(--f), var(--tm-panel) calc(var(--f) + 0.5px)); }
+.tmc-fillet--r { left: calc(100% - 1px); background: radial-gradient(circle at 100% 0, transparent var(--f), var(--tm-panel) calc(var(--f) + 0.5px)); }

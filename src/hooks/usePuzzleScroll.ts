@@ -543,11 +543,22 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
           if (now() >= unlockAt) stepTo(down ? 1 : -1)
         }
         const now = () => performance.now()
-        let swipe: { y: number } | null = null
+        let swipe: { x: number; y: number; sideways: boolean } | null = null
         const onTouchStartStep = (e: TouchEvent) => {
-          swipe = e.touches.length === 1 && !isScrollLocked() ? { y: e.touches[0].clientY } : null
+          const from = e.target instanceof Element ? e.target : null
+          // Something that scrolls by itself (an open review) keeps its own gestures; a row that swipes sideways
+          // (data-swipe-x) keeps the sideways ones, and the page still takes the vertical ones.
+          const own = !!from?.closest('[data-lenis-prevent]')
+          swipe =
+            e.touches.length === 1 && !isScrollLocked() && !own
+              ? { x: e.touches[0].clientX, y: e.touches[0].clientY, sideways: !!from?.closest('[data-swipe-x]') }
+              : null
         }
         const onTouchMoveStep = (e: TouchEvent) => {
+          if (swipe?.sideways && e.touches.length === 1) {
+            const t = e.touches[0]
+            if (Math.abs(t.clientX - swipe.x) > Math.abs(t.clientY - swipe.y) + 4) swipe = null
+          }
           // Own the vertical gesture (leave multi-finger pinch alone).
           if (swipe && e.touches.length === 1 && e.cancelable) e.preventDefault()
         }

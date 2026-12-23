@@ -1,5 +1,7 @@
 import { RevealLines, SectionContent } from '../components/SectionContent'
 import { testimonialsHeading } from '../data/content'
+import { useViewportWidth } from '../hooks/useViewportWidth'
+import { TestimonialCarousel } from '../testimonials/TestimonialCarousel'
 import { TestimonialSection } from '../testimonials/TestimonialSection'
 
 export function TestimonialsBackdrop() {
@@ -7,6 +9,8 @@ export function TestimonialsBackdrop() {
 }
 
 export function Testimonials() {
+  // Phones get a swipeable row of reviewers; wider screens keep the board.
+  const phone = useViewportWidth() < 720
   // The foot has extra room so the last row of circles stays clear of the puzzle tab.
   return (
     <SectionContent className="text-navy !pb-[clamp(5.5rem,13vh,8.5rem)]">
@@ -18,7 +22,7 @@ export function Testimonials() {
         />
       </div>
       <div data-reveal="fade" className="mt-[clamp(0.75rem,2.4vh,1.75rem)]">
-        <TestimonialSection />
+        {phone ? <TestimonialCarousel /> : <TestimonialSection />}
       </div>
     </SectionContent>
   )
