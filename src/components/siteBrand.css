@@ -1,0 +1,37 @@
+.site-brand {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: clamp(0.8rem, 4.1vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.site-brand-logo {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+/* Brand and back button sit together on the left. */
+.site-brand-lead {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1.25rem);
+}
+/* Phones: the back button shrinks to its arrow, so the name and page title both fit. */
+@media (max-width: 639px) {
+  .site-brand-lead .back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* About keeps its navy text colour in dark mode, so the name needs its own. */
+:root[data-mode='dark'] .ab .site-brand {
+  color: #eef3f8;
+}

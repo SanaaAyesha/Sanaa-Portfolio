@@ -4,6 +4,7 @@ import { lockScroll } from '../utils/scrollLock'
 import { AboutBoardGame } from './board/AboutBoardGame'
 import { ThemeToggle } from '../components/ThemeToggle'
 import './about.css'
+import { SiteBrand } from '../components/SiteBrand'
 
 export default function AboutPage() {
   const page = useRef<HTMLDivElement>(null)
@@ -29,9 +30,12 @@ export default function AboutPage() {
   return (
     <div ref={page} className="ab" tabIndex={-1} role="document" aria-label="About" data-lenis-prevent>
       <header className="ab-top">
-        <button type="button" className="ab-back" onClick={leaveCaseStudy}>
-          <span aria-hidden>←</span> Back to projects
-        </button>
+        <div className="site-brand-lead">
+          <SiteBrand />
+          <button type="button" className="ab-back" onClick={leaveCaseStudy}>
+            <span aria-hidden>←</span> <span className="back-label">Back to projects</span>
+          </button>
+        </div>
         <div className="flex items-center gap-4">
           <p className="ab-top-title">About</p>
           <ThemeToggle />

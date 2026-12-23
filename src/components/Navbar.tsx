@@ -63,13 +63,15 @@ export function Navbar({ items, active, theme, onNavigate }: NavbarProps) {
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-18 max-w-[105rem] items-center justify-between px-5 sm:px-8 lg:px-12"
+        className="relative z-10 mx-auto flex h-18 max-w-[105rem] items-center justify-between px-5 sm:px-8 lg:px-12"
       >
         <a
           href={`#${items[0].id}`}
           onClick={go(0)}
-          className={`group relative z-10 -ml-3 flex items-center gap-2.5 py-2 pr-4 pl-3 font-sans text-[clamp(0.8rem,4.4vw,1rem)] font-semibold tracking-[0.01em] ${pill}`}
+          className={`group relative z-10 -ml-3 flex items-center gap-2.5 py-2 pr-4 pl-3 font-sans text-[clamp(0.8rem,4.4vw,1rem)] font-semibold tracking-[0.01em] transition-opacity duration-500 ${pill} ${active === 0 && !open ? 'pointer-events-none opacity-0' : ''}`}
           aria-label="Sanaa Ayesha, back to top"
+          aria-hidden={active === 0 && !open ? true : undefined}
+          tabIndex={active === 0 && !open ? -1 : undefined}
         >
           <Logo className="h-7 w-7 transition-transform duration-500 ease-out-expo group-hover:rotate-12" />
           <span className="whitespace-nowrap">Sanaa Ayesha</span>
@@ -130,7 +132,7 @@ export function Navbar({ items, active, theme, onNavigate }: NavbarProps) {
       <div
         id={menuId}
         hidden={!open}
-        className="fixed inset-0 -z-0 overflow-y-auto overscroll-contain bg-electric/95 px-5 pt-[clamp(4.75rem,14vh,7rem)] pb-6 backdrop-blur-xl lg:hidden"
+        className="menu-overlay fixed inset-0 -z-0 overflow-y-auto overscroll-contain bg-electric/95 px-5 pt-[clamp(4.75rem,14vh,7rem)] pb-6 lg:hidden"
       >
         <ul className="flex flex-col gap-2">
           {links.map((item, i) => (

@@ -1,0 +1,70 @@
+/* The phone timeline's level map. Type sizes are whole, even pixels. */
+.jm {
+  position: relative;
+  margin-top: 0.75rem;
+  height: min(64vh, 36rem);
+}
+.jm-road { fill: none; stroke-width: 22; stroke-dasharray: 1 2; }
+.jm-outline { stroke-width: 26; }
+.jm-when {
+  font: 400 10px/14px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.jm-role {
+  margin-top: 2px;
+  font: 600 14px/18px var(--font-display);
+}
+.jm-next {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font: italic 14px/18px var(--font-display);
+  letter-spacing: 0.08em;
+  color: var(--color-royal);
+  white-space: nowrap;
+}
+.jm-card { padding-block: 6px; }
+/* Short phones: slimmer cards, so the path still shows between them. */
+@media (max-height: 660px) {
+  .jm { margin-top: 0.25rem; height: 68vh; }
+  .jm-card { padding-block: 4px; }
+  .jm-role { margin-top: 0; font-size: 12px; line-height: 16px; }
+}
+/* Phones: the map takes all the height the heading leaves, so the space goes between the cards. */
+@media (max-width: 767px) {
+  .stage.is-animated .tl-section.section-pad {
+    height: 100%;
+    justify-content: flex-start;
+    padding-top: max(5rem, calc(var(--cut-top, 0px) + 3.75rem));
+    padding-bottom: calc(var(--cut-bottom, 0px) + max(1rem, 100lvh - 100svh));
+  }
+  html:is([data-platform='ios'], [data-platform='android']) .stage.is-animated .tl-section.section-pad {
+    padding-bottom: calc(var(--cut-bottom, 0px) + 1rem);
+  }
+  .stage.is-animated .tl-section .jm {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    margin-top: 0;
+  }
+}
+/* Entrance: a piece of track draws to its join, the card seated there unplugs from it; then the next piece sets off. */
+.jm[data-state='wait'] :is(.jm-road, .jm-print, .jm-in, .jm-next) { opacity: 0; }
+.jm[data-state='play'] .jm-road { animation: jm-draw 0.6s ease-in-out var(--jm-at) both; }
+.jm[data-state='play'] .jm-in { animation: jm-unplug 0.9s cubic-bezier(0.45, 0, 0.25, 1) var(--jm-at) backwards; }
+.jm[data-state='play'] :is(.jm-print, .jm-next) { animation: jm-appear 0.6s ease-out var(--jm-at) backwards; }
+@keyframes jm-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+/* Seated in its socket, a small tense, then pulled out and settled. */
+@keyframes jm-unplug {
+  from { opacity: 0; transform: translateX(var(--jm-from)); }
+  20% { opacity: 1; transform: translateX(var(--jm-from)); }
+  42% { transform: translateX(var(--jm-from)) scale(0.97); }
+  72% { transform: translateX(calc(var(--jm-from) * -0.3)) scale(1.03); }
+}
+@keyframes jm-appear {
+  from { opacity: 0; }
+}

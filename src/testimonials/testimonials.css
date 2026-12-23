@@ -88,8 +88,8 @@
   cursor: pointer;
   outline-offset: 4px;
 }
-.tm-row-pill strong { font-size: clamp(0.85rem, 1.2vw, 1.25rem); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tm-row-pill span { font-size: clamp(0.7rem, 0.85vw, 0.85rem); opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-row-pill strong { font-size: 0.875rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-row-pill span { font-size: 0.625rem; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tm[data-dragging] { cursor: grabbing; user-select: none; }
 .tm[data-dragging] .tm-row-pill { cursor: grabbing; }
 
@@ -155,7 +155,7 @@
 @media (max-width: 719px) {
   .tm-row-pill { padding: 0 0.6rem; }
   .tm-row-pill span { display: none; }
-  .tm-row-pill strong { font-size: 0.75rem; }
+  .tm-row-pill strong { font-size: 0.625rem; }
   .tm-panel { padding: calc(var(--cell) * 0.2) calc(var(--cell) * 0.4) calc(var(--cell) * 0.24); }
   .tm-panel p { font-size: 0.7rem; line-height: 1.3; }
 }
@@ -239,5 +239,5 @@
   /* Room for the review to breathe. */
   .tm-panel { padding: 0.8rem 1.2rem; }
   .tm-panel p { line-height: 1.7; }
-  .tm-row-pill .tm-label > span { font-size: clamp(0.7rem, 0.8vw, 0.8rem); }
+  .tm-row-pill .tm-label > span { font-size: 0.625rem; }
 }

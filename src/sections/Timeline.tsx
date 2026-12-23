@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { JourneyMap } from '../components/JourneyMap'
 import { PieceCard } from '../components/PieceCard'
 import { Eyebrow, RevealLines, SectionContent } from '../components/SectionContent'
 import { timeline } from '../data/content'
@@ -342,11 +343,12 @@ function RoadMap({ layout }: { layout: RoadLayout }) {
 }
 
 export function Timeline() {
-  const layout = useViewportWidth() >= 1024 ? WIDE_ROAD : NARROW_ROAD
+  const width = useViewportWidth()
+  const layout = width >= 1024 ? WIDE_ROAD : NARROW_ROAD
 
   return (
-    <SectionContent className="text-navy">
-      <Eyebrow className="text-royal">
+    <SectionContent className="tl-section text-navy">
+      <Eyebrow className="text-royal max-md:hidden">
         {timeline.eyebrow}
       </Eyebrow>
       {/* Sized by width and height so it always stays on one line. */}
@@ -354,7 +356,7 @@ export function Timeline() {
         lines={timeline.title}
         className="mt-2 font-display text-[clamp(1.5rem,min(8.2vw,6.5vh),4.6rem)] leading-[1.1] font-semibold tracking-[-0.02em] whitespace-nowrap"
       />
-      <RoadMap layout={layout} />
+      {width < 768 ? <JourneyMap /> : <RoadMap layout={layout} />}
     </SectionContent>
   )
 }

@@ -6,6 +6,7 @@ import { lockScroll } from '../utils/scrollLock'
 import { useActive, useProgress, useReveal } from './useCaseStudyMotion'
 import './caseStudy.css'
 import './avizva.css'
+import { SiteBrand } from '../components/SiteBrand'
 
 /** In page order, numbered as the sections' own headings are. */
 const CHAPTERS = [
@@ -58,9 +59,12 @@ function TopBar({ scroller }: { scroller: RefObject<HTMLElement | null> }) {
   const progress = useProgress(scroller)
   return (
     <div className="cs-top">
-      <button type="button" className="cs-back" onClick={leaveCaseStudy}>
-        <span aria-hidden>←</span> Back to projects
-      </button>
+      <div className="site-brand-lead">
+        <SiteBrand />
+        <button type="button" className="cs-back" onClick={leaveCaseStudy}>
+          <span aria-hidden>←</span> <span className="back-label">Back to projects</span>
+        </button>
+      </div>
       <p className="cs-top-title">
         <b>{avizva.brand}</b> {avizva.brandBy}
       </p>

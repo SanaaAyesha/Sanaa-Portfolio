@@ -122,7 +122,8 @@ export default function App() {
     }
     const ios = document.documentElement.dataset.platform === 'ios'
     // iOS: the table behind the stage must be yellow too (the stage ends above the browser bar).
-    if (ios) document.body.style.background = resolve('var(--table)')
+    // Phones: the stage ends above the browser bar, so the table colour behind it fills any gap.
+    if (ios || document.documentElement.dataset.platform === 'android') document.body.style.background = resolve('var(--table)')
     let frame = 0
     const update = () => {
       frame = 0
