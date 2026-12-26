@@ -926,6 +926,14 @@
     min-height: 36rem;
   }
   /* The story shares the height with the board: only a glimpse while locked, more once it can be read. */
+  /* On the home page the section starts higher: the title sits just under the navbar. */
+  .section-pad:has(.pb) {
+    justify-content: flex-start;
+  }
+  /* On the home page the words below the buttons would only peek past the section's edge: they show once the story is open. */
+  .pb-home .pb:not([data-reading]) :is(.pb-lead, .pb-vault) {
+    display: none;
+  }
   /* Only the title sits above the puzzle; the lead and the story come after the board. */
   .pb-side {
     display: contents;
@@ -1024,7 +1032,8 @@
   }
   /* The page's own side padding (1.25rem in a section) is mostly given back, leaving a little (0.5rem) on both sides. */
   .pb-stack {
-    width: min(calc(100cqw + 1.5rem), calc((100svh - 14rem) * var(--ar)));
+    /* On the home page the section starts under the navbar and ends under the next piece's edge: a little more room is kept. */
+    width: min(calc(100cqw + 1.5rem), calc((100svh - 15.5rem) * var(--ar)));
     justify-self: center;
   }
   .ab .pb-stack {

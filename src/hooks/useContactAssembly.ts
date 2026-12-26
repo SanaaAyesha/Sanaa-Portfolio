@@ -16,7 +16,7 @@ const IN_VIEW = 0.8
  * is focused before it has ended.
  *
  * Pieces are found by `data-assemble`, their empty spaces by `data-slot`; both
- * are named "name", "email" or "message".
+ * are named "name", "email", "subject" or "message".
  */
 export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
   useLayoutEffect(() => {
@@ -36,26 +36,27 @@ export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-assemble="${name}"]`)!
     const name = part('name')
     const email = part('email')
+    const subject = part('subject')
     const message = part('message')
     const inside = (el: Element, selector: string) => el.querySelector(selector)!
 
-    const slots = ['name', 'email', 'message'].map((n) => root.querySelector<HTMLElement>(`[data-slot="${n}"]`)!)
+    const slots = ['name', 'email', 'subject', 'message'].map((n) => root.querySelector<HTMLElement>(`[data-slot="${n}"]`)!)
     const lines = slots.map((el) => inside(el, '[data-slot-line]'))
     const depths = slots.map((el) => inside(el, '[data-slot-depth]'))
-    const shadows = [name, email, message].map((el) => inside(el, '[data-piece-shadow]'))
-    const glints = [name, email, message].map((el) => inside(el, '[data-piece-glint]'))
-    const [nameShadow, emailShadow, messageShadow] = shadows
-    const sides = [name, email, message].map((el) => inside(el, '[data-piece-side]'))
+    const shadows = [name, email, subject, message].map((el) => inside(el, '[data-piece-shadow]'))
+    const glints = [name, email, subject, message].map((el) => inside(el, '[data-piece-glint]'))
+    const [nameShadow, emailShadow, subjectShadow, messageShadow] = shadows
+    const sides = [name, email, subject, message].map((el) => inside(el, '[data-piece-side]'))
 
     /** Leaves everything exactly as the stylesheet lays it out. */
     const clear = () => {
-      gsap.set([name, email, message, ...shadows], { clearProps: 'transform,transformOrigin,opacity,willChange' })
+      gsap.set([name, email, subject, message, ...shadows], { clearProps: 'transform,transformOrigin,opacity,willChange' })
       gsap.set([...depths, ...sides, ...glints], { clearProps: 'opacity' })
       gsap.set(lines, { clearProps: 'opacity,strokeDashoffset' })
     }
 
     // Everything waits out of sight. Opacity only: the fields stay focusable.
-    gsap.set([name, email, message], { opacity: 0 })
+    gsap.set([name, email, subject, message], { opacity: 0 })
     gsap.set(depths, { opacity: 0 })
     gsap.set(lines, { opacity: 0, strokeDashoffset: 1 })
 
@@ -80,16 +81,17 @@ export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
       }
 
       /* ---- Name and email: their spaces, then in from either side ---- */
-      open(0, 2, 0)
+      open(0, 3, 0)
       const enter = 0.6
       const click = enter + 0.98
       const halves = [
         { el: name, shade: nameShadow, side: -1, at: enter },
         { el: email, shade: emailShadow, side: 1, at: enter + 0.1 },
+        { el: subject, shade: subjectShadow, side: -1, at: enter + 0.2 },
       ]
       // Thickness shows only in flight: it is gone by the time a piece is home.
       tl.set(sides, { opacity: 1 }, 0)
-      tl.to(sides.slice(0, 2), { opacity: 0, duration: 0.2, ease: 'power3.in' }, click)
+      tl.to(sides.slice(0, 3), { opacity: 0, duration: 0.2, ease: 'power3.in' }, click)
       for (const { el, shade, side, at } of halves) {
         tl.fromTo(
           el,
@@ -113,16 +115,16 @@ export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
         tl.to(el, { x: 0, y: 0, duration: 0.3, ease: 'power2.out' }, click + 0.2)
         tl.to(shade, { y: 0, opacity: 0, duration: 0.2, ease: 'power3.in' }, click)
       }
-      tl.to(glints.slice(0, 2), { opacity: 0.9, duration: 0.07 }, click + 0.18)
-      tl.to(glints.slice(0, 2), { opacity: 0, duration: 0.55, ease: 'power2.out' }, click + 0.27)
+      tl.to(glints.slice(0, 3), { opacity: 0.9, duration: 0.07 }, click + 0.18)
+      tl.to(glints.slice(0, 3), { opacity: 0, duration: 0.55, ease: 'power2.out' }, click + 0.27)
 
       /* ---- The message's space ---- */
-      open(2, 3, click + 0.3)
+      open(3, 4, click + 0.3)
 
       /* ---- The message piece ---- */
       const rise = click + 1.05
       /** Far enough down that it starts under the bottom of the screen. */
-      const below = window.innerHeight - slots[2].getBoundingClientRect().top + 60
+      const below = window.innerHeight - slots[3].getBoundingClientRect().top + 60
 
       // Up from below, tipped back and turned a little, slowing as it nears.
       tl.fromTo(
@@ -156,14 +158,14 @@ export function useContactAssembly(form: RefObject<HTMLFormElement | null>) {
       const fit = rise + 1.78
       tl.to(message, { y: 2, scale: 0.992, duration: 0.2, ease: 'power3.in' }, fit)
       tl.to(messageShadow, { y: 0, opacity: 0, duration: 0.2, ease: 'power3.in' }, fit)
-      tl.to(sides[2], { opacity: 0, duration: 0.2, ease: 'power3.in' }, fit)
+      tl.to(sides[3], { opacity: 0, duration: 0.2, ease: 'power3.in' }, fit)
       const landed = fit + 0.2
       tl.to(message, { y: 0, scale: 1, duration: 0.45, ease: 'power2.out' }, landed)
       // The pieces above feel it arrive.
-      tl.to([name, email], { y: -2.5, duration: 0.1, ease: 'power2.out' }, landed - 0.03)
-      tl.to([name, email], { y: 0, duration: 0.35, ease: 'power2.inOut' }, landed + 0.07)
-      tl.to(glints[2], { opacity: 1, duration: 0.07 }, landed - 0.04)
-      tl.to(glints[2], { opacity: 0, duration: 0.8, ease: 'power2.out' }, landed + 0.05)
+      tl.to([name, email, subject], { y: -2.5, duration: 0.1, ease: 'power2.out' }, landed - 0.03)
+      tl.to([name, email, subject], { y: 0, duration: 0.35, ease: 'power2.inOut' }, landed + 0.07)
+      tl.to(glints[3], { opacity: 1, duration: 0.07 }, landed - 0.04)
+      tl.to(glints[3], { opacity: 0, duration: 0.8, ease: 'power2.out' }, landed + 0.05)
       return tl
     }
 

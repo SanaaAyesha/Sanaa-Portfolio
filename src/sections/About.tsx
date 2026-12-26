@@ -7,8 +7,8 @@ export function AboutBackdrop() {
 
 export function About() {
   return (
-    <SectionContent className="!pt-[5.5rem]">
-      <div data-reveal="fade" className="min-h-0 w-full flex-1">
+    <SectionContent className="!pt-[4.25rem]">
+      <div data-reveal="fade" className="pb-home min-h-0 w-full flex-1">
         <AboutBoardGame />
       </div>
     </SectionContent>

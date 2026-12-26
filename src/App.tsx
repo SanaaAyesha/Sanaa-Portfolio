@@ -142,7 +142,9 @@ export default function App() {
       const above = SECTIONS[topIndex - 1]
       const top = ios && topIndex > 0 && above && colourAt(window.innerHeight * 0.5) === own ? resolve(above.background) : own
       // The first section rests flush with the bottom: no yellow stripe there.
-      const bottom = !ios ? own : topIndex === 0 && colourAt(window.innerHeight - 24) === own ? own : resolve('var(--table)')
+      // About fills the screen with its own colour right down to the browser bar: no yellow table showing under its buttons.
+      const bottom = !ios || SECTIONS[topIndex]?.id === 'about' ? own : topIndex === 0 && colourAt(window.innerHeight - 24) === own ? own : resolve('var(--table)')
+      if (ios) document.body.style.background = bottom === own && SECTIONS[topIndex]?.id === 'about' ? own : resolve('var(--table)')
       if (topEdgeRef.current) topEdgeRef.current.style.background = top
       if (bottomEdgeRef.current) bottomEdgeRef.current.style.background = bottom
       if (ios) document.documentElement.style.setProperty('--stage-bg', top)

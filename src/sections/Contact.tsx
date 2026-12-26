@@ -48,8 +48,10 @@ function usePieceEdges(form: RefObject<HTMLFormElement | null>) {
   // The form's outer left and right sides are straight: pieces only interlock inside it.
   const name: Edges = { right: { kind: 'tab', ...join }, bottom: { kind: 'socket', ...middle } }
   const email: Edges = { left: { kind: 'socket', ...join } }
+  // The subject sits in the name's socket and has one of its own for the message.
+  const subject: Edges = { top: { kind: 'tab', ...middle }, bottom: { kind: 'socket', ...middle } }
   const message: Edges = { top: { kind: 'tab', ...middle } }
-  return { name, email, message }
+  return { name, email, subject, message }
 }
 
 export function Contact(_: SectionProps) {
@@ -62,7 +64,7 @@ export function Contact(_: SectionProps) {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
-    const subject = `Hello from ${data.get('name')}`
+    const subject = String(data.get('subject') || '').trim() || `Hello from ${data.get('name')}`
     const body = `${data.get('message')}\n\n${data.get('name')} · ${data.get('email')}`
     window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     setSent(true)
@@ -108,6 +110,15 @@ export function Contact(_: SectionProps) {
               </div>
             </div>
             <div className="relative col-span-2">
+              <PuzzleSlot name="subject" edges={edges.subject} />
+              <div data-assemble="subject" className="relative z-20 flex focus-within:z-40">
+                <label className="sr-only" htmlFor="contact-subject">Subject</label>
+                <PuzzlePiece edges={edges.subject}>
+                  <input id="contact-subject" name="subject" required placeholder="Subject" className={line} />
+                </PuzzlePiece>
+              </div>
+            </div>
+            <div className="relative col-span-2">
               <PuzzleSlot name="message" edges={edges.message} />
               <div data-assemble="message" className="relative z-30 flex">
                 <label className="sr-only" htmlFor="contact-message">Message</label>
@@ -117,7 +128,7 @@ export function Contact(_: SectionProps) {
                     name="message"
                     required
                     placeholder="Type your message here"
-                    className={`${field} h-[clamp(6.25rem,17vh,9rem)] resize-none px-5 py-4 md:h-[clamp(9rem,24vh,14rem)] md:px-8 md:py-5 [@media(max-height:720px)_and_(max-width:767px)]:h-[5.5rem] [@media(max-height:720px)_and_(max-width:767px)]:py-3`}
+                    className={`${field} h-[clamp(4.75rem,12vh,9rem)] resize-none px-5 py-4 md:h-[clamp(9rem,24vh,14rem)] md:px-8 md:py-5 [@media(max-height:720px)_and_(max-width:767px)]:h-[4.5rem] [@media(max-height:720px)_and_(max-width:767px)]:py-3`}
                   />
                 </PuzzlePiece>
               </div>
