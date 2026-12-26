@@ -106,7 +106,6 @@ export function JourneyMap() {
   }
   /** Where the track turns its last corner and ends. */
   const endX = stopX(count - 1) - way(count - 1) * r
-  const fadeLast = (i: number) => (i === count ? `url(#${fadeId})` : undefined)
   /** Footsteps carrying on past it, towards "To be continued". */
   const prints = !(w && h)
     ? []
@@ -125,24 +124,27 @@ export function JourneyMap() {
         {/* The closing piece thins away round its corner. */}
         {w > 0 && (
           <>
-            {/* Clear at the very end, so no cut edge shows, and solid again 52px out. */}
+            {/* The closing piece is painted with this: clear at the very end, so no cut edge shows, and solid again 52px out.
+                It is a paint, not a mask, so every browser fades it the same way and there is no second layer to show through it. */}
             <radialGradient id={`${fadeId}g`} gradientUnits="userSpaceOnUse" cx={endX} cy={top} r="52">
-              <stop offset="0.2" stopColor="#000" />
-              <stop offset="1" stopColor="#fff" />
+              <stop offset="0.2" style={{ stopColor: "var(--color-royal)" }} stopOpacity="0" />
+              <stop offset="1" style={{ stopColor: "var(--color-royal)" }} stopOpacity="1" />
             </radialGradient>
-            <mask id={fadeId} maskUnits="userSpaceOnUse" x={-EDGE} y={-EDGE} width={w + EDGE * 2} height={h + EDGE * 2}>
-              <rect x={-EDGE} y={-EDGE} width={w + EDGE * 2} height={h + EDGE * 2} fill={`url(#${fadeId}g)`} />
-            </mask>
           </>
         )}
         {/* All the side edges first, so none shows across the face of the piece before it. */}
+        {pieces.map((path, i) =>
+          i === count ? null : <path key={i} d={path} pathLength={1} transform="translate(0 5)" className={`jm-road ${ROAD[i % 2].edge}`} style={after(i * STEP)} />,
+        )}
         {pieces.map((path, i) => (
-          <path key={i} d={path} pathLength={1} transform="translate(0 5)" mask={fadeLast(i)} className={`jm-road ${ROAD[i % 2].edge}`} style={after(i * STEP)} />
-        ))}
-        {pieces.map((path, i) => (
-          <g key={i} mask={fadeLast(i)}>
-            <path d={path} pathLength={1} className="jm-road jm-outline stroke-ice" style={after(i * STEP)} />
-            <path d={path} pathLength={1} className={`jm-road ${ROAD[i % 2].face}`} style={after(i * STEP)} />
+          <g key={i}>
+            {/* The closing piece has no neighbour to be told apart from, and its outline would show as a pale halo as it thins away. */}
+            {i !== count && <path d={path} pathLength={1} className="jm-road jm-outline stroke-ice" style={after(i * STEP)} />}
+            {i === count ? (
+              <path d={path} pathLength={1} className="jm-road" stroke={`url(#${fadeId}g)`} style={after(i * STEP)} />
+            ) : (
+              <path d={path} pathLength={1} className={`jm-road ${ROAD[i % 2].face}`} style={after(i * STEP)} />
+            )}
           </g>
         ))}
         {/* The sockets, painted in the page's own colour so they read as cut out of the track. */}

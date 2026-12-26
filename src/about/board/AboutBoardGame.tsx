@@ -444,6 +444,19 @@ export function AboutBoardGame() {
 
       <div className="pb-main">
           <div className="pb-stack">
+            {/* On phones the score sits on the frame's top edge; the one beside the buttons is hidden there. */}
+        <dl className="pb-stats pb-stats--top" aria-hidden="true">
+          <div>
+            <Icon d={ICON.moves} />
+            <dt>Moves</dt>
+            <dd>{moves}</dd>
+          </div>
+          <div>
+            <Icon d={ICON.best} />
+            <dt>Best</dt>
+            <dd>{best ?? "—"}</dd>
+          </div>
+        </dl>
             <div className="pb-frame" data-near={near && !won ? "" : undefined} data-won={won ? "" : undefined} style={{ "--row": EXIT_ROW / ROWS } as CSSProperties}>
               <div
                 ref={board}
@@ -516,20 +529,21 @@ export function AboutBoardGame() {
             <div ref={controls} className="pb-controls" data-won={won ? "" : undefined}>
               <div className="pb-rest" data-at="left" inert={won}>
                 <button type="button" className="pb-btn pb-skip" onClick={() => setSkipped(true)}>
-                  ← Skip &amp; read about me
+                  Skip &amp; read more
                 </button>
               </div>
-              <button ref={again} type="button" className="pb-btn pb-again" onClick={reset} disabled={!moves && !skipped}>
-                <Icon d={ICON.reset} /> Play again
+              <button ref={again} type="button" className="pb-btn pb-again" aria-label="Play again" onClick={reset} disabled={!moves && !skipped}>
+                <Icon d={ICON.reset} /> <span className="pb-label">Play again</span>
               </button>
               <div className="pb-rest" data-at="right" inert={won}>
                 <button
                   type="button"
                   className="pb-btn"
+                  aria-label="Hint"
                   onClick={() => setHint(solve(pieces)?.[0] ?? null)}
                   disabled={won || drop !== "done"}
                 >
-                  <Icon d={ICON.hint} /> Hint
+                  <Icon d={ICON.hint} /> <span className="pb-label">Hint</span>
                 </button>
                 <dl className="pb-stats">
                   <div>

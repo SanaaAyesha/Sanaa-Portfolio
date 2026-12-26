@@ -564,6 +564,23 @@ html:is([data-platform='ios'], [data-platform='android']) .stage.is-animated {
   perspective: 1600px;
   container-type: inline-size;
 }
+/* Phones: the board runs nearly edge to edge, taking back most of the section's side padding (1.25rem each side), and is as tall as its shape needs. */
+@media (max-width: 560px) and (orientation: portrait) {
+  .wb-area {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wb {
+    width: calc(100cqw + 2rem);
+    /* Always clear of the words above it, even where the board is taller than the room: it starts at the top of its room and the extra runs below. */
+    margin-top: 0;
+  }
+  .wb-area {
+    align-content: start;
+  }
+  .wb-area > .work-hint {
+    margin-top: 0.5rem;
+  }
+}
 /* The heading in the spare cell. Sizes follow the board's width. */
 .wb-aside {
   position: absolute;

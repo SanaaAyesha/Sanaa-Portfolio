@@ -127,6 +127,16 @@ export default function App() {
     let frame = 0
     const update = () => {
       frame = 0
+      // A page of its own (About, a case study) covers the stage: the browser bars take its colour, not the section behind it.
+      const page = document.querySelector('.ab, .cs')
+      if (page) {
+        const paper = getComputedStyle(page).backgroundColor
+        if (topEdgeRef.current) topEdgeRef.current.style.background = paper
+        if (bottomEdgeRef.current) bottomEdgeRef.current.style.background = paper
+        if (ios) document.documentElement.style.setProperty('--stage-bg', paper)
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper)
+        return
+      }
       // Top: the piece above the one on screen (its tab pokes in at the top); bottom: the yellow table.
       const own = colourAt(1) ?? resolve(SECTIONS[topIndex]?.background ?? SECTIONS[0].background)
       const above = SECTIONS[topIndex - 1]

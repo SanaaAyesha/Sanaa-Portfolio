@@ -176,6 +176,9 @@
   justify-self: end;
   margin-right: 1.875rem;
 }
+.pb-stats.pb-stats--top {
+  display: none;
+}
 .pb-stats {
   align-self: center;
   display: flex;
@@ -227,7 +230,7 @@
   box-sizing: border-box;
   height: calc(var(--w0) / var(--ar));
   padding: var(--rim);
-  border-radius: 16px;
+  border-radius: calc(12px + var(--rim));
 }
 /* The frame's look lives on a layer behind the board, so the opening can be cut out of the layer alone: the block
    still travels over the cut, whole. The page's own colour shows through the rim, so the opening is the colour of the
@@ -491,8 +494,9 @@
 }
 /* The arrows sit at the leading end, carved into the wood: dark, with a light lip underneath. */
 .pb-piece[data-red] svg {
+  overflow: visible;
   position: absolute;
-  right: 7%;
+  right: 12%;
   top: 50%;
   height: 46%;
   transform: translateY(-50%);
@@ -501,6 +505,21 @@
   mix-blend-mode: multiply;
   stroke-width: 3.4;
   filter: drop-shadow(0 -1px 0.4px rgba(40, 14, 0, 0.55)) drop-shadow(0 1.2px 0 rgba(255, 228, 190, 0.7));
+}
+
+/* The chevrons ripple towards the opening, the way the scroll cue ripples down. */
+.pb-chev {
+  animation: pb-chev 2s infinite;
+}
+.pb-chev:nth-child(2) { animation-delay: 0.2s; }
+.pb-chev:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pb-chev {
+  0% { opacity: 0; transform: translateX(-6px); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-chev { animation: none; opacity: 0.7; }
 }
 
 /* Hint: the piece, and where it goes. */
@@ -907,15 +926,58 @@
     min-height: 36rem;
   }
   /* The story shares the height with the board: only a glimpse while locked, more once it can be read. */
+  /* Only the title sits above the puzzle; the lead and the story come after the board. */
   .pb-side {
-    flex: 0 1 auto;
-    max-height: 30%;
-    justify-content: flex-start;
-    overflow: hidden;
+    display: contents;
   }
-  .pb[data-reading] .pb-side {
-    max-height: 42%;
-    overflow-y: auto;
+  .pb > * {
+    flex-shrink: 0;
+  }
+  .pb-eyebrow {
+    display: none;
+  }
+  .pb-heading {
+    order: 0;
+    margin-bottom: 1.1rem;
+  }
+  .ab .ab-body {
+    padding-top: 0.25rem;
+  }
+  /* The score sits on the frame's top edge, like a tab. */
+  .pb-stack > .pb-stats--top {
+    display: flex;
+    align-self: center;
+    margin: 0 0 calc(-1 * var(--gap) - 1px);
+    height: 1.9rem;
+    border-radius: 12px 12px 0 0;
+    border-bottom: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .pb-stats.pb-stats--top > div,
+  .pb-stats.pb-stats--top > div + div {
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 0.3rem;
+    padding: 0 0.8rem;
+  }
+  .pb-stats--top dd {
+    min-width: 0;
+  }
+  .pb-stats--top dt,
+  .pb-stats--top dd {
+    font-size: 14px;
+    line-height: 1;
+  }
+  .pb-controls .pb-stats:not(.pb-stats--top) {
+    display: none;
+  }
+  .pb-main {
+    order: 1;
+  }
+  .pb-lead,
+  .pb-vault {
+    order: 2;
   }
   .pb-note {
     display: none;
@@ -952,6 +1014,45 @@
   }
 }
 @media (max-width: 560px) {
+  /* The tray runs edge to edge: the full width of the screen, so the pictures get every pixel. It is as tall as its shape
+     needs, and the page scrolls to the rest, rather than the height squeezing it narrow. */
+  .pb-main {
+    flex: none;
+    container-type: inline-size;
+    /* One track as wide as the column, so the wider tray spills out of it evenly on both sides. */
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The page's own side padding (1.25rem in a section) is mostly given back, leaving a little (0.5rem) on both sides. */
+  .pb-stack {
+    width: min(calc(100cqw + 1.5rem), calc((100svh - 14rem) * var(--ar)));
+    justify-self: center;
+  }
+  .ab .pb-stack {
+    width: min(calc(100cqw + 2 * clamp(1rem, 3vw, 2.5rem) - 1rem), calc((100svh - 14rem) * var(--ar)));
+    margin-right: 0;
+  }
+  .pb-frame {
+    /* Concentric corners: the tray's radius plus the rim between it and the frame's edge. */
+    border-radius: calc(12px + var(--rim));
+  }
+  /* There is no margin left for the exit's arrow to hang in, so it sits on the board, over the pieces beside the opening. */
+  /* The wooden block already points the way: no second arrow over the board. */
+  .pb-exit svg {
+    display: none;
+  }
+  .pb-exit {
+    z-index: 6;
+    pointer-events: none;
+  }
+  .pb-exit svg {
+    left: auto;
+    right: calc(var(--rim) + 4px);
+    translate: 0 -50%;
+    z-index: 6;
+    pointer-events: none;
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
+    transform-origin: right center;
+  }
   /* Small frames: a small title and no quote. */
   .pb-caption {
     padding: 0.35rem;
@@ -963,19 +1064,35 @@
   .pb-caption[data-on] span {
     display: none;
   }
-  /* Too narrow for one row: "Play again" in the middle, Skip and Hint on the left and right beneath it. */
+  /* One row: Play again and Hint as icons, Skip taking the rest. */
   .pb-controls {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas: "again again" "left right";
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: "left again right";
     grid-auto-rows: var(--bar);
     align-self: center;
     width: 100cqw;
     height: auto;
     gap: 0.35rem;
   }
+  .pb-label {
+    display: none;
+  }
   .pb-controls .pb-again {
     grid-area: again;
-    justify-self: center;
+    justify-self: end;
+  }
+  .pb-controls .pb-again,
+  .pb-rest[data-at="right"] .pb-btn {
+    width: var(--bar);
+    padding: 0;
+  }
+  .pb-rest,
+  .pb-rest[data-at="right"] {
+    justify-self: stretch;
+  }
+  .pb-rest .pb-skip {
+    width: 100%;
+    justify-content: center;
   }
   .pb-rest {
     grid-area: left;

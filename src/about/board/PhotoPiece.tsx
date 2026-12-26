@@ -191,7 +191,9 @@ export function PhotoPiece({
         ))}
         {!story && (
           <svg viewBox="0 0 34 24" strokeWidth="4" aria-hidden="true">
-            <path d="M4 4l8 8-8 8M14 4l8 8-8 8M24 4l8 8-8 8" />
+            <path className="pb-chev" d="M4 4l8 8-8 8" />
+            <path className="pb-chev" d="M14 4l8 8-8 8" />
+            <path className="pb-chev" d="M24 4l8 8-8 8" />
           </svg>
         )}
         {slides.length > 1 && (
