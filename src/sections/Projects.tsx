@@ -86,10 +86,7 @@ export function Projects({ goTo }: SectionProps) {
 
   const intro = (
     <header data-reveal="fade">
-      <h3 className="font-[Parkinsans] text-[clamp(1.05rem,min(4.6vw,3vh),1.6rem)] leading-[1.1] font-semibold tracking-[-0.02em]">
-        {projects.title}
-      </h3>
-      <p className="work-intro mt-2 max-w-3xl text-[14px] leading-relaxed text-[var(--c-192b3b)]/80 sm:text-[16px]">{projects.description}</p>
+      <p className="work-intro max-w-3xl text-[14px] leading-relaxed text-[var(--c-192b3b)]/80 sm:text-[16px]">{projects.description}</p>
     </header>
   )
   const hint = !reducedMotion && (

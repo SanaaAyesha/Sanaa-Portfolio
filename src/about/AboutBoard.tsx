@@ -19,15 +19,15 @@ interface Tile {
 }
 
 const TILES: Tile[] = [
-  { text: 'Ice Cream Paglu 🍦', meta: '"All my bad moods have one-stop solution: ICE CREAM!"', image: '/about/icecream.jpg' },
-  { text: 'Soft Spot for Little Paws 🐾', meta: '"Har gali ka kutta aur billi mujhe jaanta hai."', image: '/about/paws.jpg' },
-  { text: 'Always Ready for\nGhumi Ghumi 🌍', meta: '"Bas destination batao, packing shuru!"', image: '/about/ghumi.jpg' },
-  { text: 'Foodie Dil Se 🍰', meta: '"Feed me good food to unlock my happiest version."', image: '/about/foodie.jpg' },
-  { text: 'Shuru Mein Shaant,\nBaad Mein Kaand! 🤭', meta: '"Ek baar comfortable ho gayi toh mute button dhoondte reh jaoge!"', image: '/about/shuru.jpg' },
-  { text: 'Court Pe No Chill! 🏸', meta: '"Badminton is one of my favourite ways to switch off."', image: '/about/badminton.jpg' },
-  { text: 'Chhoti Chhoti\nKhushiyan ✨', meta: '"Big plans are nice, but little things make me happiest."', image: '/about/khushiyan.jpg' },
-  { text: 'Randomly\nObservant 👀', meta: '"Can\'t help noticing the tiniest things. Kuch bhi meri nazar se nahi bachta!"', image: '/about/observant.jpg' },
-  { text: 'Memory Lane\nEnthusiast 📸', meta: '"Har moment ki photo chahiye. Baad mein nostalgia bhi toh karna hai!"', image: '/about/memory.jpg' },
+  { text: 'Ice Cream Paglu 🍦', meta: '"All my bad moods have one-stop solution: ICE CREAM!"', image: '/about/icecream.jpg' },
+  { text: 'Soft Spot for Little Paws 🐾', meta: '"Har gali ka kutta aur billi mujhe jaanta hai."', image: '/about/paws.jpg' },
+  { text: 'Always Ready for\nGhumi Ghumi 🌍', meta: '"Bas destination batao, packing shuru!"', image: '/about/ghumi.jpg' },
+  { text: 'Foodie Dil Se 🍰', meta: '"Feed me good food to unlock my happiest version."', image: '/about/foodie.jpg' },
+  { text: 'Shuru Mein Shaant,\nBaad Mein Kaand! 🤭', meta: '"Ek baar comfortable ho gayi toh mute button dhoondte reh jaoge!"', image: '/about/shuru.jpg' },
+  { text: 'Court Pe No Chill! 🏸', meta: '"Badminton is one of my favourite ways to switch off."', image: '/about/badminton.jpg' },
+  { text: 'Chhoti Chhoti\nKhushiyan ✨', meta: '"Big plans are nice, but little things make me happiest."', image: '/about/khushiyan.jpg' },
+  { text: 'Randomly\nObservant 👀', meta: '"Can\'t help noticing the tiniest things. Kuch bhi meri nazar se nahi bachta!"', image: '/about/observant.jpg' },
+  { text: 'Memory Lane\nEnthusiast 📸', meta: '"Har moment ki photo chahiye. Baad mein nostalgia bhi toh karna hai!"', image: '/about/memory.jpg' },
 ]
 
 type Phase = 'float' | 'assembling' | 'done'

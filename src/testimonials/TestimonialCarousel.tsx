@@ -59,7 +59,7 @@ export function TestimonialCarousel() {
 
   /** How many rows of circles fit under the heading and the row of reviewers. */
   function rowsFor() {
-    const cell = (Math.min(window.innerWidth, 480) - 40 - 11 * 4) / COLS
+    const cell = (Math.min(window.innerWidth, 480) - 16 - 11 * 4) / COLS
     return Math.max(7, Math.min(18, Math.floor((window.innerHeight - 270) / (cell + 4))))
   }
 

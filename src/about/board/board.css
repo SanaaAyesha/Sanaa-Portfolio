@@ -246,12 +246,15 @@
   /* The opening: a strip as wide as the rim at the right edge, opaque only over the block's row, subtracted from a
      full layer. */
   --notch: linear-gradient(transparent var(--gap-top), #000 var(--gap-top), #000 var(--gap-end), transparent var(--gap-end));
-  -webkit-mask-image: linear-gradient(#000, #000), var(--notch);
-  mask-image: linear-gradient(#000, #000), var(--notch);
-  -webkit-mask-size: 100% 100%, var(--rim) 100%;
-  mask-size: 100% 100%, var(--rim) 100%;
-  -webkit-mask-position: 0 0, right 0 top 0;
-  mask-position: 0 0, right 0 top 0;
+  /* A third layer, the same strip but ending at --close, puts the wall back from the top down as --close grows. */
+  --close: var(--gap-top);
+  --closer: linear-gradient(transparent var(--gap-top), #000 var(--gap-top), #000 var(--close), transparent var(--close));
+  -webkit-mask-image: linear-gradient(#000, #000), var(--notch), var(--closer);
+  mask-image: linear-gradient(#000, #000), var(--notch), var(--closer);
+  -webkit-mask-size: 100% 100%, var(--rim) 100%, var(--rim) 100%;
+  mask-size: 100% 100%, var(--rim) 100%, var(--rim) 100%;
+  -webkit-mask-position: 0 0, right 0 top 0, right 0 top 0;
+  mask-position: 0 0, right 0 top 0, right 0 top 0;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: xor;
@@ -279,12 +282,14 @@
   --top: calc(2px + (100% - 4px) * var(--row) + 2px);
   --end: calc(var(--top) + (100% - 4px) / 8 - 4px);
   --notch: linear-gradient(transparent var(--top), #000 var(--top), #000 var(--end), transparent var(--end));
-  -webkit-mask-image: linear-gradient(#000, #000), var(--notch);
-  mask-image: linear-gradient(#000, #000), var(--notch);
-  -webkit-mask-size: 100% 100%, 16px 100%;
-  mask-size: 100% 100%, 16px 100%;
-  -webkit-mask-position: 0 0, right 0 top 0;
-  mask-position: 0 0, right 0 top 0;
+  --close: var(--top);
+  --closer: linear-gradient(transparent var(--top), #000 var(--top), #000 var(--close), transparent var(--close));
+  -webkit-mask-image: linear-gradient(#000, #000), var(--notch), var(--closer);
+  mask-image: linear-gradient(#000, #000), var(--notch), var(--closer);
+  -webkit-mask-size: 100% 100%, 16px 100%, 16px 100%;
+  mask-size: 100% 100%, 16px 100%, 16px 100%;
+  -webkit-mask-position: 0 0, right 0 top 0, right 0 top 0;
+  mask-position: 0 0, right 0 top 0, right 0 top 0;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-composite: xor;
@@ -691,11 +696,14 @@
   text-shadow: 0 1px 6px rgba(27, 39, 51, 0.55);
   background: linear-gradient(to top, rgba(27, 39, 51, 0.8), rgba(27, 39, 51, 0.4) 28%, rgba(27, 39, 51, 0) 52%);
   opacity: 0;
-  transition: opacity 0.6s ease, background-color 0.35s ease;
+  transition: opacity 0.25s ease, background-color 0.35s ease;
   pointer-events: none;
 }
 .pb-caption[data-on] {
   opacity: 1;
+  /* When a frame changes pictures the old words go quickly and the new ones come in after the picture has settled,
+     so the two sets are never on show together. */
+  transition: opacity 0.6s 0.7s ease, background-color 0.35s ease;
 }
 .pb-caption b {
   font-family: var(--font-display);
@@ -814,16 +822,11 @@
   pointer-events: none;
   animation: pb-suck 0.65s cubic-bezier(0.5, 0, 0.75, 0.4) both;
 }
-.pb-controls[data-won] .pb-again {
-  animation: pb-gulp 0.6s ease-out 0.5s;
-}
 .pb-controls[data-played]:not([data-won]) .pb-rest {
-  animation: pb-spit 0.8s cubic-bezier(0.25, 0.6, 0.35, 1) 0.1s both;
+  animation: pb-spit 0.8s cubic-bezier(0.25, 0.6, 0.35, 1) 0.75s both;
 }
-.pb-controls[data-played]:not([data-won]) .pb-again {
-  animation: pb-burp 0.55s ease-out;
-}
-/* A small pull back, then stretched thin on the way in. */
+/* Winning: the side buttons glide into "Play again" and fade; pressing it, they glide back out. No squash, no bounce. */
+/* They shrink evenly (no squash) as they slide, so they disappear inside the round button. */
 @keyframes pb-suck {
   0% { translate: 0 0; scale: 1 1; opacity: 1; }
   22% { translate: calc(var(--dx) * -0.07) calc(var(--dy) * -0.07); scale: 0.93 1.1; opacity: 1; }
@@ -836,16 +839,6 @@
   62% { translate: calc(var(--dx) * -0.07) calc(var(--dy) * -0.07); scale: 0.9 1.15; }
   80% { translate: calc(var(--dx) * 0.025) calc(var(--dy) * 0.025); scale: 1.05 0.94; }
   100% { translate: 0 0; scale: 1 1; opacity: 1; }
-}
-@keyframes pb-gulp {
-  30% { scale: 1.24 0.76; }
-  55% { scale: 0.88 1.15; }
-  78% { scale: 1.06 0.95; }
-}
-@keyframes pb-burp {
-  22% { scale: 0.8 1.2; }
-  48% { scale: 1.18 0.84; }
-  75% { scale: 0.96 1.04; }
 }
 /* Solid, even when it can't be pressed, so the others pass under it. */
 .pb-controls .pb-again {
@@ -1032,12 +1025,14 @@
   }
   /* The page's own side padding (1.25rem in a section) is mostly given back, leaving a little (0.5rem) on both sides. */
   .pb-stack {
+    /* A little wider for the same height: the board is stretched sideways, not made taller. */
+    --ar: 0.94;
     /* On the home page the section starts under the navbar and ends under the next piece's edge: a little more room is kept. */
-    width: min(calc(100cqw + 1.5rem), calc((100svh - 15.5rem) * var(--ar)));
+    width: min(calc(100cqw + 2.5rem), calc((100svh - 15.5rem) * var(--ar)));
     justify-self: center;
   }
   .ab .pb-stack {
-    width: min(calc(100cqw + 2 * clamp(1rem, 3vw, 2.5rem) - 1rem), calc((100svh - 14rem) * var(--ar)));
+    width: min(calc(100cqw + 2 * clamp(1rem, 3vw, 2.5rem)), calc((100svh - 14rem) * var(--ar)));
     margin-right: 0;
   }
   .pb-frame {
@@ -1067,7 +1062,7 @@
     padding: 0.35rem;
   }
   .pb-caption b {
-    font-size: 0.6rem;
+    font-size: 10px;
     line-height: 1.2;
   }
   .pb-caption[data-on] span {
@@ -1123,6 +1118,41 @@
     padding: 0 clamp(0.4rem, 2.4vw, 0.7rem);
     font-size: clamp(0.65rem, 3.1vw, 0.78rem);
   }
+  /* Once won, the side buttons are gone: "Play again" sits alone in the middle, with its words. */
+  .pb-controls[data-won] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "again";
+  }
+  /* The side groups stay exactly where they were (the script gives their old box) while they glide in and fade. */
+  .pb-controls[data-won] .pb-rest,
+  .pb-controls[data-won] .pb-rest[data-at="right"] {
+    position: absolute;
+    left: var(--ox);
+    top: var(--oy);
+    width: var(--ow);
+    height: var(--oh);
+  }
+  .pb-controls[data-won] .pb-again {
+    justify-self: center;
+    width: auto;
+    padding: 0 1.4rem;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+  /* While the pill folds back into the circle, its words stay (folding away) until it is round again. */
+  .pb-again[data-closing] .pb-label {
+    display: inline;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .pb-controls[data-won] .pb-label {
+    display: inline;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+}
+@keyframes pb-label-in {
+  from { opacity: 0; }
 }
 @media (max-width: 359px) {
   .pb-controls svg {
@@ -1140,12 +1170,19 @@
   }
 }
 
-/* Once the secret is unlocked and the block is out (it leaves by 1.15s), the way out closes again: the cut in the
-   frame and in the tray's wall narrows to nothing, so the wall slides shut across the opening. */
+/* Once the secret is unlocked and the block is out (it leaves by 1.15s), the way out closes again: the wall is put
+   back across the opening from the top down, like a shutter coming down. */
+@property --close {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
 .pb-frame::before,
-.pb-board::before,
+.pb-board::before {
+  transition: --close 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
 .pb-frame::after {
-  transition: -webkit-mask-size 0.5s cubic-bezier(0.65, 0, 0.35, 1), mask-size 0.5s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s ease;
+  transition: opacity 0.3s ease;
 }
 .pb-frame[data-won]::before,
 .pb-frame[data-won] .pb-board::before,
@@ -1153,12 +1190,10 @@
   transition-delay: 1.2s;
 }
 .pb-frame[data-won]::before {
-  -webkit-mask-size: 100% 100%, 0 100%;
-  mask-size: 100% 100%, 0 100%;
+  --close: var(--gap-end);
 }
 .pb-frame[data-won] .pb-board::before {
-  -webkit-mask-size: 100% 100%, 0 100%;
-  mask-size: 100% 100%, 0 100%;
+  --close: var(--end);
 }
 .pb-frame[data-won]::after {
   opacity: 0;
@@ -1174,4 +1209,110 @@
   opacity: 0;
   scale: 0.6;
   pointer-events: none;
+}
+
+/* A tapped frame on the filled board: it darkens, and its title and quote rise into view together. */
+.pb-fill {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pb-fill[data-open] .pb-caption[data-on] {
+  justify-content: center;
+  padding: 0.4rem;
+  background: rgba(27, 39, 51, 0.78);
+}
+.pb-fill[data-open] .pb-caption[data-on] b {
+  font-size: 10px;
+  line-height: 1.25;
+  animation: pb-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pb-fill[data-open] .pb-caption[data-on] span {
+  /* The quote takes the lines its frame has room for, and ends in an ellipsis on the smallest phones. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.35;
+  animation: pb-rise 0.45s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes pb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-fill[data-open] .pb-caption[data-on] :is(b, span) {
+    animation: none;
+  }
+}
+
+.pb-fill[data-open] .pb-caption[data-on] {
+  transition: opacity 0.25s ease, background-color 0.35s ease;
+}
+
+/* ── Skip: the wooden blocks break instead of sliding away ──
+   Each block gives a quick shake, then pops apart: it jumps, tips over and falls out of the tray, like a cracked plank.
+   (Solving the puzzle still slides the arrow block out through the gap.) */
+.pb-board[data-skip][data-won] .pb-piece,
+.pb-board[data-skip][data-won] .pb-piece[data-out] {
+  --tilt: 14deg;
+  --fall: 130%;
+  transform-origin: 50% 80%;
+  animation: pb-break 0.8s calc(var(--n, 0) * 0.045s) cubic-bezier(0.3, 0, 0.7, 1) both;
+  pointer-events: none;
+}
+.pb-board[data-skip][data-won] .pb-piece:nth-child(odd) {
+  --tilt: -16deg;
+}
+.pb-board[data-skip][data-won] .pb-piece:nth-child(3n) {
+  --tilt: 24deg;
+  --fall: 160%;
+}
+.pb-board[data-skip][data-won] .pb-piece:nth-child(4n + 2) {
+  --tilt: -26deg;
+  --fall: 110%;
+}
+.pb-board[data-skip][data-won] .pb-piece:nth-child(1) { --n: 0; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(2) { --n: 3; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(3) { --n: 1; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(4) { --n: 5; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(5) { --n: 2; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(6) { --n: 6; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(7) { --n: 4; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(8) { --n: 7; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(9) { --n: 2; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(10) { --n: 5; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(11) { --n: 1; }
+.pb-board[data-skip][data-won] .pb-piece:nth-child(12) { --n: 6; }
+@keyframes pb-break {
+  0% { translate: 0 0; rotate: 0deg; scale: 1; opacity: 1; }
+  12% { translate: -3px 0; rotate: -1.5deg; }
+  24% { translate: 3px 0; rotate: 1.5deg; }
+  36% { translate: 0 -10px; rotate: 0deg; scale: 1.06; opacity: 1; }
+  100% { translate: 0 var(--fall); rotate: var(--tilt); scale: 0.9; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-board[data-skip][data-won] .pb-piece,
+  .pb-board[data-skip][data-won] .pb-piece[data-out] {
+    animation: none;
+    opacity: 0;
+  }
+}
+@media (max-width: 340px) {
+  .pb-fill[data-open] .pb-caption[data-on] span {
+    -webkit-line-clamp: 3;
+  }
+  .pb-fill[data-open] .pb-caption[data-on] {
+    padding: 0.3rem;
+  }
+}
+/* A long word in a narrow frame breaks onto the next line rather than running off its edge. */
+.pb-caption b {
+  overflow-wrap: anywhere;
 }

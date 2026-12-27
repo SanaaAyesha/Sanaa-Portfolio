@@ -21,13 +21,13 @@ export interface Story {
 export const STORIES: Story[] = [
   {
     id: "a",
-    title: "Shuru Mein Shaant, Baad Mein Kaand! 🤭",
+    title: "Shuru Mein Shaant, Baad Mein Kaand! 🤭",
     quote: '"Ek baar comfortable ho gayi toh mute button dhoondte reh jaoge!"',
     slides: [{ src: "/about/shuru2.jpg", at: "50% 60%" }],
   },
   {
     id: "b",
-    title: "Soft Spot for Little Paws 🐾",
+    title: "Soft Spot for Little Paws 🐾",
     quote: '"Har gali ka kutta aur billi mujhe pehchanta hai."',
     fade: true,
     slides: [
@@ -38,7 +38,7 @@ export const STORIES: Story[] = [
   },
   {
     id: "c",
-    title: "Ready for Ghumi Ghumi 🌍",
+    title: "Ready for Ghumi Ghumi 🌍",
     quote: '"Bas destination batao, packing shuru!"',
     slides: [
       { src: "/about/ghumi2.jpg", at: "50% 55.5%" },
@@ -46,7 +46,7 @@ export const STORIES: Story[] = [
         src: "/about/memory.jpg",
         at: "50% 55%",
         shape: 0.62,
-        title: "Memory Lane Enthusiast 📸",
+        title: "Memory Lane Enthusiast 📸",
         quote:
           '"Har moment ki photo chahiye. Baad mein nostalgia bhi toh karna hai!"',
       },
@@ -55,40 +55,40 @@ export const STORIES: Story[] = [
   },
   {
     id: "d",
-    title: "Foodie Dil Se 🍰",
+    title: "Foodie Dil Se 🍰",
     quote: '"Feed me good food to unlock my happiest version."',
     slides: [{ src: "/about/food.jpg", at: "50% 60%" }],
   },
   {
     id: "e",
-    title: "Ice Cream Paglu 🍦",
+    title: "Ice Cream Paglu 🍦",
     quote: '"All my bad moods have one-stop solution!"',
     slides: [
-      { src: "/about/icecream.jpg", at: "50% 62%" },
+      { src: "/about/icecream.jpg", at: "50% 74%" },
     ],
   },
   {
     id: "f",
-    title: "Court Pe No Chill! 🏸",
+    title: "Court Pe No Chill! 🏸",
     quote: '"Badminton is one of my favourite ways to switch off."',
     slides: [{ src: "/about/badminton2.jpg", at: "50% 55%" }],
   },
   {
     id: "g",
-    title: "Yeh Toh Bas Shuruaat Thi 🌱",
+    title: "Yeh Toh Bas Shuruaat Thi 🌱",
     quote: '"Degree se AVIZVA tak, seekhna jaari raha!"',
     slides: [
       {
         src: "/about/avizva2.jpg",
         at: "50% 30%",
         shape: 1,
-        title: "Avizva, a milestone 🎉",
+        title: "Avizva, a milestone 🎉",
       },
     ],
   },
   {
     id: "h",
-    title: "Chhoti Chhoti Khushiyan ✨",
+    title: "Chhoti Chhoti Khushiyan ✨",
     quote: '"Big plans are nice, but little things bring joy."',
     slides: [
       { src: "/about/shells.jpg", at: "50% 55%" },
@@ -97,7 +97,7 @@ export const STORIES: Story[] = [
   },
   {
     id: "i",
-    title: "Randomly Observant 👀",
+    title: "Randomly Observant 👀",
     quote:
       '"Can\'t help noticing the tiniest things. Kuch bhi meri nazar se nahi bachta!"',
     slides: [{ src: "/about/observant.jpg", at: "50% 100%" }],

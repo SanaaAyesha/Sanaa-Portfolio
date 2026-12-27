@@ -63,7 +63,7 @@ const ARRANGEMENT = {
     ["/about/fern.jpg", "/about/badminton.jpg"],
   ],
   /** Column widths: the ice cream column a little narrower, the AVIZVA one wider. */
-  widths: [1, 0.82, 1.18, 1],
+  widths: [1, 1.2, 1.1, 0.95],
   /** The big frame at its picture's own shape. */
   spanScale: 1,
   /** A frame shape to use in place of the picture's own: the AVIZVA frame wide, for the top. */
@@ -75,7 +75,7 @@ const ZOOM: Record<string, { scale: number; origin: string }> = {
   "/about/paws.jpg": { scale: 1.35, origin: "45% 62%" },
 };
 /** Where to centre the crop of a picture that has no story of its own (a larger second number shows more of the bottom). */
-const CROP_AT: Record<string, string> = { "/about/bloom.jpg": "50% 68%", "/about/mountains.jpg": "50% 38%" };
+const CROP_AT: Record<string, string> = { "/about/icecream3.jpg": "60% 50%", "/about/bloom.jpg": "50% 68%", "/about/mountains.jpg": "50% 38%" };
 const PAIRS: { srcs: string[]; wide?: boolean }[] = [
   { srcs: ["/about/ride.jpg", "/about/memory.jpg"], wide: true },
   { srcs: ["/about/avizva2.jpg", "/about/convocation.jpg"], wide: true },
@@ -115,6 +115,8 @@ function captionOf(slide: Slide): { title: string; quote?: string } {
 
 /** One tile of the filled board: a single picture, or several that fade into one another. `at` says which shows. */
 function FadeTile({ slides, at }: { slides: Slide[]; at: number }) {
+  /* The words stay the same on a frame: only its pictures change. */
+  const words = 0;
   return (
     <>
       {slides.map((s, i) => (
@@ -129,7 +131,7 @@ function FadeTile({ slides, at }: { slides: Slide[]; at: number }) {
       {slides.map((s, i) => {
         const { title, quote } = captionOf(s);
         return title ? (
-          <p key={s.src} className="pb-caption" data-on={i === at % slides.length ? "" : undefined}>
+          <p key={s.src} className="pb-caption" data-on={i === words % slides.length ? "" : undefined}>
             {/* The paw prints are a near-black emoji, lost on a dark photo, so they're set apart and drawn white. */}
             <b>{title.split("🐾").flatMap((part, n) => (n ? [<i key={n} className="pb-paw">🐾</i>, part] : [part]))}</b>
             {quote && <span>{quote}</span>}
@@ -161,6 +163,8 @@ export function AboutBoardGame() {
   // Which picture each piece carries; Play again deals them out again among pieces of the same size.
   const [pictures, setPictures] = useState<Pictures>(() => ownPictures(START));
   const [moves, setMoves] = useState(0);
+  /** The frame on the filled board whose words are up: tap one to darken it and read it, tap again to put it away. */
+  const [openFill, setOpenFill] = useState<number | null>(null);
   const [best, setBest] = useState(readBest);
   const [hint, setHint] = useState<Move | null>(null);
   // "Skip & read" unlocks the board without solving it.
@@ -376,19 +380,100 @@ export function AboutBoardGame() {
     return had % slides.length;
   };
 
-  // Winning sucks the side buttons into "Play again"; pressing it squeezes them back out. Each group
-  // is told how far away that button's middle is, and nothing plays before the first time.
+  // Winning: first the side buttons glide into "Play again" where it stands, then "Play again" widens out to the middle
+  // (right to left). Pressing it plays that backwards. All positions are layout boxes (offsets), never mid-animation
+  // ones, and anything still running is stopped first, so quick repeated presses never jump.
   const controls = useRef<HTMLDivElement>(null);
+  const restBoxes = useRef<{ x: number; y: number; w: number; h: number }[]>([]);
+  const againBox = useRef<{ l: number; t: number; w: number; h: number } | null>(null);
+  const wasWon = useRef(won);
+  const pill = useRef<{ pl: string; pr: string; gap: string; lw: number } | null>(null);
   useLayoutEffect(() => {
     const row = controls.current;
     const button = again.current;
     if (!row || !button) return;
+    const before = againBox.current;
+    const flipped = wasWon.current !== won;
+    const label = button.querySelector<HTMLElement>(".pb-label");
+    const playing = [...button.getAnimations(), ...(label?.getAnimations() ?? [])];
+    // The width is animated, which moves the layout: measure only once nothing runs. A flip stops what is still
+    // running first; any other render during an animation keeps the box measured when it started.
+    if (flipped) playing.forEach((a) => a.cancel());
+    const busy = !flipped && playing.some((a) => a.playState === "running" || a.pending);
+    const now = busy && before ? before : { l: button.offsetLeft, t: button.offsetTop, w: button.offsetWidth, h: button.offsetHeight };
     if (won) row.dataset.played = "";
-    for (const group of row.querySelectorAll<HTMLElement>(".pb-rest")) {
-      group.style.setProperty("--dx", `${button.offsetLeft + button.offsetWidth / 2 - group.offsetLeft - group.offsetWidth / 2}px`);
-      group.style.setProperty("--dy", `${button.offsetTop + button.offsetHeight / 2 - group.offsetTop - group.offsetHeight / 2}px`);
+    const groups = Array.from(row.querySelectorAll<HTMLElement>(".pb-rest"));
+    if (flipped && won) {
+      // On a phone the groups are taken out of the flow: they stay exactly where they were while they glide in.
+      groups.forEach((g, i) => {
+        const b = restBoxes.current[i];
+        if (!b) return;
+        g.style.setProperty("--ox", `${b.x}px`);
+        g.style.setProperty("--oy", `${b.y}px`);
+        g.style.setProperty("--ow", `${b.w}px`);
+        g.style.setProperty("--oh", `${b.h}px`);
+      });
     }
-  }, [won]);
+    // The groups head for (or come back from) the button where it stands at its smaller size: its old box once won.
+    const at = won && before ? before : now;
+    if (flipped || !won) {
+      for (const g of groups) {
+        g.style.setProperty("--dx", `${at.l + at.w / 2 - g.offsetLeft - g.offsetWidth / 2}px`);
+        g.style.setProperty("--dy", `${at.t + at.h / 2 - g.offsetTop - g.offsetHeight / 2}px`);
+      }
+    }
+    if (flipped) {
+      if (before && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // While its width is animated, the grid keeps the button aligned (centred once won, to the end before), so
+        // its layout left moves with the width: start the slide from where the layout puts it at the old width.
+        const align = getComputedStyle(button).justifySelf;
+        const shift = align === "center" ? (now.w - before.w) / 2 : align === "end" ? now.w - before.w : 0;
+        const dx = before.l - (now.l + shift);
+        const dw = before.w - now.w;
+        if (Math.abs(dx) > 1 || Math.abs(dw) > 1) {
+          // The circle keeps its icon centred while it grows: padding, gap and the words all start at nothing.
+          // Going back, the same thing plays in reverse: the words fold away as the pill shrinks to the circle.
+          const cs = getComputedStyle(button);
+          const timing = { duration: 650, delay: won ? 800 : 0, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "backwards" as const };
+          if (won) {
+            pill.current = { pl: cs.paddingLeft, pr: cs.paddingRight, gap: cs.columnGap, lw: label?.offsetWidth ?? 0 };
+            button.animate(
+              [
+                { translate: `${dx}px 0`, width: `${before.w}px`, paddingLeft: "0px", paddingRight: "0px", columnGap: "0px", overflow: "hidden" },
+                { translate: "0 0", width: `${now.w}px`, paddingLeft: cs.paddingLeft, paddingRight: cs.paddingRight, columnGap: cs.columnGap, overflow: "hidden" },
+              ],
+              timing,
+            );
+            if (label) {
+              label.getAnimations().forEach((a) => a.cancel());
+              label.animate([{ maxWidth: "0px", opacity: 0 }, { maxWidth: `${label.offsetWidth}px`, opacity: 0, offset: 0.6 }, { maxWidth: `${label.offsetWidth}px`, opacity: 1 }], timing);
+            }
+          } else {
+            const p = pill.current;
+            button.dataset.closing = "";
+            const shrink = button.animate(
+              [
+                { translate: `${dx}px 0`, width: `${before.w}px`, paddingLeft: p?.pl ?? "0px", paddingRight: p?.pr ?? "0px", columnGap: p?.gap ?? "0px", overflow: "hidden" },
+                { translate: "0 0", width: `${now.w}px`, paddingLeft: "0px", paddingRight: "0px", columnGap: "0px", overflow: "hidden" },
+              ],
+              timing,
+            );
+            if (label && p) {
+              label.getAnimations().forEach((a) => a.cancel());
+              label.animate([{ maxWidth: `${p.lw}px`, opacity: 1 }, { maxWidth: `${p.lw}px`, opacity: 0, offset: 0.4 }, { maxWidth: "0px", opacity: 0 }], timing);
+            }
+            const done = () => delete button.dataset.closing;
+            shrink.onfinish = done;
+            shrink.oncancel = done;
+          }
+
+        }
+      }
+    }
+    wasWon.current = won;
+    againBox.current = now;
+    if (!won) restBoxes.current = groups.map((g) => ({ x: g.offsetLeft, y: g.offsetTop, w: g.offsetWidth, h: g.offsetHeight }));
+  });
 
   // The instructions card sits level with the red block's row, over in the words' column.
   const note = useRef<HTMLDivElement>(null);
@@ -463,6 +548,7 @@ export function AboutBoardGame() {
                 className="pb-board"
                 data-drop={drop}
                 data-won={won ? "" : undefined}
+                data-skip={skipped ? "" : undefined}
                 role="group"
                 aria-label="Sliding puzzle of photos. Clear the way for the arrow block to leave through the gap on the right."
               >
@@ -489,6 +575,8 @@ export function AboutBoardGame() {
                   <div
                     key={f.slides[0].src}
                     className="pb-fill"
+                    data-open={openFill === i ? "" : undefined}
+                    onClick={() => setOpenFill(openFill === i ? null : i)}
                     style={{ left: `${f.left}%`, top: `${f.top}%`, width: `${f.width}%`, height: `${f.height}%`, "--i": i } as CSSProperties}
                     aria-hidden="true"
                   >

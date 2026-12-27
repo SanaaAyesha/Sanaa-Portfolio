@@ -1,13 +1,18 @@
 /* Phone testimonials: the website's circles, with a swipeable row of reviewers on top. Type sizes are whole, even pixels. */
 .tmc { position: relative; width: 100%; }
-.tmc-board { position: relative; width: 100%; }
+.tmc-board {
+  position: relative;
+  /* Edge to edge: the board takes back the section's side padding, leaving 8px at each side. */
+  width: calc(100% + 24px);
+  margin-inline: -12px;
+}
 
 .tmc-row {
   position: relative;
   z-index: 6;
   display: flex;
   gap: 12px;
-  margin: -6px -20px -2px;
+  margin: -6px -8px -2px;
   padding: 10px 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
