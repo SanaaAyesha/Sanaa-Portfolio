@@ -158,7 +158,7 @@ const ICON = {
 };
 
 /** The About gallery as a sliding puzzle: move the pictures about until the red block can slide out. */
-export function AboutBoardGame() {
+export function AboutBoardGame({ onWon }: { onWon?: (won: boolean) => void } = {}) {
   const [pieces, setPieces] = useState(START);
   // Which picture each piece carries; Play again deals them out again among pieces of the same size.
   const [pictures, setPictures] = useState<Pictures>(() => ownPictures(START));
@@ -174,6 +174,7 @@ export function AboutBoardGame() {
   const target = pieces.find((p) => p.id === TARGET);
   const near = !!target && target.col + target.w >= COLS - 2;
   const won = solved || skipped;
+  useEffect(() => onWon?.(won), [won, onWon]);
   const board = useRef<HTMLDivElement>(null);
   // Once it is won, the board is filled with pictures that were not on it, each used once, never one that
   // was. Every frame takes the shape of its own picture. A story that fades keeps its spare pictures in
@@ -503,7 +504,7 @@ export function AboutBoardGame() {
 
   return (
     <div className="pb" data-reading={won ? "" : undefined}>
-      <div className="pb-side" data-lenis-prevent={won ? "" : undefined}>
+      <div className="pb-side">
         <p className="pb-eyebrow">
           <span>About me</span>
         </p>

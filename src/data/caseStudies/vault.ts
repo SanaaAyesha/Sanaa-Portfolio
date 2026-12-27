@@ -17,7 +17,7 @@ export const vault = {
   title: 'Your Property Records, Always in Check',
   headline: 'From storing property documents to knowing when something needs attention.',
   intro:
-    'Vault is not just a digital document locker — it is an automated companion and municipal watchdog that continuously monitors government records and gives the owner an instant In Check status.',
+    'Vault is not just a digital document locker. It is an automated companion and municipal watchdog that continuously monitors government records and gives the owner an instant In Check status.',
   meta: [
     { label: 'Project', value: 'Vault by Landeed' },
     { label: 'Domain', value: 'Property Technology' },
@@ -28,7 +28,7 @@ export const vault = {
 
   overview: {
     paragraphs: [
-      'Vault is designed for property owners who hold more than one property — often in different cities, each with its own documents and government records.',
+      'Vault is designed for property owners who hold more than one property, often in different cities, each with its own documents and government records.',
       'Rather than asking owners to file and search documents themselves, Vault keeps a watch on their records and brings something to their attention only when it needs it.',
       'The design shifts the experience from managing documents to reassurance: everything is in check, and when it is not, there is a clear next step.',
     ],
@@ -46,7 +46,7 @@ export const vault = {
       src: img('persona'),
       w: 482,
       h: 728,
-      alt: 'Persona: Ramesh, 52 — owns multiple properties across cities; comfortable with WhatsApp, Swiggy, PhonePe and netbanking; overwhelmed by legal jargon; goal: "Tell me if something changes. Otherwise, let me know everything is in check."',
+      alt: 'Persona: Ramesh, 52, owns multiple properties across cities; comfortable with WhatsApp, Swiggy, PhonePe and netbanking; overwhelmed by legal jargon; goal: "Tell me if something changes. Otherwise, let me know everything is in check."',
     },
   },
 
@@ -126,7 +126,7 @@ export const vault = {
   },
 
   highFidelity: {
-    body: "I focused on bringing the core journey to life rather than designing every possible screen. Each screen, component and placement was intentional — tied back to the user's need for clarity, reassurance and an easy next step.",
+    body: "I focused on bringing the core journey to life rather than designing every possible screen. Each screen, component and placement was intentional and tied back to the user's need for clarity, reassurance and an easy next step.",
     screens: [
       {
         key: 'home',
@@ -161,7 +161,7 @@ export const vault = {
   },
 
   flow: {
-    body: 'The flow covers the complete journey from Home to Issue, Failure and finally Success — without losing reassurance.',
+    body: 'The flow covers the complete journey from Home to Issue, Failure and finally Success, without losing reassurance.',
     path: ['Home', 'Issue', 'Failure', 'Success'],
     principles: ['Clear back navigation', 'Confirmation for key actions', 'Simple success & failure states', 'Keeps the user informed without creating panic'],
     // Each step shows its screens as exported from the Figma frame, captioned with Figma's labels.
@@ -206,7 +206,7 @@ export const vault = {
       },
       {
         title: 'Issue detected',
-        body: 'Vault flags a suspected issue — the Sale Deed is missing — explains why it matters, and offers to add the document.',
+        body: 'Vault flags a suspected issue (the Sale Deed is missing), explains why it matters, and offers to add the document.',
         screens: [
           { src: ff('missing'), label: 'Vault Suspected' },
           { src: ff('add-document'), label: 'Add Documents' },

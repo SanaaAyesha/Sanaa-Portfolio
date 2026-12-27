@@ -407,7 +407,7 @@ function Sketches() {
     <section id="sketches" data-chapter className="cs-section">
       <Bridge>Ideas started taking shape on paper.</Bridge>
       <Chapter n="03" title="Before the interface, there was an idea.">
-        <p className="cs-lead">Screen Explorations — Sketches</p>
+        <p className="cs-lead">Screen Explorations: Sketches</p>
         <p className="cs-body cs-narrow">{sketches.lead}</p>
       </Chapter>
       <div className="cs-sketches">
@@ -423,25 +423,56 @@ function Sketches() {
 
 function Wireframes() {
   const { wireframes: w } = vault
+  const strip = useRef<HTMLDivElement>(null)
+  // The arrows follow the strip: right while there is more to see, left only once it has been scrolled.
+  const [more, setMore] = useState({ left: false, right: false })
+  useEffect(() => {
+    const el = strip.current
+    if (!el) return
+    const look = () => {
+      const left = el.scrollLeft > 4
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+      setMore((m) => (m.left === left && m.right === right ? m : { left, right }))
+    }
+    look()
+    el.addEventListener('scroll', look, { passive: true })
+    const ro = new ResizeObserver(look)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener('scroll', look)
+      ro.disconnect()
+    }
+  }, [])
+  const step = (dir: 1 | -1) => strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.8, behavior: 'smooth' })
   return (
     <section id="wireframes" data-chapter className="cs-section">
       <Bridge>The sketches evolved into structured wireframes.</Bridge>
       <Chapter n="04" title="Shaping the Experience.">
-        <p className="cs-lead">Figma — Low Fidelity Explorations</p>
+        <p className="cs-lead">Figma: Low Fidelity Explorations</p>
         <p className="cs-body cs-narrow">
           {w.lead}. {w.body}
         </p>
         <ol className="cs-path" aria-label="Core path">
           {w.path.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p}>
+              <span>{p}</span>
+            </li>
           ))}
         </ol>
       </Chapter>
       <figure className="cs-lofi" data-reveal="clip">
-        <div className="cs-lofi-scroll" tabIndex={0} aria-label="Low-fidelity wireframes, scroll sideways on small screens">
-          <Picture {...w.image} />
+        <div className="cs-lofi-frame">
+          <div ref={strip} className="cs-lofi-scroll" tabIndex={0} aria-label="Low-fidelity wireframes, scroll sideways on small screens">
+            <Picture {...w.image} />
+          </div>
+          <button type="button" className="cs-lofi-arrow" data-dir="left" data-show={more.left ? '' : undefined} aria-label="Scroll wireframes left" tabIndex={more.left ? 0 : -1} onClick={() => step(-1)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <button type="button" className="cs-lofi-arrow" data-dir="right" data-show={more.right ? '' : undefined} aria-label="Scroll wireframes right" tabIndex={more.right ? 0 : -1} onClick={() => step(1)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
         </div>
-        <figcaption>{w.screens.join('  ·  ')}</figcaption>
+        <figcaption>{w.screens.join(', ')}</figcaption>
       </figure>
     </section>
   )
@@ -457,7 +488,7 @@ function HighFidelity({ scroller }: { scroller: RefObject<HTMLElement | null> })
     <section id="high-fidelity" data-chapter className="cs-section">
       <Bridge>The structure was translated into a complete visual experience.</Bridge>
       <Chapter n="05" title="From Structure to Experience.">
-        <p className="cs-lead">Figma — High Fidelity</p>
+        <p className="cs-lead">Figma: High Fidelity</p>
         <p className="cs-body cs-narrow">{hf.body}</p>
       </Chapter>
       <div className="cs-hf">
@@ -514,7 +545,9 @@ function FinalFlow({ scroller }: { scroller: RefObject<HTMLElement | null> }) {
         <p className="cs-body cs-narrow">{flow.body}</p>
         <ol className="cs-path" aria-label="Journey">
           {flow.path.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p}>
+              <span>{p}</span>
+            </li>
           ))}
         </ol>
         <ul className="cs-principles">
@@ -560,7 +593,7 @@ function Closing() {
   return (
     <section id="philosophy" data-chapter className="cs-section cs-closing">
       <Chapter n="07" title="Every screen has a reason. Every detail has a purpose.">
-        <p className="cs-lead">Product Philosophy — {p.lead}</p>
+        <p className="cs-lead">Product Philosophy: {p.lead}</p>
       </Chapter>
       <p className="cs-statement" data-reveal="mask">
         <span>{p.statement}</span>

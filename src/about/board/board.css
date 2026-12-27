@@ -1316,3 +1316,45 @@
 .pb-caption b {
   overflow-wrap: anywhere;
 }
+
+/* On the home page the story is a section of its own once the puzzle is won, so it is not repeated under the board. */
+@media (max-width: 820px), (orientation: portrait) {
+  .pb-home :is(.pb-lead, .pb-vault) {
+    display: none;
+  }
+}
+.ab-story-sec {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-ink, #1b2733);
+}
+.ab-story-sec::-webkit-scrollbar {
+  display: none;
+}
+.ab-story-sec p + p {
+  margin-top: 0.9rem;
+}
+.ab-story-close {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* The story continues the About section: no shadow under its piece, so the two read as one page while swiping. */
+#story [data-puzzle-shadow] {
+  display: none;
+}
+#story .ps-seam-wrap {
+  display: none;
+}
+/* Tuck the story's top edge 2px under About's bottom, so no hairline of the table shows between them. */
+#story > [data-puzzle-float] {
+  margin-top: -6px;
+}
+#story .ps-rim,
+.stage:has(#story) #about .ps-rim {
+  display: none;
+}

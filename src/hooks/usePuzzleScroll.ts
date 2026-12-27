@@ -438,6 +438,14 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
           },
         })
         triggerRef.current = trigger
+        // Rebuilt with a section added or taken away (the About story): stay on the section that was showing.
+        const keep = activeRef.current
+        if (keep > 0 && keep < n) {
+          const y = trigger.labelToScroll(`s${keep}`)
+          lenisRef.current?.scrollTo(y, { immediate: true, force: true })
+          window.scrollTo(0, y)
+          trigger.update()
+        }
         // Page restored mid-scroll: seat every piece in its state without animating.
         sync(true)
 
@@ -515,8 +523,17 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
             },
           })
         }
+        /** A part that scrolls by itself (data-lenis-prevent) under the pointer, if it can still move that way. */
+        const ownScroll = (from: EventTarget | null, down: boolean) => {
+          const el = from instanceof Element ? from.closest<HTMLElement>('[data-lenis-prevent]') : null
+          if (!el || el.scrollHeight <= el.clientHeight + 1) return null
+          const room = down ? el.scrollHeight - el.clientHeight - el.scrollTop > 1 : el.scrollTop > 1
+          return room ? el : null
+        }
         const onWheel = (e: WheelEvent) => {
           if (e.ctrlKey || isScrollLocked()) return // pinch-zoom, or an open project card
+          // A part that scrolls by itself takes the wheel until it reaches its end; then the page steps on.
+          if (ownScroll(e.target, e.deltaY > 0)) return
           e.preventDefault()
           // Lenis treats any wheel event as a native scroll and would cancel the step in flight.
           e.stopPropagation()
@@ -544,11 +561,24 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
         }
         const now = () => performance.now()
         let swipe: { x: number; y: number; sideways: boolean } | null = null
+        /** A part that scrolls by itself under the finger, and whether it sat at its top or bottom as the touch began. */
+        let edge: { el: HTMLElement; top: boolean; bottom: boolean } | null = null
+        let touchY0 = 0
         const onTouchStartStep = (e: TouchEvent) => {
+          touchY0 = e.touches[0]?.clientY ?? 0
           const from = e.target instanceof Element ? e.target : null
           // Something that scrolls by itself (an open review) keeps its own gestures; a row that swipes sideways
           // (data-swipe-x) keeps the sideways ones, and the page still takes the vertical ones.
-          const own = !!from?.closest('[data-lenis-prevent]')
+          const ownEl = from?.closest<HTMLElement>('[data-lenis-prevent]') ?? null
+          const own = !!ownEl
+          edge =
+            ownEl && e.touches.length === 1
+              ? {
+                  el: ownEl,
+                  top: ownEl.scrollTop <= 1,
+                  bottom: ownEl.scrollHeight - ownEl.clientHeight - ownEl.scrollTop <= 1,
+                }
+              : null
           swipe =
             e.touches.length === 1 && !isScrollLocked() && !own
               ? { x: e.touches[0].clientX, y: e.touches[0].clientY, sideways: !!from?.closest('[data-swipe-x]') }
@@ -563,6 +593,15 @@ export function usePuzzleScroll(stageRef: RefObject<HTMLElement | null>, { trans
           if (swipe && e.touches.length === 1 && e.cancelable) e.preventDefault()
         }
         const onTouchEndStep = (e: TouchEvent) => {
+          // Swiping on past the end of a part that scrolls by itself moves the page on to the next section.
+          if (edge && e.changedTouches.length === 1 && !isScrollLocked()) {
+            const t = e.changedTouches[0]
+            const dy = touchY0 - t.clientY
+            const at = edge
+            edge = null
+            if (Math.abs(dy) > 40 && ((dy > 0 && at.bottom) || (dy < 0 && at.top))) stepTo(dy > 0 ? 1 : -1)
+            return
+          }
           if (!swipe || e.changedTouches.length !== 1) return
           const dy = swipe.y - e.changedTouches[0].clientY
           swipe = null

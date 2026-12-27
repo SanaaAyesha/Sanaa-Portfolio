@@ -10,7 +10,9 @@ import { Projects, ProjectsBackdrop } from './sections/Projects'
 import { Testimonials, TestimonialsBackdrop } from './sections/Testimonials'
 import { Timeline, TimelineBackdrop } from './sections/Timeline'
 import type { SectionProps } from './sections/types'
-import { TRANSITIONS } from './data/transitions'
+import { TRANSITIONS, type TransitionDef } from './data/transitions'
+import { AboutStory, AboutStoryBackdrop } from './sections/AboutStory'
+import { getAboutWon, subscribeAboutWon } from './about/aboutWon'
 import { getMode, getTheme, subscribeTheme } from './utils/theme'
 
 interface SectionDef {
@@ -88,17 +90,56 @@ if (import.meta.env.DEV) {
   })
 }
 
+/** The About story as a section of its own: added under About once its puzzle is won, on phones only. */
+const STORY: SectionDef = {
+  id: 'story',
+  label: 'Story',
+  theme: 'light',
+  background: 'var(--sec-a)',
+  Backdrop: AboutStoryBackdrop,
+  Component: AboutStory,
+}
+/** About and its story meet along a straight edge: no tab, no socket. */
+const STORY_JOIN: TransitionDef = {
+  from: 'about',
+  to: 'story',
+  puzzle: { shape: 'flat', gap: 80 },
+  timing: { pan: 0.18, rise: 0.62, align: 0.86, carry: 0.9 },
+  entry: { x: 0, rotate: 0 },
+  snap: { duration: 0.6, overshoot: 4 },
+}
+const phoneQuery = '(max-width: 820px), (orientation: portrait)'
+const subscribePhone = (l: () => void) => {
+  const m = window.matchMedia(phoneQuery)
+  m.addEventListener('change', l)
+  return () => m.removeEventListener('change', l)
+}
+const getPhone = () => window.matchMedia(phoneQuery).matches
+
 export default function App() {
+  const aboutWon = useSyncExternalStore(subscribeAboutWon, getAboutWon)
+  const phone = useSyncExternalStore(subscribePhone, getPhone)
+  const storyOpen = aboutWon && phone
+  const at = SECTIONS.findIndex((s) => s.id === 'about')
+  const sections = useMemo(
+    () => (storyOpen ? [...SECTIONS.slice(0, at + 1), STORY, ...SECTIONS.slice(at + 1)] : SECTIONS),
+    [storyOpen, at],
+  )
+  const transitions = useMemo(
+    () =>
+      storyOpen
+        ? [...TRANSITIONS.slice(0, at), STORY_JOIN, { ...TRANSITIONS[at], from: 'story' }, ...TRANSITIONS.slice(at + 1)]
+        : TRANSITIONS,
+    [storyOpen, at],
+  )
   const stageRef = useRef<HTMLElement>(null)
+  const tintRef = useRef<HTMLDivElement>(null)
   // Order matters: the smooth scroller must exist before the puzzle timeline is built.
   const lenisRef = useSmoothScroll()
-  const { active, topIndex, scrollToIndex } = usePuzzleScroll(stageRef, { transitions: TRANSITIONS, lenisRef })
+  const { active, topIndex, scrollToIndex } = usePuzzleScroll(stageRef, { transitions, lenisRef })
 
-  // The phone's status bar and browser bars take the colour of whichever section is at that screen edge
-  // (e.g. porcelain at the top and blue at the bottom while two pieces are mid-transition), in either theme.
+  // The browser's theme colour and the page behind the stage follow whichever section is at that screen edge, in either theme.
   const theme = useSyncExternalStore(subscribeTheme, () => getTheme() + getMode())
-  const topEdgeRef = useRef<HTMLDivElement>(null)
-  const bottomEdgeRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const cache = new Map<string, string>()
     const resolve = (background: string) => {
@@ -112,10 +153,10 @@ export default function App() {
       cache.set(background, colour)
       return colour
     }
-    const colourAt = (y: number) => {
-      for (const el of document.elementsFromPoint(window.innerWidth / 2, y)) {
+    const colourAt = (y: number, x = window.innerWidth / 2) => {
+      for (const el of document.elementsFromPoint(x, y)) {
         const id = el.closest('[data-puzzle-section]')?.id
-        const def = SECTIONS.find((s) => s.id === id)
+        const def = sections.find((s) => s.id === id)
         if (def) return resolve(def.background)
       }
       return null
@@ -125,29 +166,46 @@ export default function App() {
     // Phones: the stage ends above the browser bar, so the table colour behind it fills any gap.
     if (ios || document.documentElement.dataset.platform === 'android') document.body.style.background = resolve('var(--table)')
     let frame = 0
+    let lastTop = ''
+    let tintFrame = 0
+    const flashTint = (colour: string) => {
+      const tint = tintRef.current
+      if (!tint) return
+      cancelAnimationFrame(tintFrame)
+      tint.style.backgroundColor = colour
+      tint.style.height = '8px'
+      tintFrame = requestAnimationFrame(() => {
+        tintFrame = requestAnimationFrame(() => (tint.style.height = ''))
+      })
+    }
     const update = () => {
       frame = 0
       // A page of its own (About, a case study) covers the stage: the browser bars take its colour, not the section behind it.
       const page = document.querySelector('.ab, .cs')
       if (page) {
         const paper = getComputedStyle(page).backgroundColor
-        if (topEdgeRef.current) topEdgeRef.current.style.background = paper
-        if (bottomEdgeRef.current) bottomEdgeRef.current.style.background = paper
         if (ios) document.documentElement.style.setProperty('--stage-bg', paper)
+        if (ios) document.documentElement.style.backgroundColor = paper
+        if (ios && paper !== lastTop) flashTint(paper)
+        lastTop = paper
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper)
         return
       }
-      // Top: the piece above the one on screen (its tab pokes in at the top); bottom: the yellow table.
-      const own = colourAt(1) ?? resolve(SECTIONS[topIndex]?.background ?? SECTIONS[0].background)
-      const above = SECTIONS[topIndex - 1]
-      const top = ios && topIndex > 0 && above && colourAt(window.innerHeight * 0.5) === own ? resolve(above.background) : own
-      // The first section rests flush with the bottom: no yellow stripe there.
-      // About fills the screen with its own colour right down to the browser bar: no yellow table showing under its buttons.
-      const bottom = !ios || SECTIONS[topIndex]?.id === 'about' ? own : topIndex === 0 && colourAt(window.innerHeight - 24) === own ? own : resolve('var(--table)')
-      if (ios) document.body.style.background = bottom === own && SECTIONS[topIndex]?.id === 'about' ? own : resolve('var(--table)')
-      if (topEdgeRef.current) topEdgeRef.current.style.background = top
-      if (bottomEdgeRef.current) bottomEdgeRef.current.style.background = bottom
+      // Top: the section on screen, so the status bar never shows a band of the one above.
+      const own = colourAt(1) ?? resolve(sections[topIndex]?.background ?? sections[0].background)
+      const top = own
+      // Behind the browser bar: the section resting at the bottom of the screen, or the yellow table while a gap
+      // between two pieces is there. Read near the left edge, clear of the tabs and sockets in the middle.
+      const bottom = ios ? colourAt(window.innerHeight - 24, 6) ?? resolve('var(--table)') : own
+      if (ios) document.body.style.background = bottom
       if (ios) document.documentElement.style.setProperty('--stage-bg', top)
+      if (ios && top !== lastTop) {
+        document.documentElement.style.backgroundColor = top
+        // Safari tints its status bar from a fixed strip at the top, or else the page background, and only looks again
+        // when such a strip comes or goes: the hairline grows for two frames in the section's colour (so it never shows).
+        flashTint(top)
+        lastTop = top
+      }
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', top)
     }
     const schedule = () => {
@@ -164,23 +222,25 @@ export default function App() {
       window.removeEventListener('resize', schedule)
       window.clearInterval(gsapTick)
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(tintFrame)
       document.body.style.background = ''
+      document.documentElement.style.backgroundColor = ''
     }
-  }, [topIndex, theme])
+  }, [topIndex, theme, sections])
 
   const goTo = useCallback(
     (id: string) => {
-      const index = SECTIONS.findIndex((s) => s.id === id)
+      const index = sections.findIndex((s) => s.id === id)
       if (index >= 0) scrollToIndex(index)
     },
-    [scrollToIndex],
+    [scrollToIndex, sections],
   )
 
   // The pieces never depend on scroll state: memoised so nav updates
   // (active / topIndex) don't re-render every section mid-scroll.
   const pieces = useMemo(
     () =>
-      SECTIONS.map(({ id, label, theme, background, Backdrop, Component, seamColor }, i) => (
+      sections.map(({ id, label, theme, background, Backdrop, Component, seamColor }, i) => (
         <PuzzleSection
           key={id}
           id={id}
@@ -188,15 +248,15 @@ export default function App() {
           label={label}
           theme={theme}
           background={background}
-          puzzle={TRANSITIONS[i - 1]?.puzzle}
-          nextPuzzle={TRANSITIONS[i]?.puzzle}
+          puzzle={transitions[i - 1]?.puzzle}
+          nextPuzzle={transitions[i]?.puzzle}
           seamColor={seamColor}
           backdrop={Backdrop ? <Backdrop /> : undefined}
         >
           <Component goTo={goTo} />
         </PuzzleSection>
       )),
-    [goTo],
+    [goTo, sections, transitions],
   )
 
   return (
@@ -209,14 +269,12 @@ export default function App() {
       </a>
 
       <Navbar
-        items={SECTIONS}
+        items={sections}
         active={active}
-        theme={SECTIONS[topIndex]?.theme ?? 'dark'}
+        theme={sections[topIndex]?.theme ?? 'dark'}
         onNavigate={scrollToIndex}
       />
-
-      <div ref={topEdgeRef} aria-hidden="true" className="edge-strip edge-top" />
-      <div ref={bottomEdgeRef} aria-hidden="true" className="edge-strip edge-bottom" />
+      <div ref={tintRef} aria-hidden="true" className="safari-tint" />
 
       <main id="main" ref={stageRef} className="stage">
         {pieces}

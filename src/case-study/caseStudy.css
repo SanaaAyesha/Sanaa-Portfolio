@@ -804,29 +804,101 @@
 /* Wireframes */
 .cs-path {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
+  flex-wrap: nowrap;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+/* A chapter that ends in a row of pills sits closer to what follows. */
+.cs-chapter:has(.cs-path:last-child) {
+  margin-bottom: 1.25rem;
 }
 .cs-path li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+}
+.cs-path li span {
   padding: 0.4em 0.9em;
   border-radius: 999px;
   background: var(--cs-surface, #fff);
   border: 1px solid var(--cs-line);
   font-size: 0.85rem;
   font-weight: 500;
+  white-space: nowrap;
+}
+/* The pills share the whole row between them, first at one edge and last at the other; the arrows stay small. */
+.cs-path li {
+  flex: 1 1 auto;
+}
+.cs-path li span {
+  flex: 1 1 auto;
+  text-align: center;
 }
 .cs-path li + li::before {
   content: '→';
-  margin-left: -1.2rem;
-  margin-right: 0.55rem;
+  flex: 0 0 auto;
+  padding-inline: 0.4rem;
   color: var(--cs-accent);
+  font-size: 0.85rem;
+}
+/* On a phone the pills shrink to fit one line. */
+@media (max-width: 560px) {
+  .cs-path li span {
+    padding: 0.4em 0.45em;
+    font-size: 0.75rem;
+  }
+  .cs-path li + li::before {
+    padding-inline: 0.2rem;
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 340px) {
+  .cs-path li span {
+    padding: 0.4em 0.4em;
+    font-size: 0.625rem;
+  }
+  .cs-path li + li::before {
+    padding-inline: 0.15rem;
+    font-size: 0.625rem;
+  }
 }
 .cs-lofi {
   margin-inline: calc(var(--cs-pad) * -0.5);
+}
+.cs-lofi-frame {
+  position: relative;
+}
+.cs-lofi-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-top: -1.25rem;
+  padding: 0;
+  border: 1px solid var(--cs-line);
+  border-radius: 50%;
+  background: var(--cs-surface, #fff);
+  color: var(--cs-accent);
+  box-shadow: 0 4px 12px rgba(20, 16, 50, 0.14);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.cs-lofi-arrow[data-dir='left'] {
+  left: 0.5rem;
+  transform: translateX(-6px);
+}
+.cs-lofi-arrow[data-dir='right'] {
+  right: 0.5rem;
+  transform: translateX(6px);
+}
+.cs-lofi-arrow[data-show] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
 }
 .cs-lofi-scroll {
   overflow-x: auto;
@@ -1427,4 +1499,12 @@
 /* Chapter jumps land below the sticky top bar. */
 .cs [data-chapter] {
   scroll-margin-top: 64px;
+}
+
+/* Vault: sections sit closer together, so the page reads as one flow instead of separate islands. */
+.cs[aria-label='Vault case study'] .cs-section {
+  padding-top: clamp(2.5rem, 7vh, 5rem);
+}
+.cs[aria-label='Vault case study'] .cs-bridge {
+  margin-bottom: clamp(1.25rem, 4vh, 2.5rem);
 }

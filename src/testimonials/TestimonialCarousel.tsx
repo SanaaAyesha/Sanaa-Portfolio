@@ -1,7 +1,15 @@
 import gsap from 'gsap'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { testimonials } from '../data/testimonials'
+import { testimonials as all } from '../data/testimonials'
 import './testimonialCarousel.css'
+
+/** On a phone the GoYolo review comes second: it is the one that tells the visitor the most, soonest. */
+const testimonials = (() => {
+  const list = all.filter((t) => t.id !== 'review-04')
+  const goyolo = all.find((t) => t.id === 'review-04')
+  if (goyolo) list.splice(1, 0, goyolo)
+  return list
+})()
 
 const COLS = 12
 /** How much faster than first drawn the card opens and closes, as on the website. */
@@ -494,7 +502,7 @@ export function TestimonialCarousel() {
           <blockquote key={person.id} className="tmc-panel-in" aria-label={`Review from ${person.name}`} data-lenis-prevent>
             <span data-tmc-fade className="tmc-mark" aria-hidden="true">“</span>
             <p>
-              {person.quote.split(/\s+/).map((w, i) => (
+              {(person.quoteShort ?? person.quote).split(/\s+/).map((w, i) => (
                 <span key={i} data-tmc-chunk>
                   {w}{' '}
                 </span>

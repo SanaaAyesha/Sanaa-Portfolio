@@ -117,12 +117,6 @@
   backface-visibility: hidden;
 }
 
-/* iPhone/iPad: the stage is only as tall as the visible page (below the browser bar), so each piece's lower joint line
-   stays on screen and the yellow table shows beneath it instead of being cropped. */
-html:is([data-platform='ios'], [data-platform='android']) .stage.is-animated {
-  height: 100svh;
-}
-
 /* Snap layer: fills the section box; only the magnetic snap moves it. */
 .ps-float {
   position: absolute;
@@ -1181,20 +1175,6 @@ svg image {
   -webkit-touch-callout: none;
 }
 
-/* Thin fixed strips at the screen edges: phone browsers sample these to tint the status bar / bottom bar. */
-.edge-strip {
-  display: none; /* iOS only */
-  position: fixed;
-  left: 0;
-  right: 0;
-  height: 4px;
-  z-index: 50; /* above the section pieces (so browsers see it), below the navbar */
-  pointer-events: none;
-}
-.edge-top { top: 0; height: max(env(safe-area-inset-top), 8px); }
-.edge-bottom { bottom: 0; height: max(env(safe-area-inset-bottom), 8px); }
-html[data-platform='ios'] .edge-strip { display: block; }
-
 /* Three chevrons rippling downward at the bottom right of the first screen (mobile and web). */
 .hero-scroll {
   position: absolute;
@@ -1338,4 +1318,20 @@ html:is([data-platform='ios'], [data-platform='android']) .hero-scroll { bottom:
 html[data-platform='ios'] .menu-overlay {
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
+}
+
+/* iPhone: a hairline at the top in the colour of the section on screen. Safari re-reads its status bar colour when
+   this changes (App.tsx), and it matches the section, so it never shows as a band. */
+.safari-tint {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 200;
+  pointer-events: none;
+}
+html[data-platform='ios'] .safari-tint {
+  display: block;
 }

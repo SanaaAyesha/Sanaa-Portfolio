@@ -25,6 +25,7 @@ export type PuzzleShape =
   | 'double-tab'
   | 'asymmetric-tab'
   | 'large-notch'
+  | 'flat'
 
 export const PUZZLE_SHAPES: readonly PuzzleShape[] = [
   'large-center-tab',
@@ -35,6 +36,7 @@ export const PUZZLE_SHAPES: readonly PuzzleShape[] = [
   'double-tab',
   'asymmetric-tab',
   'large-notch',
+  'flat',
 ]
 
 /** One joint as authored. Sizes are desktop px; they scale down per breakpoint. */
@@ -155,6 +157,8 @@ export const SHAPE_PRESETS: Record<PuzzleShape, Preset> = {
   'right-tab': { position: 0.76, size: 230, depth: 70, gap: 160, build: single('block', 'down') },
   'asymmetric-tab': { position: 0.36, size: 330, depth: 76, gap: 120, build: single('ramp', 'down') },
   'large-notch': { position: 0.5, size: 320, depth: 96, gap: 140, build: single('dovetail', 'down') },
+  /** A straight edge: no connector at all. */
+  flat: { position: 0.5, size: 0, depth: 0, gap: 80, build: () => [] },
   'double-tab': {
     position: 0.5,
     size: 170,
@@ -214,7 +218,8 @@ export function resolveJoint(def: PuzzleDefinition, viewportWidth: number): Join
   })
 
   const [gapScale, gapMin, gapMax] = GAP_RANGE[bp]
-  const gap = clamp(gapMin, (def.gap ?? preset.gap) * gapScale, gapMax)
+  // A straight edge has no knob to show off: the two pieces travel as one, with no table between them.
+  const gap = def.shape === 'flat' ? 0 : clamp(gapMin, (def.gap ?? preset.gap) * gapScale, gapMax)
 
   const reach = (dir: JointDirection) => Math.max(0, ...connectors.filter((c) => c.dir === dir).map((c) => c.depth))
   return { shape: def.shape, connectors, gap, reachDown: reach('down'), reachUp: reach('up') }
