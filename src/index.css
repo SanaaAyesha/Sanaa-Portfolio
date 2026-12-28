@@ -1341,3 +1341,18 @@ html[data-platform='ios'] .menu-overlay {
 html[data-platform='ios'] .safari-tint {
   display: block;
 }
+
+/* Browser autofill: no tinted background, no forced text colour, and no contacts/key buttons inside the fields. */
+#contact :is(input, textarea):is(:-webkit-autofill, :-webkit-autofill:hover, :-webkit-autofill:focus, :-webkit-autofill:active) {
+  -webkit-text-fill-color: var(--color-ink);
+  caret-color: var(--color-ink);
+  background-color: transparent !important;
+  background-clip: text;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+#contact input::-webkit-contacts-auto-fill-button,
+#contact input::-webkit-credentials-auto-fill-button {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}

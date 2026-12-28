@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from 'react'
 import { PuzzlePiece, PuzzleSlot } from '../components/PuzzlePiece'
 import { RevealLines, SectionContent } from '../components/SectionContent'
 import { contact } from '../data/content'
@@ -23,9 +23,33 @@ const KNOBS = {
   narrow: { join: { size: 34, depth: 10 }, middle: { size: 44, depth: 13 } },
 }
 
+/**
+ * A fresh arrangement of the joins on every visit: which piece holds the tab where name meets
+ * email, how far down it sits, and where along each seam the other pieces interlock. Numbers
+ * between 0 and 1 are placed within the room the form has once it is measured.
+ */
+function useRandomJoins() {
+  const [r] = useState(() => {
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a)
+    return {
+      emailHoldsTab: Math.random() < 0.5,
+      joinY: rnd(0.3, 0.7),
+      joinScale: rnd(0.9, 1.1),
+      // The seam under the first row links to the name piece or to the email piece.
+      upperOnEmail: Math.random() < 0.5,
+      upperAt: rnd(0.15, 0.85),
+      upperScale: rnd(0.85, 1.15),
+      lowerAt: rnd(0.1, 0.9),
+      lowerScale: rnd(0.85, 1.15),
+    }
+  })
+  return r
+}
+
 /** The outlines of the three pieces, which depend on one another to fit. */
 function usePieceEdges(form: RefObject<HTMLFormElement | null>) {
   const knobs = KNOBS[useViewportWidth() >= 768 ? 'wide' : 'narrow']
+  const rand = useRandomJoins()
   const [box, setBox] = useState({ w: 0, row: 0 })
 
   useLayoutEffect(() => {
@@ -39,35 +63,113 @@ function usePieceEdges(form: RefObject<HTMLFormElement | null>) {
     return () => observer.disconnect()
   }, [form])
 
-  // The joining tab must fit within the height of the top row.
-  const join = { ...knobs.join, size: Math.min(knobs.join.size, box.row * 0.84) }
-  // Mid-form, but kept clear of the name piece's right-hand corner.
-  const at = Math.min(box.w / 2, box.w * NAME_SHARE - knobs.middle.size / 2 - 10)
-  const middle = { ...knobs.middle, at }
+  // The joining tab must fit within the height of the top row, and stay clear of its corners.
+  const joinSize = Math.min(knobs.join.size * rand.joinScale, box.row * 0.84)
+  const join = { ...knobs.join, size: joinSize }
+  const joinAt = Math.max(joinSize / 2 + 14, Math.min(box.row - joinSize / 2 - 14, box.row * rand.joinY))
+  const x0 = box.w * NAME_SHARE // where name ends and email begins
+
+  // Under the first row: one link, in the name's range or in the email's, clear of the join and the corners.
+  const upper = {
+    size: knobs.middle.size * rand.upperScale,
+    depth: knobs.middle.depth * rand.upperScale,
+  }
+  const edge = upper.size / 2 + 26
+  const [lo, hi] = rand.upperOnEmail ? [x0 + edge, box.w - edge] : [edge, x0 - edge]
+  const upperX = lo + Math.max(0, hi - lo) * rand.upperAt
+  // Between the subject and the message: anywhere across, but not straight under the other link.
+  const lower = { size: knobs.middle.size * rand.lowerScale, depth: knobs.middle.depth * rand.lowerScale }
+  const lowerEdge = lower.size / 2 + 18
+  let lowerX = lowerEdge + Math.max(0, box.w - 2 * lowerEdge) * rand.lowerAt
+  const clash = (upper.size + lower.size) / 2 + 24
+  if (Math.abs(lowerX - upperX) < clash) lowerX = upperX < box.w / 2 ? upperX + clash : upperX - clash
+  lowerX = Math.max(lowerEdge, Math.min(box.w - lowerEdge, lowerX))
+
+  const joinKnobs = rand.emailHoldsTab
+    ? { name: { kind: 'socket' as const, ...join, at: joinAt }, email: { kind: 'tab' as const, ...join, at: joinAt } }
+    : { name: { kind: 'tab' as const, ...join, at: joinAt }, email: { kind: 'socket' as const, ...join, at: joinAt } }
 
   // The form's outer left and right sides are straight: pieces only interlock inside it.
-  const name: Edges = { right: { kind: 'tab', ...join }, bottom: { kind: 'socket', ...middle } }
-  const email: Edges = { left: { kind: 'socket', ...join } }
-  // The subject sits in the name's socket and has one of its own for the message.
-  const subject: Edges = { top: { kind: 'tab', ...middle }, bottom: { kind: 'socket', ...middle } }
-  const message: Edges = { top: { kind: 'tab', ...middle } }
+  const name: Edges = { right: joinKnobs.name }
+  const email: Edges = { left: joinKnobs.email }
+  if (rand.upperOnEmail) email.bottom = { kind: 'socket', ...upper, at: upperX - x0 }
+  else name.bottom = { kind: 'socket', ...upper, at: upperX }
+  // The lower pieces' tabs reach up into the sockets above them.
+  const subject: Edges = { top: { kind: 'tab', ...upper, at: upperX }, bottom: { kind: 'tab', ...lower, at: lowerX } }
+  const message: Edges = { top: { kind: 'socket', ...lower, at: lowerX } }
   return { name, email, subject, message }
 }
 
+const DRAFT_KEY = 'contact-draft'
+/** Web3Forms access key: public by design, it can only deliver to the inbox it was made for. */
+const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined) || 'fbf8f9e9-7d6b-4ddb-90ca-645a73e04745'
+
 export function Contact(_: SectionProps) {
-  const [sent, setSent] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'fallback'>('idle')
   const form = useRef<HTMLFormElement>(null)
   const edges = usePieceEdges(form)
   useContactAssembly(form)
 
-  // No server: the message opens in the visitor's email app, addressed and filled in.
-  const send = (e: FormEvent<HTMLFormElement>) => {
+  // What the visitor has typed is kept in the browser, so a reload or a failed send never loses it.
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') as Record<string, string>
+      for (const el of Array.from(form.current?.elements ?? [])) {
+        const f = el as HTMLInputElement
+        if (f.name && saved[f.name] && !f.value) f.value = saved[f.name]
+      }
+    } catch {
+      /* no saved draft */
+    }
+  }, [])
+  const saveDraft = (e: FormEvent<HTMLFormElement>) => {
+    const draft: Record<string, string> = {}
+    for (const [k, v] of new FormData(e.currentTarget)) draft[k] = String(v)
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  // Sent straight to the inbox through Web3Forms; if that fails, the email app opens instead.
+  const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const data = new FormData(e.currentTarget)
+    if (status === 'sending') return
+    const formEl = e.currentTarget
+    const data = new FormData(formEl)
     const subject = String(data.get('subject') || '').trim() || `Hello from ${data.get('name')}`
-    const body = `${data.get('message')}\n\n${data.get('name')} · ${data.get('email')}`
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setSent(true)
+    setStatus('sending')
+    const abort = new AbortController()
+    const timer = window.setTimeout(() => abort.abort(), 12000)
+    try {
+      if (!WEB3FORMS_KEY) throw new Error('no access key')
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        signal: abort.signal,
+        // A plain form post (no custom headers) is a simple request, so the browser skips the CORS preflight.
+        body: (() => {
+          const out = new FormData()
+          out.set('access_key', WEB3FORMS_KEY)
+          out.set('name', String(data.get('name') ?? ''))
+          out.set('email', String(data.get('email') ?? ''))
+          out.set('message', String(data.get('message') ?? ''))
+          out.set('subject', subject)
+          out.set('from_name', 'Portfolio Lead')
+          out.set('replyto', String(data.get('email') ?? ''))
+          return out
+        })(),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || json.success !== true) throw new Error('send failed')
+      setStatus('sent')
+    } catch {
+      const body = `${data.get('message')}\n\n${data.get('name')} · ${data.get('email')}`
+      window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+      setStatus('fallback')
+    } finally {
+      window.clearTimeout(timer)
+    }
   }
 
   return (
@@ -87,6 +189,7 @@ export function Contact(_: SectionProps) {
           <form
             ref={form}
             onSubmit={send}
+            onInput={saveDraft}
             className="relative isolate z-10 grid w-full content-start md:col-span-8 md:max-w-[45rem] md:justify-self-end"
             style={{
               gridTemplateColumns: `minmax(0, ${NAME_SHARE}fr) minmax(0, ${1 - NAME_SHARE}fr)`,
@@ -139,13 +242,14 @@ export function Contact(_: SectionProps) {
             <div className="relative z-20 col-span-2 mt-[clamp(0.75rem,2vh,1.25rem)] flex items-center gap-4">
               <button
                 type="submit"
+                disabled={status === 'sending'}
                 className="rounded-full bg-ink px-7 py-[clamp(0.55rem,1.5vh,0.75rem)] text-sm font-medium text-ice transition-colors hover:bg-navy-2"
               >
-                Send message
+                {status === 'sending' ? 'Sending…' : 'Send message'}
               </button>
-              {sent && (
+              {(status === 'sent' || status === 'fallback') && (
                 <p role="status" className="text-sm text-ink/80">
-                  Your email app should open with your message.
+                  {status === 'sent' ? 'Thanks, your message is on its way.' : 'Couldn\u2019t send it directly, so your email app should open with your message.'}
                 </p>
               )}
             </div>
