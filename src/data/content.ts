@@ -255,8 +255,8 @@ export const contact = {
   body: "Thanks for exploring my journey. If you are looking for a designer who enjoys turning complex challenges into thoughtful, user-centred experiences, I'd love to connect and create something meaningful together.",
   email: 'sanaa.ayesha.design@gmail.com',
   socials: [
-    { label: 'Instagram', href: '#' },
-    { label: 'Linked In', href: '#' },
-    { label: 'Behance', href: '#' },
+    { label: 'Instagram', href: 'https://www.instagram.com/sna_artz/' },
+    { label: 'Linked In', href: 'https://www.linkedin.com/in/sanaa-ayesha28/' },
+    { label: 'Behance', href: 'https://www.behance.net/sanaaayesha' },
   ],
 }

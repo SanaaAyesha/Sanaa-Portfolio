@@ -157,7 +157,7 @@ export function Contact(_: SectionProps) {
         <ul className="flex flex-wrap gap-x-[clamp(1.5rem,4.5vw,3.6rem)] gap-y-2 uppercase">
           {contact.socials.map((s) => (
             <li key={s.label}>
-              <a href={s.href} className="transition-opacity hover:opacity-70">
+              <a href={s.href} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-70">
                 {s.label}
               </a>
             </li>
