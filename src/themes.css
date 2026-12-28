@@ -395,7 +395,7 @@
   color: #e3e8e8;
 }
 :root[data-mode='dark'] .xp-back:hover {
-  background: #2b4355;
+  background: transparent;
 }
 :root[data-mode='dark'] .ab-back {
   background: #192b39;

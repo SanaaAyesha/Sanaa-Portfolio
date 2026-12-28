@@ -83,10 +83,13 @@ function place(shelves: Block[][], cols: number, spacers: boolean, tight = false
   // One row of circles above the first reviewer and one below the last.
   // `tight` (when nothing else fits) drops the spare row between the first shelf and the next.
   let r = tight ? 0 : 1
+  const lowered = !tight && shelves.length > 1
   shelves.forEach((shelf, si) => {
     const ws = shelf.map((b) => b.w)
     let spare = cols - ws.reduce((a, b) => a + b, 0)
     const order = shelf.map((_, i) => i).sort((a, b) => shelf[b].w * shelf[b].rows - shelf[a].w * shelf[a].rows)
+    // The last shelf keeps its own widths: its widest review would otherwise run right to the edge of the board.
+    if (shelves.length > 1 && si === shelves.length - 1) spare = 0
     for (let k = 0; spare > 0; k = (k + 1) % shelf.length, spare--) ws[order[k]]++
     let c = 0
     shelf.forEach((b, i) => {
@@ -99,8 +102,10 @@ function place(shelves: Block[][], cols: number, spacers: boolean, tight = false
       slots.push({ n: b.n, r: si === 0 && !tight ? r - 1 : r, s, c0, c1, rows: b.rows, pr: b.pr, pc: b.pc })
     })
     r += shelfHeight(shelf) + (spacers && si < shelves.length - 1 ? 1 : 0)
+    // The reviews under the first shelf start one circle row lower. The board keeps its height: the closing row of circles goes.
+    if (lowered && si === 0) r += 1
   })
-  return { cols, rows: r + 1, slots, scale }
+  return { cols, rows: lowered ? r : r + 1, slots, scale }
 }
 
 /** A plan that needs no measuring: used for the first paint, before the real one is worked out. */

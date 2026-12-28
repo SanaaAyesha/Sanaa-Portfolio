@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Chevron } from '../components/Chevron'
 import gsap from 'gsap'
 import { avizva, type Stage } from '../data/caseStudies/avizva'
 import { isLandingPage, leaveCaseStudy, takeMorphOrigin, type MorphOrigin } from '../utils/route'
@@ -465,7 +466,7 @@ function Ecosystem() {
               ))}
             </ul>
             <button type="button" className="av-eco-go" onClick={() => go(targets[i])}>
-              See the flow <span aria-hidden>→</span>
+              See the flow <Chevron />
             </button>
             {i < e.steps.length - 1 && <span className="av-eco-link" aria-hidden />}
           </li>

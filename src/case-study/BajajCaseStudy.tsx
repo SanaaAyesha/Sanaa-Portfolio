@@ -483,7 +483,8 @@ function useArchitectureBuild(root: RefObject<HTMLElement | null>) {
           play()
         }
       },
-      { threshold: 0.45 },
+      // Starts once the diagram's top reaches the middle of the screen, so the build plays where you are looking.
+      { threshold: 0, rootMargin: '0px 0px -50% 0px' },
     )
     io.observe(el)
     return () => {
@@ -533,8 +534,10 @@ function Architecture() {
         <div className="bj-ia-life">
           <p className="bj-ia-life-title">Payment lifecycle</p>
           <ol>
-            {a.lifecycle.map((s) => (
-              <li key={s}>{s}</li>
+            {a.lifecycle.map((s, i) => (
+              <li key={s} style={{ ['--a' as string]: `${(i * 360) / a.lifecycle.length - 90}deg` }}>
+                <span>{s}</span>
+              </li>
             ))}
           </ol>
         </div>

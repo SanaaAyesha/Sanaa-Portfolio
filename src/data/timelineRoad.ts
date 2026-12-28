@@ -56,11 +56,11 @@ export const WIDE_ROAD: RoadLayout = {
   fade: 140,
   trail: { to: [950, 138], steps: 5 },
   stops: [
-    { at: 2, left: 0, width: 232, y: 280, place: 'above' },
-    { at: 11, left: 247, width: 230, y: 172, place: 'above' },
-    { at: 13, left: 482, width: 256, y: 305, place: 'below' },
+    { at: 2, left: 0, width: 240, y: 280, place: 'above' },
+    { at: 11, left: 247, width: 280, y: 172, place: 'above' },
+    { at: 13, left: 482, width: 262, y: 305, place: 'below' },
     { at: 15, left: 748, width: 252, y: 315, place: 'below' },
-    { at: 22, left: 532, width: 240, y: 122, place: 'above' },
+    { at: 22, left: 532, width: 290, y: 122, place: 'above' },
   ],
 }
 

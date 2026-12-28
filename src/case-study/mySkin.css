@@ -248,10 +248,13 @@
     rotate 0.7s var(--cs-ease) calc(var(--i) * 220ms);
 }
 .ms-why li + li::before {
-  content: '→';
-  margin: 0 0.5em;
-  font-size: 0.7em;
-  color: var(--cs-mute);
+  content: '';
+  width: 0.9em;
+  height: 0.9em;
+  margin: 0 0.35em;
+  background: var(--cs-mute);
+  -webkit-mask: var(--chev-right) center / contain no-repeat;
+  mask: var(--chev-right) center / contain no-repeat;
 }
 .ms-why[data-seen] li {
   opacity: 1;

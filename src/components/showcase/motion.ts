@@ -9,7 +9,7 @@ export const CLOSE_SECONDS = 0.82
 
 const MORPH = { start: 0.08, duration: 0.78 }
 /** Points used to stretch a piece's outline into the card's. */
-const SAMPLES = 180
+const SAMPLES = 720
 
 export interface MorphElements {
   root: HTMLElement
@@ -88,10 +88,21 @@ export function buildMorph(
   gsap.set(shadow, { left: to.left, top: to.top, width: to.width, height: to.height, transformOrigin: '0 0' })
 
   const mix = gsap.utils.interpolate
+  // The picture is cut to the same moving outline, so its square corners never poke out of the piece.
+  const heroBox = slot?.getBoundingClientRect()
   const shapeAt = (p: number) => {
     // The exact outlines at either end; blended points only on the way.
-    if (p >= 1) return setClip(surface, cardOutline(to))
-    setClip(surface, from.map(([x, y], i): Pt => [mix(x, target[i][0], p), mix(y, target[i][1], p)]))
+    if (p >= 1) {
+      setClip(surface, cardOutline(to))
+      if (slot) slot.style.clipPath = ''
+      ghost.style.clipPath = ''
+      return
+    }
+    const shape = from.map(([x, y], i): Pt => [mix(x, target[i][0], p), mix(y, target[i][1], p)])
+    setClip(surface, shape)
+    if (slot && heroBox) setClip(slot, shape.map(([x, y]): Pt => [x - heroBox.left, y - heroBox.top]))
+    // The board card's copy is cut the same way, so its square corners don't show either.
+    setClip(ghost, shape.map(([x, y]): Pt => [x - frame.left, y - frame.top]))
   }
   const progress = { p: 0 }
   shapeAt(0)
@@ -130,7 +141,7 @@ export function buildMorph(
 
   /* Details, in reading order; the case study tab comes last. */
   const reveal = MORPH.start + MORPH.duration - 0.26
-  tl.fromTo(q('.xp-back'), { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' }, reveal)
+  tl.fromTo(q('.xp-back'), { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' }, reveal)
   tl.fromTo(
     q('[data-xp-item]'),
     { opacity: 0, y: 22 },

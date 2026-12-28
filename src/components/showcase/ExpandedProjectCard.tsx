@@ -1,4 +1,5 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
+import { ExternalArrow, RightArrow } from '../Chevron'
 import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import type { Project, WorkGroup } from '../../data/content'
@@ -7,6 +8,7 @@ import { buildFade, buildMorph, CLOSE_SECONDS } from './motion'
 import { cellSize, Cover, PieceContent, placed } from './PieceContent'
 import { navigate, setMorphOrigin } from '../../utils/route'
 import { preloadCaseStudy } from '../../case-study/CaseStudyRoute'
+import { flyGoyoloCover } from './goyoloExit'
 
 interface ExpandedProjectCardProps {
   group: WorkGroup
@@ -159,7 +161,8 @@ export function ExpandedProjectCard({
       el.classList.remove('is-settled')
       ctx.revert()
       build()
-      tl.progress(at)
+      // Events on, so the shape is redrawn at this point and not left at the board card's outline.
+      tl.progress(at, false)
       if (closing) reverse()
       else if (at >= 1) settle()
       else tl.play()
@@ -288,9 +291,11 @@ export function ExpandedProjectCard({
             close()
           }}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
+          {/* The same hairline cross as the phone menu's close button. */}
+          <span aria-hidden="true" className="relative block h-2 w-4">
+            <span className="absolute top-0 left-0 h-px w-full translate-y-[4px] rotate-45 bg-current" />
+            <span className="absolute bottom-0 left-0 h-px w-full -translate-y-[3px] -rotate-45 bg-current" />
+          </span>
         </button>
 
         <div ref={scroller} className="xp-scroll" tabIndex={-1}>
@@ -381,28 +386,36 @@ export function ExpandedProjectCard({
                     if (e.metaKey || e.ctrlKey || e.shiftKey) return
                     e.preventDefault()
                     e.stopPropagation()
-                    // The page grows out of this card and its cover picture.
-                    if (card.current && picture.current)
-                      setMorphOrigin({ card: card.current.getBoundingClientRect(), image: picture.current.getBoundingClientRect() })
-                    navigate(project.caseStudy!)
-                    // Close the card underneath once the page fully covers the screen (no closing
-                    // animation, nothing shows), so going back shows the board, not the card.
-                    let shut = false
-                    const close = () => {
-                      if (shut) return
-                      shut = true
-                      window.removeEventListener('case-study-covered', close)
-                      done.current(false)
+                    const open = () => {
+                      // The page grows out of this card and its cover picture.
+                      if (card.current && picture.current)
+                        setMorphOrigin({ card: card.current.getBoundingClientRect(), image: picture.current.getBoundingClientRect() })
+                      navigate(project.caseStudy!)
+                      // Close the card underneath once the page fully covers the screen (no closing
+                      // animation, nothing shows), so going back shows the board, not the card.
+                      let shut = false
+                      const close = () => {
+                        if (shut) return
+                        shut = true
+                        window.removeEventListener('case-study-covered', close)
+                        done.current(false)
+                      }
+                      window.addEventListener('case-study-covered', close)
+                      window.setTimeout(close, 4000)
                     }
-                    window.addEventListener('case-study-covered', close)
-                    window.setTimeout(close, 4000)
+                    // GOYOLO's phones first fly out of the cover along their tilt.
+                    if (project.id === 'goyolo' && picture.current) void flyGoyoloCover(picture.current).then(open)
+                    else open()
                   }
                 : external
                   ? (e) => e.stopPropagation()
                   : toContact
             }
           >
-            {project.cta} {project.caseStudy ? '→' : '↗'}
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              {project.cta}
+              {project.caseStudy ? <RightArrow /> : <ExternalArrow />}
+            </span>
           </a>
         </div>
       </div>

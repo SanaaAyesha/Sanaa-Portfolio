@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { ExternalArrow } from '../components/Chevron'
 import gsap from 'gsap'
 import { penster } from '../data/caseStudies/penster'
 import { isLandingPage, leaveCaseStudy, takeMorphOrigin, type MorphOrigin } from '../utils/route'
@@ -550,7 +551,7 @@ function Prototype() {
             })}
           </ol>
           <a className="pn-player-link" href={p.screens_link} target="_blank" rel="noopener noreferrer">
-            Figma screens ↗
+            Figma screens <ExternalArrow />
           </a>
         </div>
       </div>

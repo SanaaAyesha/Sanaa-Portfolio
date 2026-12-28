@@ -249,10 +249,27 @@
   .bj-review {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Stacked: the screenshots sit below the text and clear of the next part (no overlap). */
+  .bj-shots {
+    justify-self: stretch;
+    gap: 0.75rem;
+    margin-right: 0;
+    margin-top: 0.5rem;
+  }
+  .bj-shots figure {
+    flex: 1 1 0;
+    width: auto; /* the two screenshots share the full width */
+    min-width: 0;
+  }
 }
 
 .bj-competitors {
   margin-top: clamp(-5rem, -7vh, -2.5rem);
+}
+@media (max-width: 800px) {
+  .bj-competitors {
+    margin-top: 1.75rem; /* below the stacked screenshots, not tucked up under them */
+  }
 }
 .bj-question {
   margin-top: 0.6rem;
@@ -515,20 +532,40 @@
 .bj-ia-life ol {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.6rem 0;
   margin-top: 0.9rem;
 }
 .bj-ia-life li {
+  display: inline-flex;
+  align-items: center;
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.bj-ia-life li + li::before {
-  content: '→';
-  margin: 0 clamp(0.6rem, 1.6vw, 1.4rem);
-  font-weight: 400;
-  color: var(--cs-mute);
+.bj-ia-life li span {
+  padding: 0.45em 0.9em;
+  border: 1px solid var(--cs-line);
+  border-radius: 999px;
+  background: var(--cs-surface, #fff);
+  white-space: nowrap;
+}
+/* A chevron after each step, and a loop arrow after the last: the cycle starts again at the next bill. */
+.bj-ia-life li::after {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 clamp(0.25rem, 1.2vw, 0.9rem);
+  background: var(--cs-mute);
+  -webkit-mask: var(--chev-right) center / contain no-repeat;
+  mask: var(--chev-right) center / contain no-repeat;
+}
+.bj-ia-life li:last-child::after {
+  background: var(--cs-accent);
+  -webkit-mask-image: var(--loop);
+  mask-image: var(--loop);
 }
 /* Narrow screens: everything runs down one line, and the states hang from My Bills. */
 /* The side-by-side map needs ~950px, so tablets get the stacked one too. */
@@ -545,6 +582,13 @@
   }
   .bj-ia-trail li + li {
     margin: 1.5rem 0 0;
+  }
+  /* Stacked: each box opens out from its middle, so the line above and below stays joined to it. */
+  .bj-ia-shell,
+  .bj-ia-ico {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
   }
   .bj-ia-trail li + li::before {
     top: auto;
@@ -574,12 +618,85 @@
   .bj-ia-states > li::after {
     display: none;
   }
+  /* Stacked, the three state cards read from the middle, in line with the boxes above them. */
+  .bj-ia-states > li {
+    text-align: center;
+  }
+  .bj-ia-states ul li::before {
+    margin-right: 0.4rem;
+  }
+
+  /* The lifecycle as a small square loop: two columns of steps, arrows running clockwise, back to the start. */
+  .bj-ia-life ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.75rem;
+    margin-top: 1rem;
+  }
+  .bj-ia-life li {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .bj-ia-life li span {
+    width: 100%;
+    padding: 0.5em 0.5em;
+    border-radius: 0.9rem;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+  .bj-ia-life li:nth-child(1) { grid-area: 1 / 1; }
+  .bj-ia-life li:nth-child(2) { grid-area: 1 / 2; }
+  .bj-ia-life li:nth-child(3) { grid-area: 2 / 2; }
+  .bj-ia-life li:nth-child(4) { grid-area: 3 / 2; }
+  .bj-ia-life li:nth-child(5) { grid-area: 3 / 1; }
+  .bj-ia-life li:nth-child(6) { grid-area: 2 / 1; }
+  .bj-ia-life li::after,
+  .bj-ia-life li:last-child::after {
+    position: absolute;
+    margin: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    background: var(--cs-accent);
+    -webkit-mask: var(--chev-right) center / contain no-repeat;
+    mask: var(--chev-right) center / contain no-repeat;
+  }
+  /* each arrow sits in the gap on the side the loop moves towards */
+  .bj-ia-life li:nth-child(1)::after {
+    left: 100%;
+    top: 50%;
+    transform: translate(calc(0.875rem - 50%), -50%);
+  }
+  .bj-ia-life li:nth-child(2)::after,
+  .bj-ia-life li:nth-child(3)::after {
+    left: 50%;
+    top: 100%;
+    transform: translate(-50%, calc(0.75rem - 50%)) rotate(90deg);
+  }
+  .bj-ia-life li:nth-child(4)::after {
+    left: 0;
+    top: 50%;
+    transform: translate(calc(-0.875rem - 50%), -50%) rotate(180deg);
+  }
+  .bj-ia-life li:nth-child(5)::after,
+  .bj-ia-life li:nth-child(6)::after {
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, calc(-0.75rem - 50%)) rotate(270deg);
+  }
 }
 
 /* ── Final screens ── */
 .cs-bajaj .cs-flow-screens {
   /* Room for the red lines that run between the screens. */
   gap: clamp(3.5rem, 7vw, 6rem);
+}
+@media (max-width: 900px) {
+  .cs-bajaj .cs-flow-screens {
+    gap: 0.75rem; /* no red lines here, so the screens sit close and the strip centres on one */
+  }
 }
 /* The edge cases sit side by side, without connecting lines. */
 .bj-edge {
@@ -608,4 +725,12 @@
 .cs-bajaj .cs-lofi-scroll .cs-img {
   mix-blend-mode: multiply;
   filter: brightness(1.05) contrast(1.05); /* lifts the picture's off-white backdrop to pure white */
+}
+
+/* A little less space round each chapter's opening line. */
+.cs-bajaj .cs-section {
+  padding-top: clamp(3rem, 9vh, 6.5rem);
+}
+.cs-bajaj .cs-bridge {
+  margin-bottom: clamp(1.75rem, 5.5vh, 3.5rem);
 }

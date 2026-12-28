@@ -107,18 +107,42 @@
   place-items: center;
 }
 .gy-hero-pic {
+  position: relative;
   width: 100%;
   max-width: 760px;
   aspect-ratio: 2450 / 1800;
-  border-radius: 28px;
-  overflow: hidden;
-  box-shadow: var(--gy-shadow), 0 40px 80px -40px rgba(236, 123, 195, 0.45);
+  container-type: inline-size;
+  /* The tilted phones reach past this box, more below than above: room for them, so the header never crops them. */
+  margin: 16% 0 42%;
 }
-.gy-hero-pic img {
+/* The phones sit in a tilted fan, laid out like the card's cover, each in a dark device frame. */
+.gy-fan {
+  position: absolute;
+  inset: 0;
+  rotate: -28.7deg;
+  /* Nudged down so the top-right phone clears the top bar. */
+  translate: 0 12cqw;
+}
+.gy-ph {
+  position: absolute;
+  left: calc(var(--x) - 14%);
+  top: calc(var(--y) - 40.7%);
+  width: 28%;
+  aspect-ratio: 412 / 880;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  border: 0.7cqw solid #1e2733;
+  border-radius: 12% / 5.6%;
+  background: #1e2733;
+  box-shadow: 0 2cqw 3.5cqw -1.6cqw rgba(40, 30, 80, 0.45);
+}
+.gy-ph img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top;
 }
 
 /* ── Shared pieces ── */
@@ -1066,7 +1090,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .gy-shots {
-    grid-template-columns: repeat(5, 62%);
+    grid-template-columns: repeat(5, min(52vw, 260px));
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     padding-bottom: 0.5rem;
@@ -1109,5 +1133,13 @@
   .gy-stripe span,
   .gy-countdown::before {
     animation: none;
+  }
+}
+
+/* On narrow screens the tilted group is wider than the screen: a touch smaller, so no phone is cut at the sides. */
+@media (max-width: 900px) {
+  .gy-fan {
+    scale: 0.82;
+    translate: 3cqw 12cqw;
   }
 }

@@ -423,27 +423,6 @@ function Sketches() {
 
 function Wireframes() {
   const { wireframes: w } = vault
-  const strip = useRef<HTMLDivElement>(null)
-  // The arrows follow the strip: right while there is more to see, left only once it has been scrolled.
-  const [more, setMore] = useState({ left: false, right: false })
-  useEffect(() => {
-    const el = strip.current
-    if (!el) return
-    const look = () => {
-      const left = el.scrollLeft > 4
-      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
-      setMore((m) => (m.left === left && m.right === right ? m : { left, right }))
-    }
-    look()
-    el.addEventListener('scroll', look, { passive: true })
-    const ro = new ResizeObserver(look)
-    ro.observe(el)
-    return () => {
-      el.removeEventListener('scroll', look)
-      ro.disconnect()
-    }
-  }, [])
-  const step = (dir: 1 | -1) => strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.8, behavior: 'smooth' })
   return (
     <section id="wireframes" data-chapter className="cs-section">
       <Bridge>The sketches evolved into structured wireframes.</Bridge>
@@ -462,15 +441,9 @@ function Wireframes() {
       </Chapter>
       <figure className="cs-lofi" data-reveal="clip">
         <div className="cs-lofi-frame">
-          <div ref={strip} className="cs-lofi-scroll" tabIndex={0} aria-label="Low-fidelity wireframes, scroll sideways on small screens">
+          <div className="cs-lofi-scroll" tabIndex={0} aria-label="Low-fidelity wireframes, scroll sideways on small screens">
             <Picture {...w.image} />
           </div>
-          <button type="button" className="cs-lofi-arrow" data-dir="left" data-show={more.left ? '' : undefined} aria-label="Scroll wireframes left" tabIndex={more.left ? 0 : -1} onClick={() => step(-1)}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
-          </button>
-          <button type="button" className="cs-lofi-arrow" data-dir="right" data-show={more.right ? '' : undefined} aria-label="Scroll wireframes right" tabIndex={more.right ? 0 : -1} onClick={() => step(1)}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
-          </button>
         </div>
         <figcaption>{w.screens.join(', ')}</figcaption>
       </figure>
@@ -481,8 +454,48 @@ function Wireframes() {
 function HighFidelity({ scroller }: { scroller: RefObject<HTMLElement | null> }) {
   const { highFidelity: hf } = vault
   const notes = hf.screens.flatMap((s) => s.notes.map((n) => ({ ...n, screen: s.key as keyof typeof SCREENS, label: s.label })))
-  const active = useActive(scroller, '[data-hf-note]')
+  // On phones the picture is pinned over the top half, so a note counts once it reaches the visible
+  // strip below it (not the screen's middle, which is hidden behind the picture).
+  const active = useActive(scroller, '[data-hf-note]', () => {
+    const stage = document.querySelector('.cs-hf-stage')
+    if (!stage || !window.matchMedia('(max-width: 900px)').matches) return window.innerHeight / 2
+    const bottom = stage.getBoundingClientRect().bottom
+    return bottom + (window.innerHeight - bottom) * 0.3
+  })
   const current = notes[active] ?? notes[0]
+
+  // On phones, hold each note in place: snapping is on only while the pinned picture is on screen, so a
+  // hard swipe stops at the next note instead of flying past them all, and the section can still be left.
+  useEffect(() => {
+    const root = scroller.current
+    const hf = root?.querySelector<HTMLElement>('.cs-hf')
+    if (!root || !hf) return
+    const phone = window.matchMedia('(max-width: 900px)')
+    let lastTop = root.scrollTop
+    const look = () => {
+      const stage = hf.querySelector<HTMLElement>('.cs-hf-stage')
+      if (stage) hf.style.setProperty('--hf-stage', `${stage.offsetHeight}px`)
+      const r = hf.getBoundingClientRect()
+      const down = root.scrollTop >= lastTop
+      lastTop = root.scrollTop
+      // Inside the section, or arriving from above: a hard swipe then stops at the first note, not past it.
+      const notes = hf.querySelectorAll<HTMLElement>('[data-hf-note]')
+      const last = notes[notes.length - 1]
+      // Past the last note's lock the section lets go, so the page carries on normally.
+      const lastLock = (stage?.offsetHeight ?? 0) + 56 + 8
+      const before = !last || last.getBoundingClientRect().top > lastLock + 1
+      const on = phone.matches && before && (r.top < 55 || (down && r.top < window.innerHeight))
+      if (on !== root.hasAttribute('data-snap')) root.toggleAttribute('data-snap', on)
+    }
+    root.addEventListener('scroll', look, { passive: true })
+    window.addEventListener('resize', look)
+    look()
+    return () => {
+      root.removeEventListener('scroll', look)
+      window.removeEventListener('resize', look)
+      root.removeAttribute('data-snap')
+    }
+  }, [scroller])
 
   return (
     <section id="high-fidelity" data-chapter className="cs-section">

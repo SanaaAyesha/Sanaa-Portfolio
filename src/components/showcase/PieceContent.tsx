@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { ExternalArrow } from '../Chevron'
 import { contact, type WorkGroup } from '../../data/content'
 import { LOCK_BLUR, type BoardLayout, type Rect } from '../../utils/workBoard'
 import { coverId } from './ProjectArt'
@@ -69,7 +70,7 @@ export function PieceContent({ entry, layout, index, onSelect, moving, unlocked,
             {entry.kind === 'connect' && head && (
               <span className="wb-head" style={placed(head, zone)}>
                 <span className="wb-title">{contact.title}</span>
-                <span className="wb-more">Get in touch ↗</span>
+                <span className="wb-more">Get in touch<ExternalArrow /></span>
               </span>
             )}
             {art && project && moving !== i && (

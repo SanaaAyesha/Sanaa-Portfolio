@@ -144,8 +144,15 @@ function ChapterNav({ scroller }: { scroller: RefObject<HTMLElement | null> }) {
 
 /* ─────────────────────────── Hero ─────────────────────────── */
 
-/** Where the phones sit in the card's cover (/work/goyolo.jpg): its right 76.6%, full height. */
-const COVER_PHONES = { left: 0.234, top: 0, width: 0.766, height: 1 }
+/** The header's phones: bare screens, no frames, laid out in a tilted fan. x / y are the centre, as % of the picture.
+ */
+const HERO_PHONES = [
+  { src: '/work/goyolo/home-1.png', x: 26.4, y: -4.2 },
+  { src: '/work/goyolo/job-1.png', x: 57.9, y: 8.3 },
+  { src: '/work/goyolo/home-2.png', x: 89.4, y: 40 },
+  { src: '/work/goyolo/pay-1.png', x: 26.4, y: 82 },
+  { src: '/work/goyolo/home-3.png', x: 57.9, y: 94.5 },
+]
 
 function Hero({ origin }: { origin: MorphOrigin | null }) {
   const ref = useRef<HTMLElement>(null)
@@ -160,54 +167,43 @@ function Hero({ origin }: { origin: MorphOrigin | null }) {
     let cancelled = false
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, delay: origin ? 0 : 0.25 })
-      const pic = q('.gy-hero-pic')[0] as HTMLElement
+      const phones = q<HTMLElement>('.gy-ph')
+      // Each phone flies in straight along its own tilt: up from below, along the line it leans on, into its place.
+      // (The fan is rotated, so a phone's own y already runs along that angle.)
+      const fly = (start: number) => {
+        phones.forEach((ph, k) => {
+          tl.fromTo(
+            ph,
+            { y: 1.6 * ph.offsetHeight, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 1.3,
+              ease: 'power3.out',
+              force3D: true,
+              clearProps: 'transform,opacity',
+            },
+            start + k * 0.09,
+          )
+        })
+      }
       if (origin && page) {
-        // The card opens out into the page, and the phones in its cover grow into the header picture.
-        const W = window.innerWidth
-        const H = window.innerHeight
-        const c = origin.card
+        // The page fades up over the portfolio while the phones fly in.
         tl.fromTo(
           page,
-          { clipPath: `inset(${c.top}px ${W - c.right}px ${H - c.bottom}px ${c.left}px round 28px)` },
+          { opacity: 0 },
           {
-            clipPath: 'inset(0px 0px 0px 0px round 0px)',
-            duration: 1,
-            ease: 'power3.inOut',
-            clearProps: 'clipPath',
+            opacity: 1,
+            duration: 0.35,
+            ease: 'power1.out',
+            clearProps: 'opacity',
             onComplete: () => window.dispatchEvent(new Event('case-study-covered')),
           },
           0,
         )
-        const to = pic.getBoundingClientRect()
-        const i = origin.image
-        const from = {
-          x: i.left + i.width * COVER_PHONES.left,
-          y: i.top + i.height * COVER_PHONES.top,
-          w: i.width * COVER_PHONES.width,
-          h: i.height * COVER_PHONES.height,
-        }
-        tl.from(
-          pic,
-          {
-            x: from.x + from.w / 2 - (to.left + to.width / 2),
-            y: from.y + from.h / 2 - (to.top + to.height / 2),
-            scale: from.w / to.width,
-            borderRadius: 0,
-            duration: 1,
-            ease: 'power3.inOut',
-            force3D: true,
-            onStart: () => {
-              pic.style.willChange = 'transform'
-            },
-            onComplete: () => {
-              pic.style.willChange = ''
-            },
-            clearProps: 'transform,borderRadius',
-          },
-          0,
-        )
+        fly(0.1)
       } else {
-        tl.from(pic, { opacity: 0, y: 80, scale: 0.95, duration: 1.3, clearProps: 'transform,opacity' }, 0.3)
+        fly(0.3)
       }
       const t0 = origin ? 0.5 : 0
       tl.from(q('.cs-hero-wash'), { opacity: 0, duration: 1, ease: 'power2.out' }, origin ? 0.75 : 0)
@@ -216,7 +212,7 @@ function Hero({ origin }: { origin: MorphOrigin | null }) {
         .from(q('.cs-hero-intro, .cs-meta, .cs-scroll, .gy-stripe'), { opacity: 0, y: 16, duration: 0.8, stagger: 0.08 }, t0 + 0.9)
       // Hold on the first frame until the picture is decoded, so it never pops in mid-morph.
       tl.pause()
-      const img = q<HTMLImageElement>('.gy-hero-pic img')[0]
+      const img = q<HTMLImageElement>('.gy-ph img')[0]
       void Promise.race([img?.decode().catch(() => undefined), new Promise((r) => setTimeout(r, 350))]).then(() => {
         if (!cancelled) tl.play()
       })
@@ -262,7 +258,13 @@ function Hero({ origin }: { origin: MorphOrigin | null }) {
       </div>
       <div className="cs-hero-phones">
         <div className="gy-hero-pic" role="img" aria-label="GOYOLO Partner App screens: home with Instant Help, an accepted booking on the map, earnings and the partner profile">
-          <img src={goyolo.hero.src} width={goyolo.hero.w} height={goyolo.hero.h} alt="" loading="eager" decoding="async" fetchPriority="high" />
+          <div className="gy-fan">
+            {HERO_PHONES.map((p) => (
+              <figure key={p.src} className="gy-ph" style={{ ['--x' as string]: `${p.x}%`, ['--y' as string]: `${p.y}%` }}>
+                <img src={p.src} width={412} height={880} alt="" loading="eager" decoding="async" />
+              </figure>
+            ))}
+          </div>
         </div>
       </div>
       <p className="cs-scroll" aria-hidden>
@@ -407,6 +409,14 @@ function Onboarding({ scroller }: { scroller: RefObject<HTMLElement | null> }) {
   const o = goyolo.onboarding
   const active = useActive(scroller, '[data-ob]')
   const go = (id: string) => scroller.current?.querySelector(`#ob-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  // When the tracker scrolls sideways (phones), keep the current stage in its middle as the steps go by.
+  const tracker = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const el = tracker.current
+    const li = el?.children[Math.max(0, active)] as HTMLElement | undefined
+    if (!el || !li || el.scrollWidth <= el.clientWidth) return
+    el.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - el.clientWidth / 2, behavior: 'smooth' })
+  }, [active])
   return (
     <section id="onboarding" data-chapter className="cs-section">
       <Bridge>Then came the first thing every partner sees.</Bridge>
@@ -419,7 +429,7 @@ function Onboarding({ scroller }: { scroller: RefObject<HTMLElement | null> }) {
       </div>
 
       {/* The six stages, which double as a progress tracker while the steps scroll by. */}
-      <ol className="gy-tracker" aria-label="Onboarding stages">
+      <ol ref={tracker} className="gy-tracker" aria-label="Onboarding stages">
         {o.steps.map((s, i) => (
           <li key={s.id} data-tone={tone(i)} data-state={active > i ? 'done' : active === i ? 'now' : undefined}>
             <button type="button" onClick={() => go(s.id)}>

@@ -202,7 +202,7 @@ export function useRoadJourney(parts: JourneyParts, road: JourneyRoad | null, mo
     tl.fromTo(shine, { attr: { 'stroke-dashoffset': 0.1 } }, { attr: { 'stroke-dashoffset': -1 }, duration: 3, ease: 'sine.inOut' }, cursor - 0.6)
     // The footsteps only begin once the light has run off the end of the road.
     cursor += 2.4
-    tl.to(prints, { opacity: (i) => 0.3 + (0.5 * (i + 1)) / prints.length, duration: 0.3, stagger: 0.16, ease: 'sine.out' }, cursor)
+    tl.to(prints, { opacity: (i) => 0.3 + (0.5 * (prints.length - i)) / prints.length, duration: 0.3, stagger: 0.16, ease: 'sine.out' }, cursor)
     if (continued) {
       tl.to(continued, { opacity: 1, letterSpacing: '0.1em', duration: 1.3, ease: 'power3.out' }, cursor + prints.length * 0.16)
     }

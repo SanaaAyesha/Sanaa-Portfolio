@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { JourneyMap } from '../components/JourneyMap'
 import { PieceCard } from '../components/PieceCard'
-import { Eyebrow, RevealLines, SectionContent } from '../components/SectionContent'
+import { RevealLines, SectionContent } from '../components/SectionContent'
 import { timeline } from '../data/content'
 import { NARROW_ROAD, WIDE_ROAD, type RoadLayout, type RoadStop } from '../data/timelineRoad'
 import { useRoadJourney } from '../hooks/useRoadJourney'
@@ -273,14 +273,14 @@ function RoadMap({ layout }: { layout: RoadLayout }) {
                 ),
             )}
             </g>
-            {/* Footprints carrying on past the road, left and right in turn, clearer the newer they are. */}
+            {/* Footprints carrying on past the road, left and right in turn, darkest by the road and paler as they walk away. */}
             <g ref={printsRef}>
             {road.prints.map((p, i) => (
               <g
                 key={i}
                 transform={`translate(${p.x} ${p.y}) rotate(${p.angle}) translate(0 ${(i % 2 ? 1 : -1) * (wide ? 8 : 4)}) scale(${wide ? 1.6 : 1})`}
                 className="fill-navy"
-                opacity={0.3 + (0.5 * (i + 1)) / road.prints.length}
+                opacity={0.3 + (0.5 * (road.prints.length - i)) / road.prints.length}
               >
                 <ellipse cx="2.5" rx="4.5" ry="2.8" />
                 <ellipse cx="-4.5" rx="2.3" ry="2.2" />
@@ -321,18 +321,31 @@ function RoadMap({ layout }: { layout: RoadLayout }) {
                 onResize={reporters[i]}
                 hug={wide}
                 style={wide ? { marginLeft: road?.pulls[i]?.inset } : undefined}
-                className="max-w-[calc(100vw-2.5rem)] py-1.5 pr-4 pl-3 lg:px-3 lg:py-2"
+                className="relative z-10 max-w-[calc(100vw-2.5rem)] py-1.5 pr-4 pl-3 lg:px-3 lg:py-2"
               >
-                <p className="font-mono text-[0.625rem] tracking-[0.06em] uppercase tabular-nums sm:text-[0.6875rem] sm:tracking-[0.14em]">
-                  {item.years} · {item.place}
-                </p>
-                <h3 className="mt-0.5 font-display text-[0.95rem] leading-tight font-semibold tracking-[-0.015em] sm:text-[clamp(0.95rem,2.3vh,1.2rem)]">
-                  {item.role}
-                </h3>
-                {/* Descriptions need height: hidden on phones so all five entries fit one screen. */}
-                <p className="road-text mt-1 text-[0.75rem] leading-snug xl:text-[0.8125rem]">
-                  {item.text}
-                </p>
+                {/* With a logo, the picture sits inside the card down its right side. */}
+                <div className={wide && 'logo' in item ? 'flex items-stretch gap-2.5' : undefined}>
+                  <div className="min-w-0">
+                    <p className="font-mono text-[0.625rem] tracking-[0.06em] uppercase tabular-nums sm:text-[0.6875rem] sm:tracking-[0.14em]">
+                      {item.years} · {item.place}
+                    </p>
+                    <h3 className="mt-0.5 font-display text-[0.95rem] leading-tight font-semibold tracking-[-0.015em] sm:text-[clamp(0.95rem,2.3vh,1.2rem)]">
+                      {item.role}
+                    </h3>
+                    {/* Descriptions need height: hidden on phones so all five entries fit one screen. */}
+                    <p className="road-text mt-1 text-[0.75rem] leading-snug xl:text-[0.8125rem]">
+                      {item.text}
+                    </p>
+                  </div>
+                  {wide && 'logo' in item && (
+                    <img
+                      src={item.logo}
+                      alt={`${item.place} logo`}
+                      style={'logoBg' in item ? { background: item.logoBg } : undefined}
+                      className={`shrink-0 self-center rounded-xl bg-[linear-gradient(#e11f27,#b71d22)] object-contain ${'logoPad' in item ? 'size-[5.25rem] p-3' : 'size-[4.5rem]'}`}
+                    />
+                  )}
+                </div>
               </PieceCard>
             </li>
           )
@@ -348,13 +361,10 @@ export function Timeline() {
 
   return (
     <SectionContent className="tl-section text-navy">
-      <Eyebrow className="text-royal max-md:hidden">
-        {timeline.eyebrow}
-      </Eyebrow>
       {/* Sized by width and height so it always stays on one line. */}
       <RevealLines
         lines={timeline.title}
-        className="mt-2 font-display text-[clamp(1.5rem,min(8.2vw,6.5vh),4.6rem)] leading-[1.1] font-semibold tracking-[-0.02em] whitespace-nowrap"
+        className="font-display text-[clamp(1.5rem,min(8.2vw,6.5vh),4.6rem)] leading-[1.1] font-semibold tracking-[-0.02em] whitespace-nowrap"
       />
       {width < 768 ? <JourneyMap /> : <RoadMap layout={layout} />}
     </SectionContent>

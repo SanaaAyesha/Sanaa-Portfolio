@@ -20,6 +20,10 @@ export function Testimonials() {
           lines={testimonialsHeading.title}
           className="font-display text-[clamp(1.2rem,min(4.6vw,6.5vh),4.6rem)] leading-[1.1] font-semibold tracking-[-0.02em] whitespace-nowrap"
         />
+        {/* Tells a visitor how to open a review: the pill is the way in. */}
+        <p className="mt-1.5 text-[clamp(0.8125rem,1.5vh,0.9375rem)] leading-snug text-navy/65">
+          {phone ? 'Swipe through the names, then tap one to read their review.' : 'Slide a name pill towards its photo, or just tap it, to open the review.'}
+        </p>
       </div>
       <div data-reveal="fade" className="mt-[clamp(0.75rem,2.4vh,1.75rem)]">
         {phone ? <TestimonialCarousel /> : <TestimonialSection />}

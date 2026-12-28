@@ -50,6 +50,17 @@
   outline-offset: 3px;
 }
 
+/* Chevron shape for pseudo-element arrows (the markup ones use <Chevron />). */
+.cs {
+  --arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E");
+  --chev-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");
+  --loop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5'/%3E%3C/svg%3E");
+  --chev-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
+}
+.chev {
+  flex: none;
+  vertical-align: -0.125em;
+}
 .cs-img {
   display: block;
   width: 100%;
@@ -83,12 +94,39 @@
   font-weight: 500;
   transition: border-color 0.2s, transform 0.2s var(--cs-ease);
 }
+/* Project pages: no name in the top bar, only the back button. */
+.cs-top .site-brand {
+  display: none;
+}
 /* Small phones: the button and the title share the bar on one line each. */
 .cs-back { white-space: nowrap; flex-shrink: 0; }
 .cs-top-title { min-width: 0; text-align: right; }
 @media (max-width: 359px) {
   .cs-back, .cs-top-title { font-size: 0.75rem; }
   .cs-back { padding: 0.45em 0.8em; }
+}
+/* Phones: no name, just the round back-arrow button (same round style as the sideways-scroll arrows). */
+@media (max-width: 639px) {
+  .cs-top .cs-back {
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--cs-accent);
+    box-shadow: 0 4px 12px rgba(20, 16, 50, 0.14);
+  }
+  .cs-top .cs-back > span[aria-hidden] {
+    display: none;
+  }
+  .cs-top .cs-back::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    -webkit-mask: var(--arrow-left) center / contain no-repeat;
+    mask: var(--arrow-left) center / contain no-repeat;
+  }
 }
 .cs-back:hover {
   border-color: var(--cs-accent);
@@ -834,11 +872,14 @@
   text-align: center;
 }
 .cs-path li + li::before {
-  content: '→';
+  content: '';
   flex: 0 0 auto;
-  padding-inline: 0.4rem;
-  color: var(--cs-accent);
-  font-size: 0.85rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-inline: 0.2rem;
+  background: var(--cs-accent);
+  -webkit-mask: var(--chev-right) center / contain no-repeat;
+  mask: var(--chev-right) center / contain no-repeat;
 }
 /* On a phone the pills shrink to fit one line. */
 @media (max-width: 560px) {
@@ -867,9 +908,35 @@
 .cs-lofi-frame {
   position: relative;
 }
-.cs-lofi-arrow {
+/* Sideways scrollers (added by useSidewaysHints): no scrollbar, chevron buttons, faded edges. */
+.hs-scroller {
+  --hs-fl: 0px;
+  --hs-fr: 0px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--hs-fl), #000 calc(100% - var(--hs-fr)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--hs-fl), #000 calc(100% - var(--hs-fr)), transparent 100%);
+}
+.hs-scroller.hs-snap {
+  /* One frame at a time, resting in the middle, with room so the first and last can reach it too. */
+  scroll-snap-type: x mandatory;
+  padding-left: var(--hs-pl, 0px);
+  padding-right: var(--hs-pr, 0px);
+}
+.hs-scroller.hs-snap > * {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.hs-scroller::-webkit-scrollbar {
+  display: none;
+}
+.hs-scroller[data-hs-l] {
+  --hs-fl: 36px;
+}
+.hs-scroller[data-hs-r] {
+  --hs-fr: 36px;
+}
+.hs-arrow {
   position: absolute;
-  top: 50%;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -887,15 +954,13 @@
   pointer-events: none;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
-.cs-lofi-arrow[data-dir='left'] {
-  left: 0.5rem;
+.hs-arrow[data-dir='left'] {
   transform: translateX(-6px);
 }
-.cs-lofi-arrow[data-dir='right'] {
-  right: 0.5rem;
+.hs-arrow[data-dir='right'] {
   transform: translateX(6px);
 }
-.cs-lofi-arrow[data-show] {
+.hs-arrow[data-show] {
   opacity: 1;
   pointer-events: auto;
   transform: none;
@@ -1044,13 +1109,26 @@
     height: auto;
     padding: 1rem 0;
     z-index: 2;
-    background: linear-gradient(var(--cs-bg) 85%, transparent);
+    background: var(--cs-bg); /* solid, so the notes never show through behind the label */
+  }
+  .cs-hf-stage::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 1.5rem;
+    background: linear-gradient(var(--cs-bg), transparent);
+    pointer-events: none;
   }
   .cs-hf-phone {
     height: 46vh;
   }
   .cs-hf-notes {
-    padding: 4vh 0 10vh;
+    padding: 4vh 0 0;
+  }
+  .cs-hf-note:last-child {
+    min-height: 0; /* no empty room under the last note; the next chapter follows right after it */
   }
   .cs-hf-note {
     min-height: 34vh;
@@ -1058,6 +1136,20 @@
   }
   .cs-hf-connector {
     display: none;
+  }
+  /* Hold each note in place (switched on from VaultCaseStudy only while the pinned picture is showing). */
+  .cs[data-snap] {
+    scroll-snap-type: y mandatory;
+  }
+  .cs-hf {
+    position: relative;
+    scroll-snap-align: start;
+    scroll-margin-top: 56px;
+  }
+  .cs-hf-note {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scroll-margin-top: calc(var(--hf-stage, 360px) + 56px + 0.5rem);
   }
 }
 
@@ -1276,9 +1368,10 @@
   .cs-flow-screens {
     overflow-x: auto;
     padding-bottom: 0.5rem;
+    gap: 0.75rem; /* the labelled arrows between screens are hidden here, so they sit close */
   }
   .cs-flow-screen {
-    flex: 0 0 min(62vw, 240px);
+    flex: 0 0 min(52vw, 260px);
   }
 }
 
@@ -1417,6 +1510,17 @@
 @media (max-width: 800px) {
   .cs-end {
     grid-template-columns: 1fr;
+  }
+  /* Stacked: summary, then the illustration, then the buttons last. */
+  .cs-end:has(.cs-end-figure) .cs-end-copy {
+    display: contents;
+  }
+  .cs-end:has(.cs-end-figure) .cs-end-actions {
+    order: 2;
+    margin-top: 0;
+  }
+  .cs-main:has(.cs-end-figure) {
+    padding-bottom: 1.5rem; /* just a little room under the last buttons */
   }
 }
 

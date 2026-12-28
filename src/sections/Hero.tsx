@@ -65,21 +65,9 @@ export function Hero({ goTo }: SectionProps) {
               e.preventDefault()
               goTo('projects')
             }}
-            className="group relative inline-flex items-center gap-4 overflow-hidden rounded-full bg-ink py-2 pr-2 pl-6 font-sans text-sm font-semibold tracking-wide text-ice uppercase transition-transform duration-500 ease-out-expo hover:scale-[1.03] active:scale-[0.98]"
+            className="inline-flex items-center rounded-full bg-ink px-7 py-3.5 font-sans text-sm font-semibold tracking-wide text-ice uppercase"
           >
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 origin-left scale-x-0 bg-electric transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
-            />
-            <span className="relative transition-colors duration-500 group-hover:text-ink">{hero.cta}</span>
-            <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-ice text-ink">
-              <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-500 ease-out-expo group-hover:translate-x-6" aria-hidden="true">
-                <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-              </svg>
-              <svg viewBox="0 0 16 16" className="absolute h-4 w-4 -translate-x-6 transition-transform duration-500 ease-out-expo group-hover:translate-x-0" aria-hidden="true">
-                <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-              </svg>
-            </span>
+            {hero.cta}
           </a>
         </div>
       </div>
