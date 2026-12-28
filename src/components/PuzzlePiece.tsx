@@ -39,7 +39,8 @@ export function PuzzlePiece({ edges, children }: { edges: Edges; children: React
         <path d={d} data-piece-side transform="translate(0 3.5)" fill="#bdb8ab" opacity="0" />
         <path
           d={d}
-          className="fill-linen stroke-electric stroke-[2.5] transition-[stroke] group-focus-within:stroke-ink group-focus-within:stroke-2"
+          className="stroke-[var(--seam,var(--color-electric))] stroke-[2.5] transition-[stroke] group-focus-within:stroke-ink group-focus-within:stroke-2"
+          fill="var(--piece-face, var(--color-linen))"
           strokeLinejoin="round"
         />
         {/* The light that catches the outline as the piece clicks into place. */}
@@ -67,13 +68,17 @@ export function PuzzleSlot({ name, edges }: { name: string; edges: Edges }) {
           <clipPath id={`${id}-clip`}>
             <path d={d} />
           </clipPath>
+          <pattern id={`${id}-dots`} width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="9" cy="9" r="1.2" fill="var(--c-1b2733)" fillOpacity="0.25" />
+          </pattern>
           <filter id={`${id}-blur`} x="-20%" y="-40%" width="140%" height="180%">
             <feGaussianBlur stdDeviation="4" />
           </filter>
         </defs>
-        {/* The hollow: darker than the page, shaded under its top lip, lit along the bottom one. */}
+        {/* The hollow: the theme's yellow with a dot grid, shaded under its top lip, lit along the bottom one. */}
         <g data-slot-depth clipPath={`url(#${id}-clip)`} opacity="0">
-          <path d={d} fill="var(--c-1b2733)" fillOpacity="0.13" />
+          <path d={d} fill="var(--color-linen)" />
+          <path d={d} fill={`url(#${id}-dots)`} />
           <g filter={`url(#${id}-blur)`}>
             <path d={d} transform="translate(2 5)" fill="none" stroke="var(--c-1b2733)" strokeOpacity="0.42" strokeWidth="7" />
           </g>

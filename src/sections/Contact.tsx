@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from 'react'
 import { PuzzlePiece, PuzzleSlot } from '../components/PuzzlePiece'
 import { RevealLines, SectionContent } from '../components/SectionContent'
 import { contact } from '../data/content'
@@ -88,7 +88,10 @@ export function Contact(_: SectionProps) {
             ref={form}
             onSubmit={send}
             className="relative isolate z-10 grid w-full content-start md:col-span-8 md:max-w-[45rem] md:justify-self-end"
-            style={{ gridTemplateColumns: `minmax(0, ${NAME_SHARE}fr) minmax(0, ${1 - NAME_SHARE}fr)` }}
+            style={{
+              gridTemplateColumns: `minmax(0, ${NAME_SHARE}fr) minmax(0, ${1 - NAME_SHARE}fr)`,
+              '--piece-face': 'var(--color-ice)',
+            } as CSSProperties}
           >
             {/* Each piece lies over the empty space it drops into. */}
             <div className="relative flex">
