@@ -949,26 +949,38 @@
     display: flex;
     align-self: center;
     margin: 0 0 calc(-1 * var(--gap) - 1px);
-    height: 1.9rem;
-    border-radius: 12px 12px 0 0;
+    height: 2.9rem;
+    border-radius: 18px 18px 0 0;
     border-bottom: 0;
     position: relative;
     z-index: 2;
   }
+  /* The same score as on the website: a round icon, the label above the number. */
   .pb-stats.pb-stats--top > div,
   .pb-stats.pb-stats--top > div + div {
     grid-template-columns: auto auto;
     align-items: center;
-    column-gap: 0.3rem;
-    padding: 0 0.8rem;
+    justify-items: start;
+    column-gap: 0.55rem;
+    padding: 0 0.95rem 0 0.5rem;
   }
-  .pb-stats--top dd {
-    min-width: 0;
+  .pb-stats.pb-stats--top > div + div {
+    padding-left: 0.8rem;
   }
-  .pb-stats--top dt,
-  .pb-stats--top dd {
-    font-size: 14px;
-    line-height: 1;
+  .pb-stats.pb-stats--top svg {
+    display: block;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0.4rem;
+  }
+  .pb-stats.pb-stats--top dd {
+    min-width: 1rem;
+    font-size: 1.1rem;
+    line-height: 1.1;
+  }
+  .pb-stats.pb-stats--top dt {
+    font-size: 0.75rem;
+    line-height: 1.15;
   }
   .pb-controls .pb-stats:not(.pb-stats--top) {
     display: none;
@@ -1105,11 +1117,11 @@
   .pb-rest[data-at="right"] {
     grid-area: right;
   }
-  .pb-stats svg {
+  .pb-stats:not(.pb-stats--top) svg {
     display: none;
   }
-  .pb-stats > div,
-  .pb-stats > div + div {
+  .pb-stats:not(.pb-stats--top) > div,
+  .pb-stats:not(.pb-stats--top) > div + div {
     grid-template-columns: auto;
     justify-items: center;
     padding: 0 0.6rem;

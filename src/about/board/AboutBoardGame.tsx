@@ -505,9 +505,6 @@ export function AboutBoardGame({ onWon }: { onWon?: (won: boolean) => void } = {
   return (
     <div className="pb" data-reading={won ? "" : undefined}>
       <div className="pb-side">
-        <p className="pb-eyebrow">
-          <span>About me</span>
-        </p>
         <h2 className="pb-heading">A little about me.</h2>
         <p className="pb-lead">{aboutMe.paragraphs[0]}</p>
         {/* The rest of the story is there from the start, blurred until the puzzle is solved or skipped. */}
