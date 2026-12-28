@@ -73,7 +73,7 @@
 }
 .pb-lead,
 .pb-note p {
-  font-size: clamp(0.95rem, min(1.25vw, 2.4vh), 1.15rem);
+  font-size: var(--text-body);
   line-height: 1.5;
 }
 .pb-lead {
@@ -122,7 +122,7 @@
 }
 
 .pb-side {
-  flex-basis: clamp(15rem, 33%, 28rem);
+  flex-basis: clamp(15rem, 33%, 36rem);
   justify-content: safe center;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -137,7 +137,7 @@
 .pb-side .pb-lead,
 .pb-story,
 .pb-note p {
-  font-size: clamp(0.78rem, min(1.05vw, 1.75vh), 0.98rem);
+  font-size: var(--text-body);
   line-height: 1.5;
 }
 .pb-side .pb-lead {
@@ -162,7 +162,7 @@
   flex-direction: column;
   gap: var(--gap);
   /* The width the frame used to have (room is left at the side for the exit's tab)... */
-  --w0: min(100cqw - 3.75rem, (100cqh - var(--bar) - var(--gap)) * var(--ar));
+  --w0: min(100cqw - 3.75rem, (100cqh - var(--bar) - var(--gap) - 1.9rem) * var(--ar));
   /* ...and now it runs on to the right-hand edge of the page's content, which is the edge of the
      navbar's capsule. Only the width grows: the frame keeps the height it had. */
   width: min(100cqw, var(--w0) + 1.875rem);
@@ -176,7 +176,36 @@
   justify-self: end;
   margin-right: 1.875rem;
 }
-.pb-stats.pb-stats--top {
+/* The score is a tab on the frame's top edge, on every screen; the one beside the buttons is not shown. */
+.pb-stack > .pb-stats--top {
+  display: flex;
+  align-self: center;
+  margin: 0 0 calc(-1 * var(--gap) - 1px);
+  height: 1.9rem;
+  border-radius: 12px 12px 0 0;
+  border-bottom: 0;
+  position: relative;
+  z-index: 2;
+}
+.pb-stats.pb-stats--top > div,
+.pb-stats.pb-stats--top > div + div {
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.3rem;
+  padding: 0 0.8rem;
+}
+.pb-stats.pb-stats--top dd {
+  min-width: 0;
+}
+.pb-stats.pb-stats--top dt,
+.pb-stats.pb-stats--top dd {
+  font-size: 14px;
+  line-height: 1;
+}
+.pb-stats.pb-stats--top svg {
+  display: none;
+}
+.pb-controls .pb-stats:not(.pb-stats--top) {
   display: none;
 }
 .pb-stats {
@@ -945,46 +974,6 @@
     padding-top: 0.25rem;
   }
   /* The score sits on the frame's top edge, like a tab. */
-  .pb-stack > .pb-stats--top {
-    display: flex;
-    align-self: center;
-    margin: 0 0 calc(-1 * var(--gap) - 1px);
-    height: 2.9rem;
-    border-radius: 18px 18px 0 0;
-    border-bottom: 0;
-    position: relative;
-    z-index: 2;
-  }
-  /* The same score as on the website: a round icon, the label above the number. */
-  .pb-stats.pb-stats--top > div,
-  .pb-stats.pb-stats--top > div + div {
-    grid-template-columns: auto auto;
-    align-items: center;
-    justify-items: start;
-    column-gap: 0.55rem;
-    padding: 0 0.95rem 0 0.5rem;
-  }
-  .pb-stats.pb-stats--top > div + div {
-    padding-left: 0.8rem;
-  }
-  .pb-stats.pb-stats--top svg {
-    display: block;
-    width: 1.9rem;
-    height: 1.9rem;
-    padding: 0.4rem;
-  }
-  .pb-stats.pb-stats--top dd {
-    min-width: 1rem;
-    font-size: 1.1rem;
-    line-height: 1.1;
-  }
-  .pb-stats.pb-stats--top dt {
-    font-size: 0.75rem;
-    line-height: 1.15;
-  }
-  .pb-controls .pb-stats:not(.pb-stats--top) {
-    display: none;
-  }
   .pb-main {
     order: 1;
   }
@@ -1001,7 +990,7 @@
   }
   .pb-lead {
     margin-top: 0.3rem !important;
-    font-size: clamp(0.85rem, 2.4vw, 1.1rem);
+    font-size: var(--text-body);
   }
   .pb-stack {
     --ar: 0.76;
@@ -1340,7 +1329,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.6;
   color: var(--color-ink, #1b2733);
 }
