@@ -210,7 +210,7 @@ export const timeline = {
       role: 'Bachelor of Design, Product Design.',
       logo: '/timeline/woxsen-mark.png',
       logoBg: '#ffffff',
-      text: 'The beginning — building a foundation in design.',
+      text: 'The beginning of building my foundation in design.',
     },
     {
       years: 'Feb–Aug 2022',
@@ -244,7 +244,7 @@ export const timeline = {
       logo: '/timeline/avizva.png',
       logoBg: '#ffffff',
       logoPad: true,
-      text: 'Working across four enterprise portals, expanding ADS and designing AI-powered conversational experiences with TalkX.',
+      text: 'Working across four enterprise portals, expanding ADS and designing AI powered conversational experiences with TalkX.',
     },
   ],
 }

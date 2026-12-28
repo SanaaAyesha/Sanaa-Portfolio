@@ -27,10 +27,10 @@ export const mySkin = {
   hero: { src: img('hero'), w: 1290, h: 1482, alt: 'The My Skin splash screen on an iPhone, set against a close-up of skin with water droplets' },
 
   overview: {
-    // "AI-powered" is set apart as a pill in the Figma frame.
+    // "AI powered" is set apart as a pill in the Figma frame.
     body: [
       'My Skin is an',
-      'AI-powered',
+      'AI powered',
       'skincare coach designed to help users move from confusion to confidence. The product addresses the overwhelm caused by endless skincare options, conflicting advice, and trial-and-error routines by offering personalised, trustworthy guidance based on skin type, lifestyle, and environmental conditions.',
     ],
     image: { src: img('product'), w: 1800, h: 1002, alt: 'The My Skin app open on a phone on a bathroom counter, among My Skin serums, creams and a progress tracker card' },

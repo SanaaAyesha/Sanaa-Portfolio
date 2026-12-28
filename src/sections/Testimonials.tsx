@@ -21,7 +21,7 @@ export function Testimonials() {
           className="font-display text-[clamp(1.2rem,min(4.6vw,6.5vh),4.6rem)] leading-[1.1] font-semibold tracking-[-0.02em] whitespace-nowrap"
         />
         {/* Tells a visitor how to open a review: the pill is the way in. */}
-        <p className="mt-1.5 text-[clamp(0.8125rem,1.5vh,0.9375rem)] leading-snug text-navy/65">
+        <p className="mt-2 text-[12px] leading-normal font-semibold tracking-[0.18em] text-navy/70 uppercase">
           {phone ? 'Swipe through the names, then tap one to read their review.' : 'Slide a name pill towards its photo, or just tap it, to open the review.'}
         </p>
       </div>
